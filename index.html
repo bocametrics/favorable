@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" id="themeColorMeta" content="#0b0f1a">
+<meta name="theme-color" id="themeColorMeta" content="#08110e">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,7 +36,28 @@ function getThemeStatusCopy(preference, effectiveTheme) {
   return preference === 'dark' ? 'Night mode' : 'Day mode';
 }
 
+function updateThemeChrome(effectiveTheme) {
+  const isNight = effectiveTheme === 'dark';
+  const themeColorMeta = document.getElementById('themeColorMeta');
+  if (themeColorMeta) themeColorMeta.content = isNight ? '#08110e' : '#f0f1ed';
+  const appleStatusBarMeta = document.getElementById('appleStatusBarMeta');
+  if (appleStatusBarMeta) appleStatusBarMeta.content = isNight ? 'black-translucent' : 'default';
+}
+
+// A nonempty origin is not consent to start over, even if its keys or values
+// are unknown. A storage read failure is also not evidence of a new profile.
+function readFavorableStorageMode() {
+  try {
+    const storage = localStorage;
+    if (storage.length === 1 && storage.getItem('favorable_onboarding_draft_v1') !== null) return 'draft';
+    return storage.length === 0 && storage.getItem(THEME_STORAGE_KEY) === null ? 'empty' : 'existing';
+  } catch (error) {
+    return 'unavailable';
+  }
+}
+
 (function initializeThemeBeforePaint() {
+  const storageMode = readFavorableStorageMode();
   let storedPreference = null;
   let hasExistingState = false;
   try {
@@ -56,15 +77,12 @@ function getThemeStatusCopy(preference, effectiveTheme) {
   root.style.colorScheme = effectiveTheme;
 
   try {
-    if (!THEME_OPTIONS.includes(storedPreference)) {
+    if (storageMode === 'existing' && storedPreference === null && localStorage.getItem('wavelength_import_journal_v1') === null) {
       localStorage.setItem(THEME_STORAGE_KEY, preference);
     }
   } catch (e) {}
 
-  const themeColorMeta = document.getElementById('themeColorMeta');
-  if (themeColorMeta) themeColorMeta.content = effectiveTheme === 'dark' ? '#0b0f1a' : '#eef3f5';
-  const appleStatusBarMeta = document.getElementById('appleStatusBarMeta');
-  if (appleStatusBarMeta) appleStatusBarMeta.content = effectiveTheme === 'dark' ? 'black-translucent' : 'default';
+  updateThemeChrome(effectiveTheme);
 })();
 </script>
 <style>
@@ -73,19 +91,21 @@ function getThemeStatusCopy(preference, effectiveTheme) {
 
   :root {
     color-scheme: dark;
-    --bg: #0b0f1a;
-    --surface: #121827;
-    --surface2: #1a2235;
+    --bg: #08110e;
+    --surface: #111c17;
+    --surface2: #192820;
     --border: rgba(255,255,255,0.06);
     --border2: rgba(255,255,255,0.10);
     --border-strong: rgba(255,255,255,0.15);
     --habit-border: var(--border);
     --surface-muted: rgba(255,255,255,0.05);
     --surface-hover: rgba(255,255,255,0.06);
-    --text: #e4eaf5;
-    --text2: #8a95ad;
-    --text3: #5a6680;
-    --accent: #60b0ff;
+    --text: #f3eee4;
+    --text2: #a8b6ae;
+    --text3: #94a89b;
+    --accent: #9ee3b9;
+    --accent-ink: var(--accent);
+    --on-accent: var(--bg);
     --lifecycle-accent: var(--accent);
     --accent2: #8fdbaf;
     --accent3: #f0c070;
@@ -94,12 +114,12 @@ function getThemeStatusCopy(preference, effectiveTheme) {
     --completion-blue: #60b0ff;
     --rose: #f06a8a;
     --lavender: #b897e8;
-    --accent-faint: rgba(96,176,255,0.05);
-    --accent-soft: rgba(96,176,255,0.10);
-    --accent-medium: rgba(96,176,255,0.12);
-    --accent-strong: rgba(96,176,255,0.20);
-    --accent-border: rgba(96,176,255,0.25);
-    --accent-border-strong: rgba(96,176,255,0.30);
+    --accent-faint: rgba(158,227,185,0.05);
+    --accent-soft: rgba(158,227,185,0.10);
+    --accent-medium: rgba(158,227,185,0.12);
+    --accent-strong: rgba(158,227,185,0.20);
+    --accent-border: rgba(158,227,185,0.25);
+    --accent-border-strong: rgba(158,227,185,0.30);
     --ring-track: rgba(255,255,255,0.10);
     --week-track: rgba(255,255,255,0.06);
     --overlay: rgba(0,0,0,0.70);
@@ -109,7 +129,7 @@ function getThemeStatusCopy(preference, effectiveTheme) {
     --danger-soft: rgba(240,106,138,0.10);
     --danger-border: rgba(240,106,138,0.30);
     --gold-border: rgba(240,192,112,0.30);
-    --offline-bg: rgba(18,24,39,0.94);
+    --offline-bg: rgba(17,28,23,0.94);
 
     --radius: 14px;
     --radius-sm: 10px;
@@ -122,39 +142,40 @@ function getThemeStatusCopy(preference, effectiveTheme) {
 
   html[data-theme="light"] {
     color-scheme: light;
-    --bg: #eef3f5;
+    --bg: #f0f1ed;
     --surface: #ffffff;
-    --surface2: #e9f0f3;
-    --border: rgba(28,53,68,0.10);
-    --border2: rgba(28,53,68,0.17);
-    --border-strong: rgba(28,53,68,0.24);
-    --habit-border: rgba(28,53,68,0.16);
-    --surface-muted: rgba(28,53,68,0.06);
-    --surface-hover: rgba(28,53,68,0.08);
-    --text: #172b36;
-    --text2: #506974;
-    --text3: #5d737e;
-    --accent: #2776a8;
-    --lifecycle-accent: #20638d;
-    --accent2: #247653;
+    --surface2: #ebefe9;
+    --border: rgba(26,40,43,0.10);
+    --border2: rgba(26,40,43,0.17);
+    --border-strong: rgba(26,40,43,0.24);
+    --habit-border: rgba(26,40,43,0.16);
+    --surface-muted: rgba(26,40,43,0.06);
+    --surface-hover: rgba(26,40,43,0.08);
+    --text: #1a282b;
+    --text2: #486059;
+    --text3: #52655c;
+    --accent: #14724f;
+    --accent-ink: #0d5d3e;
+    --on-accent: var(--surface);
+    --accent2: var(--accent);
     --accent3: #8c5500;
     --success-ring: #16a34a;
     --success-text: #15803d;
-    --completion-blue: #4b98d8;
+    --completion-blue: #356fa0;
     --rose: #b8425d;
     --lavender: #7259ad;
-    --accent-faint: rgba(39,118,168,0.055);
-    --accent-soft: rgba(39,118,168,0.10);
-    --accent-medium: rgba(39,118,168,0.13);
-    --accent-strong: rgba(39,118,168,0.19);
-    --accent-border: rgba(39,118,168,0.32);
-    --accent-border-strong: rgba(39,118,168,0.45);
-    --ring-track: rgba(28,53,68,0.12);
-    --week-track: rgba(28,53,68,0.10);
-    --overlay: rgba(23,43,54,0.46);
-    --shadow-card: 0 12px 38px rgba(23,43,54,0.18);
-    --shadow-modal: 0 24px 70px rgba(23,43,54,0.24);
-    --shadow-toast: 0 8px 28px rgba(23,43,54,0.18);
+    --accent-faint: rgba(20,114,79,0.055);
+    --accent-soft: rgba(20,114,79,0.085);
+    --accent-medium: rgba(20,114,79,0.10);
+    --accent-strong: rgba(20,114,79,0.19);
+    --accent-border: rgba(20,114,79,0.32);
+    --accent-border-strong: rgba(20,114,79,0.45);
+    --ring-track: rgba(26,40,43,0.12);
+    --week-track: rgba(26,40,43,0.10);
+    --overlay: rgba(26,40,43,0.46);
+    --shadow-card: 0 12px 38px rgba(26,40,43,0.18);
+    --shadow-modal: 0 24px 70px rgba(26,40,43,0.24);
+    --shadow-toast: 0 8px 28px rgba(26,40,43,0.18);
     --danger-soft: rgba(184,66,93,0.10);
     --danger-border: rgba(184,66,93,0.34);
     --gold-border: rgba(140,85,0,0.30);
@@ -288,7 +309,7 @@ function getThemeStatusCopy(preference, effectiveTheme) {
   .streak-info .count {
     font-size: 1.5rem;
     font-weight: 600;
-    color: var(--completion-blue);
+    color: var(--success-text);
   }
 
   .streak-info .label {
@@ -450,6 +471,10 @@ function getThemeStatusCopy(preference, effectiveTheme) {
   .habit-lifecycle-primary:hover,
   .habit-lifecycle-secondary:hover { background: var(--surface-hover); }
 
+  html[data-theme="light"] .habit-lifecycle-primary:hover {
+    background: rgba(26, 40, 43, 0.04);
+  }
+
   .habit-lifecycle-primary:focus-visible,
   .habit-lifecycle-secondary:focus-visible {
     outline: 2px solid var(--accent);
@@ -499,6 +524,7 @@ function getThemeStatusCopy(preference, effectiveTheme) {
 
   .habit.done .checkbox svg {
     opacity: 1;
+    stroke: var(--on-accent);
   }
 
   .habit.done .habit-text,
@@ -645,6 +671,7 @@ function getThemeStatusCopy(preference, effectiveTheme) {
     margin-top: 2px;
     letter-spacing: 0.2px;
   }
+  html[data-theme="light"] .rhythm-anchor-label { opacity: 1; }
 
   .habit-progress {
     display: flex;
@@ -825,6 +852,8 @@ function getThemeStatusCopy(preference, effectiveTheme) {
     border-color: var(--accent);
     color: var(--accent);
   }
+  /* Day category selection gets fern ink and outline; keep its subtle existing fill. */
+  html[data-theme="light"] .cat-tab.active { background: rgba(69,107,91,0.085); }
 
   /* ── Weekly Overview ── */
   .weekly {
@@ -909,22 +938,22 @@ function getThemeStatusCopy(preference, effectiveTheme) {
   .last-30-chart { display: block; width: 100%; height: auto; overflow: visible; }
   .trend-grid-line { stroke: var(--border); stroke-width: 1; }
   .trend-average-line {
-    stroke: var(--completion-blue);
+    stroke: var(--text3);
     stroke-width: 1.25;
     stroke-dasharray: 4 4;
-    opacity: 0.45;
+    opacity: 0.75;
   }
   .trend-axis-label,
   .trend-date-label { fill: var(--text3); font-family: inherit; font-size: 9px; }
   .trend-line {
     fill: none;
-    stroke: var(--completion-blue);
+    stroke: var(--accent);
     stroke-width: 2.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .trend-point { fill: var(--surface); stroke: var(--completion-blue); stroke-width: 2; }
-  .trend-point.today { fill: var(--completion-blue); stroke: var(--surface); stroke-width: 2.5; }
+  .trend-point { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+  .trend-point.today { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
 
   /* ── Next Up ── */
   .insights {
@@ -983,23 +1012,38 @@ function getThemeStatusCopy(preference, effectiveTheme) {
 
   .next-wave-title-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 7px;
+    gap: 2px 15px;
     min-width: 0;
     margin-bottom: 5px;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .next-wave-title,
+  .next-wave-target {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .next-wave-target {
-    flex: 0 0 auto;
+    position: relative;
     color: var(--text2);
     font-size: 0.78rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
 
+  /* The decorative dot sits in the gap inline and is clipped at a new line's start. */
   .next-wave-target::before {
     content: '·';
-    margin-right: 7px;
+    content: '·' / '';
+    position: absolute;
+    inset-inline-end: 100%;
+    inset-block-start: 0;
+    margin-inline-end: 7px;
     color: var(--text3);
   }
 
@@ -1018,7 +1062,7 @@ function getThemeStatusCopy(preference, effectiveTheme) {
     border: 1px solid var(--accent-border-strong);
     border-radius: 20px;
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-ink);
     font: inherit;
     font-size: 0.75rem;
     font-weight: 600;
@@ -1027,6 +1071,15 @@ function getThemeStatusCopy(preference, effectiveTheme) {
 
   .next-wave-action:hover { background: var(--accent-medium); }
   .next-wave-action[hidden] { display: none; }
+  html[data-theme="light"] :is(.next-wave-card, .next-wave-action) { border-color: var(--accent); }
+  /* Keep exact fern text readable even over the tinted end of the card gradient. */
+  html[data-theme="light"] .next-wave-action {
+    background: color-mix(in srgb, var(--accent-faint) 55%, transparent);
+    color: var(--accent);
+  }
+  html[data-theme="light"] .next-wave-action:hover {
+    background: color-mix(in srgb, var(--accent-faint) 82%, transparent);
+  }
 
   .habit.next-wave-focus {
     border-color: var(--accent);
@@ -1507,6 +1560,33 @@ function getThemeStatusCopy(preference, effectiveTheme) {
     padding-bottom: calc(90px + env(safe-area-inset-bottom));
   }
 
+  html[data-management-view="addHabitView"] .app-dock,
+  #addHabitView [hidden] { display: none !important; }
+  #addHabitView .library-create, #addHabitView .library-confirm { width: 100%; }
+  #addHabitView .library-heading {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px;
+  }
+  #addHabitView h2 { margin: 0; color: var(--text); font-size: 1.1rem; }
+  #addHabitView p, #addHabitView .library-category { color: var(--text2); font-size: .875rem; }
+  #addHabitView p { margin: 0 0 8px; overflow-wrap: anywhere; }
+  #addHabitView #libraryHabitsList { display: grid; gap: 8px; }
+  #addHabitView .library-choice {
+    display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 8px;
+    width: 100%; min-height: 56px; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); text-align: left; font: inherit; color: var(--text);
+    background: var(--surface); cursor: pointer;
+  }
+  #addHabitView .library-choice[aria-pressed="true"] { border-color: var(--accent-border-strong); background: var(--accent-soft); }
+  #addHabitView .library-name, #addHabitView .library-category { display: block; overflow-wrap: anywhere; }
+  #addHabitView .library-name { font-weight: 600; }
+  #addHabitView #librarySelection { display: grid; gap: 8px; padding: 0 0 8px; }
+  #addHabitView #librarySelection label { display: grid; gap: 4px; font-size: .875rem; color: var(--text2); }
+  #addHabitView select {
+    min-width: 0; width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text); background: var(--surface); font: inherit;
+  }
+  #addHabitView .library-confirm:disabled { opacity: .55; cursor: not-allowed; }
+
   @keyframes managementEnter {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -1967,7 +2047,7 @@ function getThemeStatusCopy(preference, effectiveTheme) {
     border: 1px solid var(--accent);
     border-radius: var(--radius-sm);
     background: var(--accent);
-    color: var(--bg);
+    color: var(--on-accent);
     font: 600 1rem/1.2 inherit;
     font-family: inherit;
     font-size: 1rem;
@@ -2591,7 +2671,7 @@ function getThemeStatusCopy(preference, effectiveTheme) {
   .modal-btn.primary {
     background: var(--accent-medium);
     border-color: var(--accent);
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .modal-btn.primary:hover {
@@ -2945,9 +3025,95 @@ function getThemeStatusCopy(preference, effectiveTheme) {
   #habitEditorView [hidden] { display: none !important; }
   #habitEditorView .eh-emoji-picker { padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
   #habitEditorView .eh-emoji-picker .modal-btn { width: 100%; margin-top: 12px; }
+
+  /* Do not paint or expose the tracker until the boot decision is made. */
+  html:not([data-favorable-boot="tracker"]) :is(#app, .app-dock) { display:none; }
+  .first-run-screen {
+    max-width:430px;
+    margin-inline:auto;
+    padding:calc(24px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    min-height:100svh;
+  }
+  .first-run-screen h1 {
+    max-width:340px;
+    margin-block:2rem .65rem;
+    font-size:2.25rem;
+    line-height:1.08;
+    letter-spacing:-.035em;
+  }
+  /* Programmatic focus announces the screen; these headings are not controls. */
+  .first-run-screen h1[tabindex="-1"]:focus { outline:none; }
+  .first-run-screen p { color:var(--text2); line-height:1.5; }
+  .first-run-screen .first-run-note { margin-block-start:1.5rem; color:var(--text3); }
+  html[data-favorable-boot="welcome"], html[data-favorable-boot="welcome"] body { height:100%; min-height:0; overflow:hidden; }
+  html[data-favorable-boot="welcome"] body { padding:0; }
+  #firstRunWelcome:not([hidden]) {
+    display:grid; grid-template-rows:minmax(0,1fr) auto;
+    width:100%; height:100dvh; min-height:0; padding:0;
+  }
+  .first-run-body { overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; padding:calc(12px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right)) 16px max(20px, env(safe-area-inset-left)); }
+  .first-run-actions { background:var(--bg); border-top:1px solid var(--border); padding:8px max(20px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left)); display:grid; gap:6px; }
+  .first-run-actions .modal-btn, .first-run-row { min-height:44px; }
+  .first-run-actions .modal-btn:disabled { opacity:.48; cursor:default; }
+  #firstRunWelcome h1 { font-size:32px; margin:.35rem 0 .55rem; }
+  .first-run-eyebrow { display:block; color:var(--accent); font-size:.75rem; font-weight:750; letter-spacing:.12em; margin-top:18px; }
+  .first-run-helper { margin:0 0 18px; }
+  .first-run-rows { display:grid; gap:8px; }
+  .first-run-row { display:flex; align-items:center; gap:12px; width:100%; text-align:left; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
+  .first-run-row[aria-pressed="true"] { border-color:var(--accent); }
+  .first-run-row small { display:block; color:var(--text2); margin-top:3px; }
+  .first-run-glyph { color:var(--accent); flex:none; width:24px; height:24px; display:grid; place-items:center; }
+  .first-run-glyph svg { width:22px; height:22px; }
+  .first-run-tick { margin-left:auto; color:var(--accent); flex:none; }
+  .first-run-review-card { border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:0 12px; }
+  .first-run-review-card .first-run-row { border:0; padding-inline:0; background:none; }
+  .first-run-review-card input[type="checkbox"] { width:20px; height:20px; accent-color:var(--accent); flex:none; }
+  .first-run-fields { padding:0 0 12px 32px; display:grid; gap:8px; }
+  #firstRunWelcome [hidden] { display:none !important; }
+  .first-run-fields label { display:grid; gap:4px; color:var(--text2); font-size:.88rem; }
+  .first-run-fields :is(input,select) { min-height:44px; min-width:0; width:100%; padding:6px 10px; color:var(--text); font:inherit; background:var(--bg); border:1px solid var(--border); border-radius:8px; }
+  .first-run-fields, .first-run-fields label { min-inline-size:0; grid-template-columns:minmax(0,1fr); }
+  .first-run-clock { display:grid; position:relative; min-inline-size:0; align-items:center; }
+  .first-run-clock input[type="time"] { appearance:none; -webkit-appearance:none; display:block; box-sizing:border-box; inline-size:100%; max-inline-size:100%; padding-inline:10px 38px; font-size:16px; }
+  .first-run-clock input::-webkit-date-and-time-value { text-align:left; min-width:0; }
+  .first-run-clock input::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; padding:0; margin:0; opacity:0; cursor:pointer; }
+  .first-run-clock[data-empty="true"] input:not(:focus)::-webkit-datetime-edit { opacity:0; }
+  .first-run-clock-cue { position:absolute; left:11px; color:var(--text2); pointer-events:none; }
+  .first-run-clock:not([data-empty="true"]) .first-run-clock-cue, .first-run-clock:focus-within .first-run-clock-cue { visibility:hidden; }
+  .first-run-clock svg { position:absolute; right:11px; width:19px; height:19px; color:var(--text2); pointer-events:none; }
+  .first-run-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; }
+  .first-run-toolbar button { min-height:44px; }
+  #onboardingError { margin:0; }
+  #starterWeatherOffer { margin:10px 0; padding:12px; border:1px solid var(--border); border-radius:12px; }
+  #starterWeatherOffer p { color:var(--text2); margin-bottom:8px; }
+  #starterReplayDialog[open] { display:grid; grid-template-rows:minmax(0,1fr) auto; max-height:calc(100dvh - max(20px, env(safe-area-inset-top)) - max(20px, env(safe-area-inset-bottom))); }
+  #starterReplayDialog .starter-replay-content { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:18px; }
+  #starterReplayDialog h2 { margin-bottom:8px; }
+  #starterReplayDialog p { color:var(--text2); margin-bottom:12px; }
+  #starterReplayDialog fieldset { border:0; min-inline-size:0; margin-top:12px; }
+  #starterReplayDialog legend { margin-bottom:8px; font-weight:600; }
+  #starterReplayDialog .first-run-row { min-height:44px; }
+  #starterReplayDialog input { width:20px; height:20px; flex:none; accent-color:var(--accent); }
+  #starterReplayDialog .modal-btn { min-height:44px; }
+  #starterReplayConfirm:disabled { opacity:.48; }
 </style>
 </head>
 <body>
+
+<main class="first-run-screen" id="firstRunWelcome" aria-labelledby="firstRunTitle" hidden>
+  <div class="first-run-body" id="onboardingBody">
+    <div id="firstRunBrand"></div>
+    <div id="onboardingScreen"></div>
+  </div>
+  <div class="first-run-actions" id="onboardingActions">
+    <p id="onboardingError" role="alert" hidden></p>
+    <div id="onboardingControls" style="display:grid;gap:6px"></div>
+  </div>
+</main>
+<main class="first-run-screen" id="firstRunHold" aria-labelledby="firstRunHoldTitle" hidden>
+  <h1 id="firstRunHoldTitle" tabindex="-1"></h1>
+  <p id="firstRunHoldDetail"></p>
+</main>
 
 <div class="app" id="app">
 
@@ -3141,6 +3307,17 @@ function getThemeStatusCopy(preference, effectiveTheme) {
       <p class="native-notification-status" id="nativeNotificationStatus" role="status" aria-live="polite">Off</p>
     </section>
 
+    <section class="settings-card" id="starterWeatherSettings" aria-labelledby="starterWeatherHeading" hidden>
+      <h2 id="starterWeatherHeading">Local conditions</h2>
+      <p>Location is optional. Favorable sends coordinates to its weather and air-quality provider to check local conditions.</p>
+      <button class="modal-btn" id="starterWeatherToggle" type="button">Use local conditions</button>
+      <p id="starterWeatherStatus" role="status"></p>
+    </section>
+    <section class="settings-card" aria-labelledby="starterReplaySettingsHeading">
+      <h2 id="starterReplaySettingsHeading">Starter habits</h2>
+      <p>Find more habits to add. Your current habits and settings stay as they are.</p>
+      <button class="modal-btn" id="reviewStarterHabits" type="button">Review starter habits</button>
+    </section>
     <section class="settings-card" aria-labelledby="backupHeading">
       <h2 id="backupHeading">Backup</h2>
       <div class="data-tools" aria-label="Habit data tools">
@@ -3188,13 +3365,34 @@ function getThemeStatusCopy(preference, effectiveTheme) {
     <button class="reset-btn" id="habitEditorReset" type="button">Reset habit defaults</button>
   </section>
 
+  <section class="management-view" id="addHabitView" aria-labelledby="addHabitHeading" hidden inert>
+    <div class="management-header">
+      <button class="management-back" id="addHabitBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <h1 id="addHabitHeading" tabindex="-1">Add a habit</h1>
+      <span aria-hidden="true"></span>
+    </div>
+    <button class="modal-btn primary library-create" id="addHabitCreate" type="button">Create a habit</button>
+    <div class="library-heading">
+      <h2 id="browseHabitsHeading" tabindex="-1">Browse habits to add</h2>
+      <button class="management-action" id="seeAllLibraryHabits" type="button" hidden>See all</button>
+    </div>
+    <p id="libraryFilter"></p>
+    <div id="libraryHabitsList" aria-labelledby="browseHabitsHeading"></div>
+    <div id="librarySelection" hidden>
+      <label id="libraryDestinationField" hidden>Category to add to
+        <select id="libraryHabitDestination"></select>
+      </label>
+      <button class="modal-btn primary library-confirm" id="confirmLibraryHabit" type="button">Add habit</button>
+    </div>
+  </section>
+
   <section class="management-view" id="archivedHabitsView" aria-labelledby="archivedHabitsHeading" hidden inert>
     <div class="management-header">
       <button class="management-back" id="archivedHabitsBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <h1 id="archivedHabitsHeading">Archived habits</h1>
       <span aria-hidden="true"></span>
     </div>
-    <p class="archived-habits-intro">Add a habit to start tracking.</p>
+
     <div class="archived-habits-list" id="archivedHabitsList"></div>
     <button class="view-all-archived" id="viewAllArchivedHabits" type="button" hidden>View all archived habits</button>
   </section>
@@ -3239,6 +3437,20 @@ function getThemeStatusCopy(preference, effectiveTheme) {
       <span>Settings</span>
     </button>
 </nav>
+
+<dialog class="management-dialog" id="starterReplayDialog" aria-labelledby="starterReplayHeading">
+  <div class="starter-replay-content">
+    <h2 id="starterReplayHeading" tabindex="-1" autofocus>Review starter habits</h2>
+    <p>Choose areas to see habits you haven’t added. Nothing else changes.</p>
+    <fieldset><legend>Areas of interest</legend><div id="starterReplayAreas" class="first-run-rows"></div></fieldset>
+    <fieldset><legend>Suggested habits</legend><div id="starterReplayHabits" class="first-run-rows"></div></fieldset>
+    <p id="starterReplayError" role="alert" hidden></p>
+  </div>
+  <div class="modal-footer">
+    <button class="modal-btn" id="starterReplayCancel" type="button">Cancel</button>
+    <button class="modal-btn primary" id="starterReplayConfirm" type="button" disabled>Add selected habits</button>
+  </div>
+</dialog>
 
 <dialog class="management-dialog category-options-sheet" id="categoryOptionsSheet" aria-labelledby="categoryOptionsHeading">
   <div class="category-options-content">
@@ -3329,6 +3541,7 @@ const DEFAULT_HABITS = [
   { id:'dinner',     cat:'fuel',     icon:'🍳', text:'Finish dinner',                        note:'Leave time to wind down for bed', weight:1, context:{ start:960, idealStart:1020, urgencyStart:1080, end:1140, setting:'indoor', duration:30, timelyDetail:'Your dinner window is open.', urgentDetail:'Your dinner window is closing.' } },
   { id:'sunscreen',  cat:'hygiene',  icon:'🧴', text:'Use sun protection outdoors',   note:'Shade, clothing, hat, sunscreen', weight:2, rhythm:{ type:'uv-above', threshold:3, note:'Use sun protection' }, context:{ start:390, idealStart:480, end:1140, setting:'outdoor', daylight:'required', duration:2 } },
   { id:'floss',      cat:'hygiene',  icon:'🦷', text:'Floss',                                note:'Clean between teeth once a day', weight:1, context:{ start:1080, idealStart:1200, end:1380, setting:'indoor', duration:2, afterCompletion:['breakfast','dinner'], completionCue:{ eyebrow:'An easy next step', detail:'{source} is done. Take two minutes to floss.' } } },
+  { id:'brush-teeth',cat:'hygiene',  icon:'🪥', text:'Brush teeth',                          note:'', weight:1, measurement:'check', initiallyActive:false, context:{ recommend:false } },
   { id:'winddown',   cat:'evening',  icon:'🌙', text:'Wind down',                            note:'Dim lights and put screens away', weight:2, context:{ start:1230, idealStart:1275, urgencyStart:1290, end:1320, setting:'indoor', duration:30, timelyDetail:'Your wind-down window before bed is open.', urgentDetail:'Bedtime is approaching.' } },
   { id:'gratitude',  cat:'evening',  icon:'✨', text:'Name good things',                     note:'Notice what went well today', weight:1, context:{ start:1140, idealStart:1200, end:1380, setting:'indoor', duration:5 } },
   { id:'sleep',      cat:'evening',  icon:'🛌', text:'In bed',                               note:'Allow a full night\'s sleep', weight:2, context:{ start:1290, idealStart:1305, urgencyStart:1310, end:1320, setting:'indoor', duration:30 } },
@@ -3355,7 +3568,7 @@ function legacyRecommendationPolicy(habit, shipped = false, legacyEntry = null) 
   else if (shipped && relative[habit.id]) preference = { mode:'relative', anchor:'wake', offset:0, span:relative[habit.id] };
   else if (shipped && habit.id === 'winddown') preference = { mode:'relative', anchor:'bedtime', offset:-45, span:30 };
   else if (shipped && Number.isInteger(context.idealStart) && context.idealStart >= 0 && context.idealStart < 1440) preference = { mode:'around', minute:context.idealStart };
-  return { included:anchors ? false : shipped ? true : legacyEntry?.enabled === true,
+  return { included:anchors ? false : shipped ? !(habit.initiallyActive === false && context.recommend === false) : legacyEntry?.enabled === true,
     anchor:anchors, setting:context.setting || legacyEntry?.setting || (shipped ? null : 'either'), preference,
     constraints:{ daylight:context.daylight === 'required', finishBy:shipped && habit.id === 'dinner' ? { clock:context.end || 1140 } : shipped && habit.id === 'winddown' ? { anchor:'bedtime', offset:0 } : null },
     rhythm:habit.rhythm ? JSON.parse(JSON.stringify(habit.rhythm)) : null,
@@ -4143,7 +4356,8 @@ function normalizeHabitCatalogState(raw, defaults, activeCategoryIds, validation
     let current = candidate.initialActive;
     const changes = [];
     for (const [date, active] of [...finalByDate.entries()].sort(([left], [right]) => left.localeCompare(right))) {
-      if (active === current) continue;
+      // A first-day archive retains a leading false marker without making that date active.
+      if (active === current && !(changes.length === 0 && !candidate.initialActive)) continue;
       changes.push({ date, active });
       current = active;
     }
@@ -4298,7 +4512,10 @@ function getHabitEditorValidationErrors(draft, existingDefinition = null, contex
   if (!Array.isArray(draft.days) || !draft.days.length || new Set(draft.days).size !== draft.days.length || draft.days.some(day => !Number.isInteger(day) || day < 0 || day > 6)) errors.days = 'Choose at least one valid repeat day.';
   if (!context.isSystem && context.knownHabits) {
     const key = value => copy(value).toLocaleUpperCase('en-US').toLocaleLowerCase('en-US').replace(/\u00df/g, 'ss').normalize('NFKC');
-    if (text && context.knownHabits.some(habit => habit.id !== existingDefinition?.id && key(habit.text) === key(text))) errors.text = 'A habit with this name already exists. Choose a unique name.';
+    if (text && context.knownHabits.some(habit => habit.id !== existingDefinition?.id &&
+        !(unchangedText && habit.initiallyActive === false) && key(habit.text) === key(text))) {
+      errors.text = 'A habit with this name already exists. Choose a unique name.';
+    }
   }
   const type = draft.measurement || 'check';
   const precise = value => typeof value === 'number' && Number.isFinite(value) && Math.abs(value * 100 - Math.round(value * 100)) < 0.000000001;
@@ -4440,6 +4657,8 @@ function normalizeExistingCustomHabitDraft(draft, existingDefinition, knownHabit
   const nameKey = normalizeCustomHabitDefinition.getNameComparisonKey(normalized.text);
   const duplicate = otherHabits.some(habit => {
     if (typeof habit?.text !== 'string') return false;
+    // A newly shipped library title can match an older user-owned title.
+    if (normalized.text === existingDefinition.text && habit.initiallyActive === false) return false;
     return normalizeCustomHabitDefinition.getNameComparisonKey(habit.text) === nameKey;
   });
   if (duplicate) throw new Error('A habit with this name already exists. Choose a unique name.');
@@ -4556,7 +4775,7 @@ function isHabitActiveOnDate(habitCatalogState, habitId, date) {
   const custom = (habitCatalogState?.customDefinitions || []).find(habit => habit.id === habitId);
   if (custom && date < custom.activeFrom) return false;
   const lifecycle = (habitCatalogState?.status || []).find(entry => entry.habitId === habitId);
-  if (!lifecycle) return true;
+  if (!lifecycle) return habitId !== 'brush-teeth'; // Existing catalogs have no status entry for the new built-in.
   let active = lifecycle.initialActive;
   for (const change of lifecycle.changes || []) {
     if (change.date > date) break;
@@ -4570,6 +4789,12 @@ function getHabitsActiveOnDate(allHabits, habitCatalogState, date) {
     .filter(habit => isHabitActiveOnDate(habitCatalogState, habit.id, date));
 }
 
+function isNeverAddedLibraryHabit(habit) {
+  if (!SYSTEM_HABIT_IDS.has(habit.id)) return false;
+  const lifecycle = habitCatalogState?.status.find(entry => entry.habitId === habit.id);
+  return lifecycle ? !lifecycle.initialActive && lifecycle.changes.length === 0 : habit.initiallyActive === false;
+}
+
 function getCategoryValidationCatalogs(now = new Date()) {
   const completeHabits = buildCompleteHabitCatalog(DEFAULT_HABITS, loadCustomHabits() || {}, habitCatalogState, customNextWaveState, null, recommendationState);
   const activeHabits = getHabitsActiveOnDate(completeHabits, habitCatalogState, dateKey(now));
@@ -4577,7 +4802,8 @@ function getCategoryValidationCatalogs(now = new Date()) {
 }
 
 function setHabitActiveOnDate(habitCatalogState, habitId, active, date, allHabits) {
-  if (!(allHabits || []).some(habit => habit?.id === habitId)) throw new Error('Cannot change lifecycle state for an unknown habit.');
+  const habit = (allHabits || []).find(habit => habit?.id === habitId);
+  if (!habit) throw new Error('Cannot change lifecycle state for an unknown habit.');
   if (typeof active !== 'boolean' || !isValidDateKey(date)) throw new Error('A valid lifecycle date and active state are required.');
   const next = {
     ...JSON.parse(JSON.stringify(habitCatalogState)),
@@ -4591,18 +4817,20 @@ function setHabitActiveOnDate(habitCatalogState, habitId, active, date, allHabit
   };
   let lifecycle = next.status.find(entry => entry.habitId === habitId);
   if (!lifecycle) {
-    lifecycle = { habitId, initialActive:true, changes:[] };
+    lifecycle = { habitId, initialActive:habit.initiallyActive !== false, changes:[] };
     next.status.push(lifecycle);
   }
   const earlier = lifecycle.changes.filter(change => change.date < date);
   let stateBefore = lifecycle.initialActive;
   for (const change of earlier) stateBefore = change.active;
   const later = lifecycle.changes.filter(change => change.date > date);
-  lifecycle.changes = [...earlier, ...(active === stateBefore ? [] : [{ date, active }]), ...later];
+  const firstDayArchive = !active && !lifecycle.initialActive && earlier.length === 0 &&
+    lifecycle.changes.some(change => change.date === date);
+  lifecycle.changes = [...earlier, ...(active !== stateBefore || firstDayArchive ? [{ date, active }] : []), ...later];
 
   let current = lifecycle.initialActive;
-  lifecycle.changes = lifecycle.changes.filter(change => {
-    if (change.active === current) return false;
+  lifecycle.changes = lifecycle.changes.filter((change, index) => {
+    if (change.active === current && !(index === 0 && !lifecycle.initialActive)) return false;
     current = change.active;
     return true;
   });
@@ -4974,12 +5202,12 @@ function updateCategoryDefinition(state, categoryId, name, iconKey, habits, emoj
   }, habits, true, activeHabits);
 }
 
-function deleteCategoryDefinition(state, categoryId, habits, activeHabits = habits) {
+function deleteCategoryDefinition(state, categoryId, habits, activeHabits = habits, retainedHabits = habits) {
   const safe = normalizeCategoryState(state, habits, true, activeHabits);
   const shippedIds = new Set(DEFAULT_CATEGORY_DEFINITIONS.map(category => category.id));
   const category = safe.definitions.find(value => value.id === categoryId);
   if (!category || shippedIds.has(categoryId)) throw new Error('Choose a custom category.');
-  if ((habits || []).some(habit => getEffectiveCategoryId(habit, safe) === categoryId)) {
+  if ((retainedHabits || []).some(habit => getEffectiveCategoryId(habit, safe) === categoryId)) {
     throw new Error('A category must be empty before it can be deleted.');
   }
   return normalizeCategoryState({
@@ -5020,51 +5248,64 @@ function loadHabitCatalogCategoryIds(storage = localStorage) {
 
 function recoverStorageSnapshot(storage = localStorage) {
   const raw = storage.getItem(IMPORT_JOURNAL_KEY);
-  if (!raw) return false;
+  if (raw === null) return false;
   const journal = JSON.parse(raw);
   if (!journal || !Array.isArray(journal.previous)) throw new Error('Import recovery data is invalid.');
+  const seen = new Set();
   for (const entry of journal.previous) {
     if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'string' ||
+        !entry[0] || entry[0] === IMPORT_JOURNAL_KEY || seen.has(entry[0]) ||
         (entry[1] !== null && typeof entry[1] !== 'string')) {
       throw new Error('Import recovery data is invalid.');
     }
+    seen.add(entry[0]);
   }
   for (const [key, value] of journal.previous) {
     if (value === null) storage.removeItem(key);
     else storage.setItem(key, value);
   }
+  if (journal.previous.some(([key,value]) => storage.getItem(key) !== value)) throw new Error('Import recovery could not be verified.');
   storage.removeItem(IMPORT_JOURNAL_KEY);
+  if (storage.getItem(IMPORT_JOURNAL_KEY) !== null) throw new Error('Import recovery could not be closed.');
   return true;
 }
 
-function commitStorageSnapshot(storage, values) {
+function commitStorageSnapshot(storage, values, verify = false) {
   const entries = Object.entries(values || {});
   if (entries.some(([key, value]) => typeof key !== 'string' || (value !== null && typeof value !== 'string'))) {
     throw new Error('Import snapshot is invalid.');
   }
+  if (storage.getItem(IMPORT_JOURNAL_KEY) !== null) throw new Error('Saved data needs recovery. Reopen Favorable before saving.');
   const previous = entries.map(([key]) => [key, storage.getItem(key)]);
-  storage.setItem(IMPORT_JOURNAL_KEY, JSON.stringify({ previous }));
+  const journal = JSON.stringify({ previous });
+  storage.setItem(IMPORT_JOURNAL_KEY, journal);
+  if (storage.getItem(IMPORT_JOURNAL_KEY) !== journal) throw new Error('The recovery record could not be saved.');
   try {
     for (const [key, value] of entries) {
       if (value === null) storage.removeItem(key);
       else storage.setItem(key, value);
     }
+    if (verify && entries.some(([key,value]) => storage.getItem(key) !== value)) throw new Error('Setup could not be verified. Try again.');
     storage.removeItem(IMPORT_JOURNAL_KEY);
+    if (verify && storage.getItem(IMPORT_JOURNAL_KEY) !== null) throw new Error('Setup recovery could not be closed. Reopen Favorable.');
   } catch (error) {
-    for (const [key, value] of previous) {
-      if (value === null) storage.removeItem(key);
-      else storage.setItem(key, value);
+    try {
+      if (storage.getItem(IMPORT_JOURNAL_KEY) !== journal) throw new Error('Recovery record changed.');
+      for (const [key, value] of previous) {
+        if (value === null) storage.removeItem(key);
+        else storage.setItem(key, value);
+      }
+      if (previous.some(([key,value]) => storage.getItem(key) !== value)) throw new Error('Rollback could not be verified.');
+      if (storage.getItem(IMPORT_JOURNAL_KEY) !== journal) throw new Error('Recovery record changed.');
+      storage.removeItem(IMPORT_JOURNAL_KEY);
+      if (storage.getItem(IMPORT_JOURNAL_KEY) !== null) throw new Error('Recovery could not be closed.');
+    } catch {
+      throw new Error('Saved data needs recovery. Reopen Favorable before saving again.', { cause:error });
     }
-    storage.removeItem(IMPORT_JOURNAL_KEY);
     throw error;
   }
 }
 
-try {
-  recoverStorageSnapshot(localStorage);
-} catch (error) {
-  localStorage.removeItem(IMPORT_JOURNAL_KEY);
-}
 // Catalog normalization needs cue constants before the first persisted-catalog read.
 const RHYTHM_TYPES = ['none', 'sunrise', 'sunset', 'temp-above', 'temp-below', 'uv-above', 'aqi-below'];
 const RHYTHM_LABELS = {
@@ -5077,17 +5318,23 @@ const RHYTHM_LABELS = {
   'aqi-below': 'When US AQI is at most',
 };
 
-const initialHabitCatalogDate = dateKey(new Date());
-const initialActiveCategoryIds = loadHabitCatalogCategoryIds();
-let habitCatalogState = loadHabitCatalogState(DEFAULT_HABITS, initialActiveCategoryIds, initialHabitCatalogDate);
-let customNextWaveState = loadCustomNextWaveState(habitCatalogState);
-recommendationState = loadRecommendationState(habitCatalogState);
-const initialCompleteHabitCatalog = buildCompleteHabitCatalog(DEFAULT_HABITS, loadCustomHabits() || {}, habitCatalogState, customNextWaveState, dateKey(new Date()), recommendationState);
+let habitCatalogState;
+let customNextWaveState;
 let categoryState;
-const initialActiveHabitCatalog = getHabitsActiveOnDate(initialCompleteHabitCatalog, habitCatalogState, initialHabitCatalogDate);
-categoryState = loadCategoryState(initialCompleteHabitCatalog, localStorage, initialActiveHabitCatalog);
-ALL_HABITS = applyCategoryStateToHabits(initialCompleteHabitCatalog, categoryState);
-HABITS = getHabitsActiveOnDate(ALL_HABITS, habitCatalogState, initialHabitCatalogDate);
+
+function loadTrackerAtBoot() {
+  const initialHabitCatalogDate = dateKey(new Date());
+  const initialActiveCategoryIds = loadHabitCatalogCategoryIds();
+  habitCatalogState = loadHabitCatalogState(DEFAULT_HABITS, initialActiveCategoryIds, initialHabitCatalogDate);
+  customNextWaveState = loadCustomNextWaveState(habitCatalogState);
+  recommendationState = loadRecommendationState(habitCatalogState);
+  const initialCompleteHabitCatalog = buildCompleteHabitCatalog(DEFAULT_HABITS, loadCustomHabits() || {}, habitCatalogState, customNextWaveState, dateKey(new Date()), recommendationState);
+  const initialActiveHabitCatalog = getHabitsActiveOnDate(initialCompleteHabitCatalog, habitCatalogState, initialHabitCatalogDate);
+  categoryState = loadCategoryState(initialCompleteHabitCatalog, localStorage, initialActiveHabitCatalog);
+  ALL_HABITS = applyCategoryStateToHabits(initialCompleteHabitCatalog, categoryState);
+  HABITS = getHabitsActiveOnDate(ALL_HABITS, habitCatalogState, initialHabitCatalogDate);
+  userOrder = loadOrder(ALL_HABITS);
+}
 
 const CATS = ['all', ...DEFAULT_CATEGORY_DEFINITIONS.map(category => category.id)];
 const CATEGORY_NAMES = Object.fromEntries(DEFAULT_CATEGORY_DEFINITIONS.map(category => [category.id, category.name]));
@@ -5946,7 +6193,7 @@ function cacheLoc(loc) {
 }
 
 // Resolve one coordinate snapshot without crossing native and browser permission models.
-async function getCurrentCoordinates(nativeBridge = window.WavelengthNative, browserGeolocation = navigator.geolocation) {
+async function getCurrentCoordinates(nativeBridge = window.WavelengthNative, browserGeolocation = navigator.geolocation, allowPrompt = true) {
   if (nativeBridge?.isNative) {
     if (getCurrentCoordinates.nativePermissionDenied === true) return null;
     const geolocation = nativeBridge.geolocation;
@@ -5955,6 +6202,7 @@ async function getCurrentCoordinates(nativeBridge = window.WavelengthNative, bro
       let permission = await geolocation.checkPermissions();
       const granted = value => value?.location === 'granted' || value?.coarseLocation === 'granted';
       if (!granted(permission)) {
+        if (!allowPrompt) return null;
         permission = await geolocation.requestPermissions({ permissions:['coarseLocation'] });
       }
       if (!granted(permission)) {
@@ -5968,6 +6216,14 @@ async function getCurrentCoordinates(nativeBridge = window.WavelengthNative, bro
       });
       return normalizeLocation({ lat:position?.coords?.latitude, lon:position?.coords?.longitude, city:'' });
     } catch (e) {
+      return null;
+    }
+  }
+  if (!allowPrompt) {
+    try {
+      const permission = await navigator.permissions?.query({ name:'geolocation' });
+      if (permission?.state !== 'granted') return null;
+    } catch (error) {
       return null;
     }
   }
@@ -5995,9 +6251,23 @@ async function getCurrentCoordinates(nativeBridge = window.WavelengthNative, bro
 
 // Resolve the user's actual location. Denial or failure stays location-neutral.
 function getLocation() {
+  if (typeof readStarterWeather === 'function') {
+    const preference = readStarterWeather();
+    if (preference !== null) {
+      if (preference !== 'on') return Promise.resolve(null);
+      const revision = starterWeatherRevision;
+      // Managed profiles do not reuse old coordinates or send them for reverse geocoding.
+      return getCurrentCoordinates(window.WavelengthNative, navigator.geolocation, false).then(coordinates => {
+        if (revision !== starterWeatherRevision || readStarterWeather() !== 'on') return null;
+        if (!coordinates) clearStarterWeatherData();
+        return coordinates;
+      });
+    }
+  }
   const cached = cachedLoc();
   if (cached) return Promise.resolve(cached);
-  return getCurrentCoordinates().then(coordinates => {
+  // Automatic weather refresh may reuse an existing grant, never request one.
+  return getCurrentCoordinates(window.WavelengthNative, navigator.geolocation, false).then(coordinates => {
     if (!coordinates) return null;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), ENVIRONMENT_REQUEST_TIMEOUT_MS);
@@ -7173,7 +7443,8 @@ function renderInsights(now = new Date()) {
   const refreshPromise = (async () => {
     try {
       const loc = await getLocation();
-      if (generation !== rhythmWeatherGeneration || activeDateKey !== dateKey(new Date()) || activeLocalClockSignature !== getLocalClockSignature(new Date())) return;
+      if (generation !== rhythmWeatherGeneration || activeDateKey !== dateKey(new Date()) || activeLocalClockSignature !== getLocalClockSignature(new Date()) ||
+          (typeof readStarterWeather === 'function' && readStarterWeather() === 'off')) return;
       if (!loc) throw new Error('Location unavailable');
       let weatherReceivedAt = null;
       const requestJson = async (url, onReceived) => {
@@ -7439,10 +7710,7 @@ function applyThemePreference(preference, persist = true) {
   root.dataset.theme = effectiveTheme;
   root.style.colorScheme = effectiveTheme;
 
-  const themeColorMeta = document.getElementById('themeColorMeta');
-  if (themeColorMeta) themeColorMeta.content = effectiveTheme === 'dark' ? '#0b0f1a' : '#eef3f5';
-  const appleStatusBarMeta = document.getElementById('appleStatusBarMeta');
-  if (appleStatusBarMeta) appleStatusBarMeta.content = effectiveTheme === 'dark' ? 'black-translucent' : 'default';
+  updateThemeChrome(effectiveTheme);
 
   if (persist) {
     try { localStorage.setItem(THEME_STORAGE_KEY, safePreference); } catch (e) {}
@@ -7455,7 +7723,14 @@ function applyThemePreference(preference, persist = true) {
 
 function handleSystemThemeChange() {
   if (document.documentElement.dataset.themePreference === 'system') {
-    applyThemePreference('system', false);
+    if (document.documentElement.dataset.favorableBoot === 'tracker') {
+      applyThemePreference('system', false);
+    } else {
+      const theme = resolveTheme('system', Boolean(themeMediaQuery?.matches));
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      updateThemeChrome(theme);
+    }
   }
 }
 
@@ -8381,7 +8656,7 @@ function reconcileHabitOrder(savedOrder, defaults) {
   return reconciled;
 }
 
-function normalizeImportedHabitOrder(savedOrder, defaults) {
+function normalizeImportedHabitOrder(savedOrder, defaults, exactCatalog = null) {
   if (!Array.isArray(savedOrder) || savedOrder.length === 0) {
     throw new Error('The backup habit list is not compatible with this version.');
   }
@@ -8391,10 +8666,12 @@ function normalizeImportedHabitOrder(savedOrder, defaults) {
   if (uniqueIds.size !== savedOrder.length || savedOrder.some(id => typeof id !== 'string' || !validIds.has(id))) {
     throw new Error('The backup habit list is not compatible with this version.');
   }
-  const missingIds = allIds.filter(id => !uniqueIds.has(id));
+  // Older backups predate opt-in built-ins; only tolerate omission with no lifecycle entry.
+  const missingIds = defaults.filter(habit => !uniqueIds.has(habit.id) &&
+    !(habit.initiallyActive === false && !exactCatalog?.status.some(entry => entry.habitId === habit.id))).map(habit => habit.id);
   const missingKey = missingIds.join(',');
   const compatibleMissingSets = new Set(['', 'supplements', 'daylight,supplements']);
-  const isCompatibleOrder = compatibleMissingSets.has(missingKey) && savedOrder.length === allIds.length - missingIds.length;
+  const isCompatibleOrder = exactCatalog ? missingIds.length === 0 : compatibleMissingSets.has(missingKey);
   if (!isCompatibleOrder) {
     throw new Error('The backup habit list is not compatible with this version.');
   }
@@ -8409,8 +8686,8 @@ function loadOrder(habits = ALL_HABITS.length ? ALL_HABITS : DEFAULT_HABITS) {
   return reconcileCompleteHabitOrder([], habits);
 }
 
-let state = loadState(ALL_HABITS);
-let userOrder = loadOrder(ALL_HABITS);
+let state;
+let userOrder;
 let insightHistory = normalizeInsightHistory(null, DEFAULT_HABITS);
 
 function loadInsightHistory(activeHabits, storedState = state) {
@@ -8788,6 +9065,7 @@ let managedCategoryId = 'all';
 let editingHabitId = null;
 let habitEditorMode = 'edit';
 let habitEditorOrigin = 'manage';
+let addHabitRoute = null;
 let archivedHabitScope = 'all';
 let archivedHabitOrigin = 'manage';
 let restoringArchivedHabitId = null;
@@ -8941,6 +9219,8 @@ function showManagementView(viewId, pushHistory = true) {
 function closeManagementFlow(fromHistory = false) {
   committedHabitEditorReturn = null;
   habitEditorHistoryTarget = null;
+  const leavingAddHabit = !document.getElementById('addHabitView').hidden ||
+    (!document.getElementById('habitEditorView').hidden && habitEditorOrigin === 'library');
   const leavingArchivedHabits = !document.getElementById('archivedHabitsView').hidden;
   const archivedExitOrigin = archivedHabitOrigin;
   const archivedExitScope = archivedHabitScope;
@@ -8962,6 +9242,7 @@ function closeManagementFlow(fromHistory = false) {
   renderCategoryTabs();
   renderHabits();
   setActiveView(currentActiveView, false);
+  if (leavingAddHabit && addHabitRoute?.origin === 'home') focusAddHabitLaunch('home');
   if (leavingArchivedHabits && archivedExitOrigin === 'home') {
     focusArchivedHabitsLaunch(archivedExitOrigin, archivedExitScope);
   }
@@ -9204,7 +9485,7 @@ function renderHabitLifecycleActions(categoryId, origin) {
   const safeCategoryId = escapeHtml(categoryId);
   const safeOrigin = escapeHtml(origin);
   return `
-    <button class="habit-lifecycle-primary" type="button" data-habit-lifecycle-action="create" data-category-id="${safeCategoryId}" data-origin="${safeOrigin}"><svg class="habit-lifecycle-icon habit-lifecycle-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a new habit</button>
+    <button id="${origin === 'home' ? 'homeAddHabit' : 'manageAddHabit'}" class="habit-lifecycle-primary" type="button" data-habit-lifecycle-action="create" data-category-id="${safeCategoryId}" data-origin="${safeOrigin}"><svg class="habit-lifecycle-icon habit-lifecycle-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a habit</button>
     <button class="habit-lifecycle-secondary" type="button" data-habit-lifecycle-action="archived" data-category-id="${safeCategoryId}" data-origin="${safeOrigin}"><svg class="habit-lifecycle-icon habit-lifecycle-restore" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7v5h5"/><path d="M5.6 16a8 8 0 1 0 .3-8.3L4 12"/></svg>Add an archived habit</button>`;
 }
 
@@ -9213,11 +9494,139 @@ function bindHabitLifecycleActions(container, categoryId, origin) {
   const createAction = container.querySelector('[data-habit-lifecycle-action="create"]');
   const archivedAction = container.querySelector('[data-habit-lifecycle-action="archived"]');
   createAction?.addEventListener('click', () => {
-    openNewHabitEditorPage(createAction.dataset.categoryId || categoryId, createAction.dataset.origin || origin);
+    openAddHabitPage(categoryId, origin);
   });
   archivedAction?.addEventListener('click', () => {
     openArchivedHabitsPage(archivedAction.dataset.categoryId || categoryId, archivedAction.dataset.origin || origin);
   });
+}
+
+function focusAddHabitLaunch(origin) {
+  requestAnimationFrame(() => {
+    const button = document.getElementById(origin === 'home' ? 'homeAddHabit' : 'manageAddHabit');
+    button?.focus({ preventScroll:true });
+  });
+}
+
+function openAddHabitPage(categoryId, origin) {
+  const category = getCategoryDefinition(categoryId);
+  if (origin === 'home') beginManagementFlow();
+  managedCategoryId = category && !category.archived ? category.id : 'all';
+  addHabitRoute = {
+    scope:managedCategoryId, origin, habitId:null, destination:null,
+    filter:DEFAULT_CATEGORY_DEFINITIONS.some(value => value.id === managedCategoryId) ? managedCategoryId : 'all',
+    returnRoute:JSON.stringify(history.state?.[MANAGEMENT_HISTORY_KEY] || null),
+  };
+  renderAddHabitPage();
+  showManagementView('addHabitView');
+  document.getElementById('addHabitHeading').focus();
+}
+
+function renderAddHabitPage() {
+  const { scope, filter } = addHabitRoute;
+  const list = document.getElementById('libraryHabitsList');
+  const selection = document.getElementById('librarySelection');
+  const seeAll = document.getElementById('seeAllLibraryHabits');
+  const create = document.getElementById('addHabitCreate');
+  const options = DEFAULT_HABITS.filter(habit => isNeverAddedLibraryHabit(habit) && (filter === 'all' || habit.cat === filter));
+  selection.remove();
+  list.innerHTML = options.length ? options.map(definition => {
+    const habit = ALL_HABITS.find(habit => habit.id === definition.id) || definition;
+    return `<button class="library-choice" type="button" data-library-habit="${escapeHtml(habit.id)}" aria-pressed="false">
+      <span aria-hidden="true">${escapeHtml(habit.icon)}</span>
+      <span><span class="library-name">${escapeHtml(habit.text)}</span><span class="library-category">${escapeHtml(getCategoryDisplayName(definition.cat))}</span></span>
+    </button>`;
+  }).join('') : '<div class="management-empty">No new habits in this view.</div>';
+  list.append(selection);
+  document.getElementById('libraryFilter').textContent = filter === 'all' ? 'All habits' : `${getCategoryDisplayName(filter)} habits`;
+  seeAll.hidden = filter === 'all';
+  seeAll.onclick = () => {
+    addHabitRoute.filter = 'all';
+    renderAddHabitPage();
+    document.getElementById('browseHabitsHeading').focus();
+  };
+  create.onclick = () => openNewHabitEditorPage(scope, 'library');
+  document.getElementById('addHabitBack').onclick = () => history.back();
+  list.querySelectorAll('[data-library-habit]').forEach(button => {
+    button.onclick = () => {
+      const habit = ALL_HABITS.find(habit => habit.id === button.dataset.libraryHabit);
+      addHabitRoute.habitId = habit.id;
+      const category = getCategoryDefinition(habit.cat);
+      addHabitRoute.destination = scope !== 'all' ? scope : category && !category.archived ? category.id : null;
+      renderLibrarySelection();
+    };
+  });
+  if (!options.some(habit => habit.id === addHabitRoute.habitId)) {
+    addHabitRoute.habitId = null;
+    addHabitRoute.destination = null;
+  }
+  renderLibrarySelection();
+}
+
+function renderLibrarySelection() {
+  const { scope, habitId, destination } = addHabitRoute;
+  const selection = document.getElementById('librarySelection');
+  const select = document.getElementById('libraryHabitDestination');
+  const confirm = document.getElementById('confirmLibraryHabit');
+  const activeCategories = getActiveCategoryDefinitions(categoryState);
+  const target = activeCategories.find(category => category.id === (scope === 'all' ? destination : scope));
+  document.querySelectorAll('#libraryHabitsList [data-library-habit]').forEach(button => {
+    const selected = button.dataset.libraryHabit === habitId;
+    button.setAttribute('aria-pressed', String(selected));
+    if (selected && button.nextElementSibling !== selection) button.after(selection);
+  });
+  selection.hidden = !habitId;
+  document.getElementById('libraryDestinationField').hidden = scope !== 'all';
+  if (habitId && scope === 'all') {
+    select.replaceChildren(new Option('Choose a category', ''), ...activeCategories.map(category => new Option(category.name, category.id)));
+    select.value = target?.id || '';
+    select.onchange = () => {
+      addHabitRoute.destination = select.value;
+      renderLibrarySelection();
+    };
+  }
+  confirm.textContent = scope !== 'all' && target ? `Add to ${target.name}` : 'Add habit';
+  confirm.disabled = !habitId || !target;
+  confirm.onclick = confirmLibraryHabit;
+}
+
+function confirmLibraryHabit() {
+  const { habitId, scope, destination } = addHabitRoute;
+  const habit = ALL_HABITS.find(value => value.id === habitId);
+  const category = getCategoryDefinition(scope === 'all' ? destination : scope);
+  if (!habit || !isNeverAddedLibraryHabit(habit) || !category || category.archived) return false;
+  const now = new Date();
+  const today = dateKey(now);
+  try {
+    const { baseline, categoryIds, completeHabits, activeHabits } = assertHabitAddSnapshot(now);
+    const nextCatalog = normalizeHabitCatalogState(
+      setHabitActiveOnDate(habitCatalogState, habit.id, true, today, completeHabits), DEFAULT_HABITS, categoryIds, today, true,
+    );
+    const move = habit.cat !== category.id;
+    const assignment = move
+      ? setHabitCategoryAssignment(categoryState, habit.id, category.id, completeHabits, activeHabits)
+      : categoryState;
+    const nextCategories = normalizeCategoryState(assignment, completeHabits, true, getHabitsActiveOnDate(completeHabits, nextCatalog, today));
+    assertHabitAddFence(baseline);
+    commitStorageSnapshot(localStorage, {
+      [HABIT_CATALOG_KEY]:JSON.stringify(nextCatalog),
+      ...(move ? { [CATEGORY_STATE_KEY]:JSON.stringify(nextCategories) } : {}),
+    }, true);
+    habitCatalogState = nextCatalog;
+    categoryState = nextCategories;
+    reloadHabits(now);
+    queueNativeNotificationSync();
+    renderCategoryTabs();
+    addHabitRoute.habitId = null;
+    addHabitRoute.destination = null;
+    document.getElementById('confirmLibraryHabit').disabled = true;
+    showToast(`Habit added to ${category.name}.`);
+    history.back();
+    return true;
+  } catch (error) {
+    showToast(error.message || 'Unable to add habit');
+    return false;
+  }
 }
 
 function focusArchivedHabitsLaunch(origin, categoryId) {
@@ -9307,7 +9716,7 @@ function renderCategoryOptions() {
   if (!category || category.archived) return false;
   const isShippedCategory = DEFAULT_CATEGORY_DEFINITIONS.some(value => value.id === category.id);
   const activeHabitCount = HABITS.filter(habit => habit.cat === category.id).length;
-  const retainedHabitCount = ALL_HABITS.filter(habit => habit.cat === category.id).length;
+  const retainedHabitCount = ALL_HABITS.filter(habit => habit.cat === category.id && !isNeverAddedLibraryHabit(habit)).length;
   const archivedHabitCount = retainedHabitCount - activeHabitCount;
   const removal = document.getElementById('categoryRemovalOption');
   removal.textContent = isShippedCategory ? 'Archive category' : 'Delete category';
@@ -9387,6 +9796,7 @@ function deleteManagedCategory() {
   const categoryCatalogs = getCategoryValidationCatalogs();
   categoryState = deleteCategoryDefinition(
     categoryState, category.id, categoryCatalogs.completeHabits, categoryCatalogs.activeHabits,
+    categoryCatalogs.completeHabits.filter(habit => !isNeverAddedLibraryHabit(habit)),
   );
   categoryState = saveCategoryState(
     categoryState, categoryCatalogs.completeHabits, localStorage, categoryCatalogs.activeHabits,
@@ -9431,7 +9841,7 @@ function openHabitEditorPage(habitId) {
 }
 
 function openNewHabitEditorPage(categoryId, origin, pushHistory = true) {
-  const safeOrigin = origin === 'home' ? 'home' : 'manage';
+  const safeOrigin = ['home','library'].includes(origin) ? origin : 'manage';
   const activeCategoryIds = new Set(getActiveCategoryDefinitions(categoryState).map(category => category.id));
   const safeCategoryId = activeCategoryIds.has(categoryId) ? categoryId : 'all';
   if (safeOrigin === 'home' && pushHistory) beginManagementFlow();
@@ -9480,11 +9890,13 @@ function returnFromHabitEditor(fromHistory = false, committedSnapshot = false) {
       // One-use handoff only; ordinary rendering stays writable while history returns.
       committedHabitEditorReturn = {
         flowId:managementFlowId, day:dateKey(new Date()), origin:habitEditorOrigin,
-        categoryId:managedCategoryId, targetRoute:habitEditorHistoryTarget,
+        categoryId:managedCategoryId,
+        targetRoute:habitEditorOrigin === 'library' ? addHabitRoute.returnRoute : habitEditorHistoryTarget,
       };
     }
     habitEditorHistoryTarget = null;
-    history.back();
+    if (committedSnapshot && habitEditorOrigin === 'library') history.go(-2);
+    else history.back();
     return true;
   }
   habitEditorHistoryTarget = null;
@@ -9585,7 +9997,7 @@ function renderArchivedHabitsPage() {
   const archiveNow = new Date();
   const archiveDate = dateKey(archiveNow);
   const orderedArchived = ALL_HABITS
-    .filter(habit => isHabitActiveOnDate(habitCatalogState, habit.id, archiveDate) === false)
+    .filter(habit => isHabitActiveOnDate(habitCatalogState, habit.id, archiveDate) === false && !isNeverAddedLibraryHabit(habit))
     .slice()
     .sort((left, right) => userOrder.indexOf(left.id) - userOrder.indexOf(right.id));
   const scoped = archivedHabitScope !== 'all';
@@ -9672,7 +10084,7 @@ function restoreArchivedHabit(habitId) {
   const restoreNow = new Date();
   const restoreDate = dateKey(restoreNow);
   const habit = ALL_HABITS.find(value => value.id === habitId);
-  if (!habit || isHabitActiveOnDate(habitCatalogState, habit.id, restoreDate) !== false) return false;
+  if (!habit || isNeverAddedLibraryHabit(habit) || isHabitActiveOnDate(habitCatalogState, habit.id, restoreDate) !== false) return false;
   const categoryId = getEffectiveCategoryId(habit, categoryState);
   const category = getCategoryDefinition(categoryId);
   if (!category) return false;
@@ -9733,7 +10145,7 @@ function confirmRestoreHabitCategory() {
   const habit = ALL_HABITS.find(value => value.id === restoringArchivedHabitId);
   const categoryId = document.getElementById('restoreHabitCategoryInput').value;
   const category = getActiveCategoryDefinitions(categoryState).find(value => value.id === categoryId);
-  if (!habit || !category || isHabitActiveOnDate(habitCatalogState, habit.id, restoreDate) !== false) return false;
+  if (!habit || !category || isNeverAddedLibraryHabit(habit) || isHabitActiveOnDate(habitCatalogState, habit.id, restoreDate) !== false) return false;
   try {
     assertHabitCatalogStorageIntegrity(
       habitCatalogState,
@@ -9774,6 +10186,8 @@ function confirmRestoreHabitCategory() {
 }
 
 function restoreManagementRoute(route) {
+  const leavingAddHabit = !document.getElementById('addHabitView').hidden ||
+    (!document.getElementById('habitEditorView').hidden && habitEditorOrigin === 'library');
   const leavingArchivedHabits = !document.getElementById('archivedHabitsView').hidden;
   const archivedExitOrigin = archivedHabitOrigin;
   const archivedExitScope = archivedHabitScope;
@@ -9790,7 +10204,7 @@ function restoreManagementRoute(route) {
   editingCategoryId = route.categoryEditorId || null;
   categoryEditorOrigin = route.categoryEditorOrigin || 'categories';
   habitEditorMode = route.habitEditorMode === 'create' ? 'create' : 'edit';
-  habitEditorOrigin = route.habitEditorOrigin === 'home' ? 'home' : 'manage';
+  habitEditorOrigin = ['home','library'].includes(route.habitEditorOrigin) ? route.habitEditorOrigin : 'manage';
   archivedHabitScope = route.archivedHabitScope || 'all';
   archivedHabitOrigin = route.archivedHabitOrigin === 'home' ? 'home' : 'manage';
   if (route.viewId === 'categoriesView') {
@@ -9799,9 +10213,14 @@ function restoreManagementRoute(route) {
   } else if (route.viewId === 'manageCategoryView') {
     renderManageCategoryPage();
     showManagementView('manageCategoryView', false);
+    if (leavingAddHabit && addHabitRoute?.origin === 'manage') focusAddHabitLaunch('manage');
     if (leavingArchivedHabits && archivedExitOrigin === 'manage') {
       focusArchivedHabitsLaunch(archivedExitOrigin, archivedExitScope);
     }
+  } else if (route.viewId === 'addHabitView' && addHabitRoute) {
+    renderAddHabitPage();
+    showManagementView('addHabitView', false);
+    document.getElementById('addHabitCreate').focus();
   } else if (route.viewId === 'habitEditorView' && habitEditorMode === 'create') {
     openNewHabitEditorPage(managedCategoryId, habitEditorOrigin, false);
   } else if (route.viewId === 'habitEditorView') {
@@ -10168,9 +10587,13 @@ function renderHabits(now = new Date()) {
       `;
     }).join('');
 
-  const emptyMarkup = shouldShowHabitEmptyState(currentCat, HABITS, sorted)
-    ? '<div class="habit-empty">No habits scheduled today.</div>'
-    : '';
+  const hasHabitsInScope = HABITS.some(habit => currentCat === 'all' || habit.cat === currentCat);
+  const scopeName = escapeHtml(getCategoryDisplayName(currentCat));
+  const emptyMarkup = !hasHabitsInScope
+    ? `<div class="management-empty">${currentCat === 'all' ? 'No habits yet.' : `No habits in ${scopeName} yet.`}</div>`
+    : shouldShowHabitEmptyState(currentCat, HABITS, sorted)
+      ? `<div class="habit-empty">${currentCat === 'all' ? 'No habits scheduled today.' : `No ${scopeName} habits scheduled today.`}</div>`
+      : '';
   const activeMarkup = renderHabitCards(grouped.active);
   const lifecycleActionsMarkup = renderHabitLifecycleActions(currentCat, 'home');
   const lifecycleActionsContainerMarkup = `<div class="habit-lifecycle-actions">${lifecycleActionsMarkup}</div>`;
@@ -11273,11 +11696,19 @@ function projectRecommendationCatalog(habits, configuration, customNextWave) {
         targetLabel=[targetLabel,`by ${formatSystemClockTime(clock)}`].filter(Boolean).join(' · ');
       }
     }
+    // Retire live fallback behavior without rewriting imported policy/history or
+    // changing the omitted compiler API used to interpret legacy evidence.
+    const context = compileRecommendationPolicy({...policy,alternative:null},clocks,h.context?.duration);
+    // The shipped Dinner schedule has an opening as well as a preference and
+    // deadline. Keep that opening when its timing is inherited (even if another
+    // rule was edited). Different authored timing still uses the policy as-is.
+    if (h.id === 'dinner' && Number.isInteger(h.context?.start) && !Object.hasOwn(h, 'preferenceWindow') &&
+        policy.preference.mode === 'around' && policy.preference.minute === h.context.idealStart &&
+        policy.constraints.finishBy?.clock === h.context.end) {
+      context.start = h.context.start;
+    }
     return {...h,targetLabel,recommendationPolicy:policy,recommendationHistory:entry?.history || [],rhythm:policy.rhythm,
-      authoredCue:policy.cueEffect==='advisory'&&!!policy.rhythm,authoredCueSetting:policy.setting,
-      // Retire live fallback behavior without rewriting imported policy/history or
-      // changing the omitted compiler API used to interpret legacy evidence.
-      context:compileRecommendationPolicy({...policy,alternative:null},clocks,h.context?.duration)};
+      authoredCue:policy.cueEffect==='advisory'&&!!policy.rhythm,authoredCueSetting:policy.setting,context};
   });
 }
 function updateRecommendationRuleFields(row) {
@@ -12277,7 +12708,9 @@ function setupOfflineStatus() {
   });
   window.addEventListener('offline', update);
   update();
+}
 
+function registerFavorableWebShell() {
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('./sw.js').catch(err => {
       console.warn('Offline setup unavailable:', err);
@@ -12390,17 +12823,10 @@ async function importBackupFile(file) {
     const importedHabits = getHabitsActiveOnDate(
       importedAllHabits, importedHabitCatalog, dateKey(importDate),
     );
-    if (payload.version >= 9) {
-      const completeIds = new Set(importedCompleteHabits.map(habit => habit.id));
-      if (payload.order.length !== importedCompleteHabits.length ||
-          payload.order.some(id => typeof id !== 'string' || !completeIds.has(id)) ||
-          new Set(payload.order).size !== payload.order.length) {
-        throw new Error('The backup habit list is not compatible with this version.');
-      }
-    }
     const importedOrder = normalizeImportedHabitOrder(
       payload.order,
       payload.version >= 9 ? importedCompleteHabits : DEFAULT_HABITS,
+      payload.version >= 9 ? importedHabitCatalog : null,
     );
     const importedState = normalizeStoredState(payload.state, importedAllHabits, true);
     reconcileMeasuredDay(importedState.done, importedState.progress, importedHabits, importDate);
@@ -12632,6 +13058,13 @@ function init() {
   });
   document.getElementById('habitEditorReset').addEventListener('click', resetHabitEditorDefaults);
   document.getElementById('dailyScheduleSave').addEventListener('click', saveDailySchedule);
+  document.getElementById('reviewStarterHabits').addEventListener('click', openStarterReplay);
+  document.getElementById('starterReplayConfirm').addEventListener('click', confirmStarterReplay);
+  document.getElementById('starterReplayCancel').addEventListener('click', () => document.getElementById('starterReplayDialog').close());
+  document.getElementById('starterReplayDialog').addEventListener('close', () => {
+    starterReplay = null;
+    if (currentActiveView === 'settings') document.getElementById('reviewStarterHabits').focus({preventScroll:true});
+  });
   document.getElementById('newCategoryBtn').addEventListener('click', () => openCategoryEditorPage(null, 'categories'));
   document.getElementById('categoryOptionsBtn').addEventListener('click', openCategoryOptions);
   document.getElementById('editCategoryOption').addEventListener('click', () => {
@@ -12791,8 +13224,535 @@ function init() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', init);
-if (document.readyState !== 'loading') init();
+const STARTER_DRAFT_KEY = 'favorable_onboarding_draft_v1';
+const STARTER_COMPLETE_KEY = 'favorable_onboarding_complete_v1';
+const STARTER_WEATHER_KEY = 'favorable_local_conditions_v1';
+const STARTER_AREAS = [
+  ['day','Start my day','Light and hydration',['daylight','hydrate'],'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'],
+  ['move','Move more','Outdoor movement',['beach','sunscreen'],'<path d="m2 19 7-11 5 7 3-4 5 8H2Z"/><circle cx="17" cy="6" r="2"/>'],
+  ['meal','Eat more intentionally','Meals and timing',['lunch','dinner'],'<path d="M3 13h18a9 7 0 0 1-18 0Zm5 9h8M8 10c-2-2 2-3 0-6m4 6c-2-2 2-4 0-7m4 7c-2-2 2-3 0-6"/>'],
+  ['pause','Make time to pause','Slow down or reflect',['meditate','journal'],'<path d="M2 12c4 0 3-5 7-5s3 10 7 10 3-5 6-5"/>'],
+  ['rest','Wind down at night','Habits before bed',['winddown','dinner'],'<path d="M20 15A8 8 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/>'],
+  ['hygiene','Hygiene','Everyday care',['floss','brush-teeth'],'<path d="M12 5.5c3-2.5 7-1.5 7 2.8 0 2.8-1.6 4.4-2 7-.3 2.5-.8 4.7-2.4 4.7-1.8 0-1-6-2.6-6s-.8 6-2.6 6c-1.6 0-2.1-2.2-2.4-4.7-.4-2.6-2-4.2-2-7C5 4 9 3 12 5.5Z"/>'],
+];
+const STARTER_CLOCKS = { daylight:['wake','Wake time'], dinner:['dinner','Finish by'], winddown:['sleep','Bedtime'] };
+const STARTER_WEATHER_IDS = new Set(['daylight','hydrate','beach','sunscreen']);
+let starterDraft;
+let starterCommitting = false;
+let starterWeatherRevision = 0;
+let starterReplay = null;
+
+function replayAvailableHabits(areas) {
+  const offers = starterOffers(areas);
+  return offers.map(id => ALL_HABITS.find(habit => habit.id === id)).filter(habit => {
+    if (!habit || !isNeverAddedLibraryHabit(habit)) return false;
+    const category = getCategoryDefinition(habit.cat);
+    return category && !category.archived;
+  });
+}
+
+function starterReplayEmptyCopy(areas) {
+  if (!areas.length) return 'Select an area to see suggestions.';
+  const area = STARTER_AREAS.find(([id]) => id === areas[0]);
+  const scope = areas.length === 1 && area ? area[1] : 'the selected areas';
+  const suggestedIds = starterOffers(areas);
+  const suggested = suggestedIds.map(id => ALL_HABITS.find(habit => habit.id === id));
+  if (suggested.length && suggested.every(Boolean)) {
+    const neverAdded = suggested.filter(isNeverAddedLibraryHabit);
+    if (!neverAdded.length) {
+      const today = dateKey(new Date());
+      const hasArchive = suggested.some(habit => !isHabitActiveOnDate(habitCatalogState, habit.id, today));
+      return `You’ve already added all the starter habits for ${scope}.` +
+        (hasArchive ? ' You can restore archived habits from Archived habits.' : '');
+    }
+    if (neverAdded.every(habit => getCategoryDefinition(habit.cat)?.archived === true)) {
+      return `The remaining starter habits for ${scope} are in archived categories. You can browse other habits from Home.`;
+    }
+  }
+  return 'No starter habits are available in this selection. You can browse other habits from Home.';
+}
+
+function readHabitAddFence() {
+  if (localStorage.getItem(IMPORT_JOURNAL_KEY) !== null) throw new Error('Saved data needs recovery. Reopen Favorable before adding starter habits.');
+  return {catalog:localStorage.getItem(HABIT_CATALOG_KEY), categories:localStorage.getItem(CATEGORY_STATE_KEY), overrides:localStorage.getItem(CUSTOM_HABITS_KEY)};
+}
+
+function assertHabitAddFence(expected) {
+  const current = readHabitAddFence();
+  if (Object.keys(current).some(key => current[key] !== expected[key])) {
+    throw new Error('Saved habits or settings changed. Reload Favorable before adding habits.');
+  }
+}
+
+function assertHabitAddSnapshot(now) {
+  const baseline = readHabitAddFence();
+  const categoryIds = categoryState.definitions.map(category => category.id);
+  assertHabitCatalogStorageIntegrity(habitCatalogState, DEFAULT_HABITS, categoryIds, dateKey(now));
+  const overrides = normalizeCustomHabitOverrides(baseline.overrides === null ? {} : JSON.parse(baseline.overrides), DEFAULT_HABITS, true);
+  const completeHabits = buildCompleteHabitCatalog(DEFAULT_HABITS, overrides, habitCatalogState, customNextWaveState, null, recommendationState);
+  const activeHabits = getHabitsActiveOnDate(completeHabits, habitCatalogState, dateKey(now));
+  const saved = baseline.categories === null ? createDefaultCategoryState() : JSON.parse(baseline.categories);
+  const normalized = normalizeCategoryState(saved, completeHabits, true, activeHabits);
+  const current = normalizeCategoryState(categoryState, completeHabits, true, activeHabits);
+  if (JSON.stringify(normalized) !== JSON.stringify(current)) {
+    throw new Error('Saved categories changed. Reload Favorable before adding habits.');
+  }
+  assertHabitAddFence(baseline);
+  return { baseline, categoryIds, completeHabits, activeHabits };
+}
+
+function setStarterReplayError(message) {
+  const error = document.getElementById('starterReplayError');
+  error.textContent = message;
+  error.hidden = !message;
+}
+
+function openStarterReplay() {
+  const dialog = document.getElementById('starterReplayDialog');
+  if (dialog.open) return;
+  try {
+    const { baseline, completeHabits } = assertHabitAddSnapshot(new Date());
+    // Intentionally not a startup draft: opening and cancelling never write a key.
+    starterReplay = { areas:[], selected:new Set(), baseline, completeHabits };
+    const areas = document.getElementById('starterReplayAreas');
+    areas.innerHTML = STARTER_AREAS.map(([id,title]) => `<label class="first-run-row"><input type="checkbox" data-replay-area="${id}">${escapeHtml(title)}</label>`).join('');
+    areas.onchange = () => {
+      starterReplay.areas = [...areas.querySelectorAll('input:checked')].map(input => input.dataset.replayArea);
+      renderStarterReplayOffers();
+    };
+    renderStarterReplayOffers();
+    dialog.showModal();
+    document.getElementById('starterReplayHeading').focus({preventScroll:true});
+  } catch (error) {
+    starterReplay = null;
+    showToast(error.message || 'Starter habits could not be opened.');
+  }
+}
+
+function renderStarterReplayOffers() {
+  const list = document.getElementById('starterReplayHabits');
+  const confirm = document.getElementById('starterReplayConfirm');
+  const { areas, selected, completeHabits } = starterReplay;
+  const available = replayAvailableHabits(areas);
+  const availableIds = new Set(available.map(habit => habit.id));
+  for (const id of selected) if (!availableIds.has(id)) selected.delete(id);
+  list.innerHTML = available.length ? available.map(habit => {
+    const clock = STARTER_CLOCKS[habit.id];
+    const time = clock ? formatSystemClockTime(completeHabits.find(item => item.id === clock[0])?.params?.targetTime) : '';
+    const category = getCategoryDisplayName(habit.cat);
+    return `<label class="first-run-row"><input type="checkbox" data-replay-habit="${escapeHtml(habit.id)}"${selected.has(habit.id) ? ' checked' : ''}>
+      <span><strong>${escapeHtml(habit.text)}</strong><small>${escapeHtml(category)}${time ? ` · ${escapeHtml(`${clock[1]}: ${time}`)}` : ''}</small></span></label>`;
+  }).join('') : `<p role="status">${escapeHtml(starterReplayEmptyCopy(areas))}</p>`;
+  const update = () => {
+    confirm.disabled = selected.size === 0;
+    setStarterReplayError('');
+  };
+  list.onchange = event => {
+    const { replayHabit } = event.target.dataset;
+    if (!availableIds.has(replayHabit)) return;
+    if (event.target.checked) selected.add(replayHabit);
+    else selected.delete(replayHabit);
+    update();
+  };
+  update();
+}
+
+function confirmStarterReplay() {
+  if (!starterReplay?.selected.size || !document.getElementById('starterReplayDialog').open) return;
+  const now = new Date(), today = dateKey(now);
+  const ids = [...starterReplay.selected];
+  try {
+    assertHabitAddFence(starterReplay.baseline);
+    const { categoryIds } = assertHabitAddSnapshot(now);
+    const eligible = new Set(replayAvailableHabits(starterReplay.areas).map(habit => habit.id));
+    if (ids.some(id => !eligible.has(id))) throw new Error('Some habits are no longer available. Reopen this review.');
+    const staged = ids.reduce((catalog,id) => setHabitActiveOnDate(catalog,id,true,today,ALL_HABITS), habitCatalogState);
+    const nextCatalog = normalizeHabitCatalogState(staged,DEFAULT_HABITS,categoryIds,today,true);
+    assertHabitAddFence(starterReplay.baseline);
+    commitStorageSnapshot(localStorage,{[HABIT_CATALOG_KEY]:JSON.stringify(nextCatalog)},true);
+    habitCatalogState = nextCatalog;
+  } catch (error) {
+    setStarterReplayError(error.message || 'Could not add starter habits.');
+    return;
+  }
+  document.getElementById('starterReplayDialog').close();
+  reloadHabits(now);
+  const previousGuard = renderingCommittedHabitEditorSnapshot;
+  renderingCommittedHabitEditorSnapshot = true;
+  try { renderCategoryTabs(); renderHabits(now); } finally { renderingCommittedHabitEditorSnapshot = previousGuard; }
+  showToast(ids.length === 1 ? 'Starter habit added.' : `${ids.length} starter habits added.`);
+}
+
+function readStarterWeather() {
+  try {
+    const value = localStorage.getItem(STARTER_WEATHER_KEY);
+    if (value === null && localStorage.getItem(STARTER_COMPLETE_KEY) === null) return null;
+    return value === 'on' ? 'on' : 'off';
+  } catch { return 'off'; }
+}
+
+function clearStarterWeatherData() {
+  rhythmWeatherData = null;
+  rhythmWeatherReadyGeneration = -1;
+  if (document.documentElement.dataset.favorableBoot === 'tracker') {
+    refreshRhythmAnchorLabels();
+    renderNextWave();
+  }
+}
+
+function configureStarterWeatherSettings() {
+  const settings = document.getElementById('starterWeatherSettings');
+  settings.hidden = false;
+  document.getElementById('starterWeatherToggle').onclick = () => changeStarterWeather(readStarterWeather() !== 'on');
+  updateStarterWeatherControls();
+}
+
+function updateStarterWeatherControls(message = '') {
+  const preference = readStarterWeather();
+  const enabled = preference === 'on';
+  document.getElementById('starterWeatherToggle').textContent = enabled ? 'Turn off local conditions' : 'Use local conditions';
+  document.getElementById('starterWeatherStatus').textContent = message || (enabled ? 'Enabled when device permission is available.' :
+    preference === null ? 'Uses existing location permission, if available.' : 'Off');
+}
+
+function showStarterWeatherOffer() {
+  const offer = document.createElement('section');
+  offer.id = 'starterWeatherOffer';
+  offer.setAttribute('aria-label','Optional local conditions');
+  offer.innerHTML = `<p>To check local weather and daylight, Favorable sends coordinates to its weather and air-quality provider. You can decide later in Settings.</p>
+    ${starterButton('starterWeatherEnable','Use local conditions',true)} ${starterButton('starterWeatherLater','Not now')}
+    <p id="starterWeatherOfferStatus" role="status"></p>`;
+  document.getElementById('nextWaveCard').closest('.insights').after(offer);
+  offer.querySelector('#starterWeatherEnable').onclick = () => changeStarterWeather(true);
+  offer.querySelector('#starterWeatherLater').onclick = () => {
+    if (readStarterWeather() !== 'on') starterWeatherRevision++;
+    offer.remove();
+    document.getElementById('greeting').setAttribute('tabindex','-1');
+    document.getElementById('greeting').focus({ preventScroll:true });
+  };
+}
+
+async function changeStarterWeather(enable) {
+  const revision = ++starterWeatherRevision;
+  const report = message => {
+    updateStarterWeatherControls(message);
+    const offerStatus = document.getElementById('starterWeatherOfferStatus');
+    if (offerStatus) offerStatus.textContent = message;
+  };
+  if (!enable) {
+    try { localStorage.setItem(STARTER_WEATHER_KEY,'off'); }
+    catch { return report('Could not save the change. Try again.'); }
+    rhythmWeatherGeneration++;
+    rhythmWeatherController?.abort();
+    clearStarterWeatherData();
+    return report('Off. Your habits are unchanged.');
+  }
+  const buttons = ['starterWeatherToggle','starterWeatherEnable'].map(id => document.getElementById(id)).filter(Boolean);
+  buttons.forEach(button => { button.disabled = true; });
+  try {
+    getCurrentCoordinates.nativePermissionDenied = false;
+    getCurrentCoordinates.browserPermissionDenied = false;
+    const coordinates = await getCurrentCoordinates();
+    if (revision !== starterWeatherRevision) return;
+    if (!coordinates) return report('Location is unavailable. Your habits are unchanged. To try again, check location permission in device or browser settings.');
+    localStorage.setItem(STARTER_WEATHER_KEY,'on');
+    if (readStarterWeather() !== 'on') throw new Error('Could not save permission preference.');
+    document.getElementById('starterWeatherOffer')?.remove();
+    report('Enabled when device permission is available.');
+    const inFlight = rhythmWeatherRefreshPromise;
+    if (inFlight) await inFlight;
+    if (revision === starterWeatherRevision && readStarterWeather() === 'on') renderInsights();
+  } catch {
+    report('Local conditions could not be enabled. Your habits are unchanged.');
+  } finally {
+    buttons.forEach(button => { button.disabled = false; });
+  }
+}
+
+function starterOffers(areas) {
+  return [...new Set(STARTER_AREAS.filter(([id]) => areas.includes(id)).flatMap(area => area[3]))];
+}
+
+function readStarterDraft(storage = localStorage) {
+  const raw = storage.getItem(STARTER_DRAFT_KEY);
+  if (raw === null) return { version:1, screen:'areas', areas:[], choices:{}, values:{}, water:false };
+  const draft = JSON.parse(raw);
+  const validMap = (map, keys, valid) => map && typeof map === 'object' && !Array.isArray(map) &&
+    Object.entries(map).every(([key, value]) => keys.includes(key) && valid(value));
+  if (!draft || draft.version !== 1 || !['areas','review'].includes(draft.screen) || typeof draft.water !== 'boolean' ||
+      !Array.isArray(draft.areas) || new Set(draft.areas).size !== draft.areas.length ||
+      !draft.areas.every(id => STARTER_AREAS.some(area => area[0] === id)) ||
+      !validMap(draft.choices, starterOffers(STARTER_AREAS.map(area => area[0])), value => typeof value === 'boolean') ||
+      !validMap(draft.values, ['wake','sleep','dinner','target','step','unit'], value => typeof value === 'string' && value.length <= 24)) {
+    throw new Error('Invalid starter draft');
+  }
+  if (draft.screen === 'review' && starterOffers(draft.areas).some(id => !Object.hasOwn(draft.choices, id))) {
+    throw new Error('Incomplete starter review');
+  }
+  return draft;
+}
+
+function writeStarterDraft() {
+  try { localStorage.setItem(STARTER_DRAFT_KEY, JSON.stringify(starterDraft)); }
+  catch { showStarterError('This draft could not be saved. Keep this screen open to continue.'); }
+}
+
+function showStarterError(message) {
+  const error = document.getElementById('onboardingError');
+  error.hidden = !message;
+  error.textContent = message;
+}
+
+function starterChoiceIds(draft) {
+  return starterOffers(draft.areas).filter(id => draft.choices[id] === true);
+}
+
+function buildStarterActivation(draft, today, skip) {
+  const ids = skip ? [] : starterChoiceIds(draft);
+  const chosen = new Set(ids);
+  const overrides = {};
+  const catalog = createDefaultHabitCatalogState(today);
+  if (ids.some(id => !DEFAULT_HABITS.some(habit => habit.id === id))) throw new Error('A suggested habit is unavailable.');
+  catalog.status = DEFAULT_HABITS.map(habit => ({ habitId:habit.id, initialActive:false,
+    changes:chosen.has(habit.id) ? [{ date:today, active:true }] : [] }));
+  for (const clock of Object.keys(STARTER_CLOCKS).filter(id => chosen.has(id))) {
+    const [id, label] = STARTER_CLOCKS[clock];
+    const targetTime = draft.values[id];
+    const { min,max } = SYSTEM_HABIT_PARAMETER_DEFS[id].targetTime;
+    if (parseSystemClockTime(targetTime) === null || targetTime < min || targetTime > max) {
+      throw new Error(`${label}: choose a time between ${formatSystemClockTime(min)} and ${formatSystemClockTime(max)}, or uncheck the habit.`);
+    }
+    overrides[id] = { params:{ targetTime } };
+  }
+  if (chosen.has('hydrate')) {
+    if (draft.water && (draft.values.target || draft.values.step)) {
+      const { target,step,unit = 'oz' } = draft.values;
+      const measurement = { measurement:'amount', target:Number(target), step:Number(step), unit };
+      if (normalizeMeasurementConfig(measurement).type !== 'amount') throw new Error('Enter a water target and an increment no larger than the target, or turn off amount tracking.');
+      overrides.hydrate = measurement;
+    }
+    // A fresh profile has no legacy quantity goal. Use check-off if no goal was supplied.
+    catalog.fieldSettings.push({ habitId:'hydrate', durationMode:'planned', plannedDuration:2, targetMode:'standard' });
+  }
+  return {
+    ids,
+    catalog:normalizeHabitCatalogState(catalog, DEFAULT_HABITS, DEFAULT_CATEGORY_DEFINITIONS.map(c => c.id), today, true),
+    overrides:normalizeCustomHabitOverrides(overrides, DEFAULT_HABITS, true),
+  };
+}
+
+function starterButton(id, label, primary = false, disabled = false) {
+  return `<button type="button" class="modal-btn${primary ? ' primary' : ''}" id="${id}"${disabled ? ' disabled' : ''}>${label}</button>`;
+}
+
+function starterClockField(habitId) {
+  const [id,label] = STARTER_CLOCKS[habitId];
+  const field = SYSTEM_HABIT_PARAMETER_DEFS[id].targetTime;
+  const value = starterDraft.values[id] || '';
+  return `<label for="starterClock-${id}">${label}</label><div class="first-run-clock" data-empty="${!value}">
+    <input id="starterClock-${id}" type="time" data-onboarding-value="${id}" min="${field.min}" max="${field.max}" value="${escapeHtml(value)}">
+    <span class="first-run-clock-cue" aria-hidden="true">Choose a time</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+  </div>`;
+}
+
+function starterWaterFields() {
+  const { target = '', step = '', unit = 'oz' } = starterDraft.values;
+  return `<button id="onboardingWaterToggle" class="modal-btn" type="button" aria-expanded="${starterDraft.water}">Optional: track an amount</button>
+    <div class="first-run-fields" style="padding:0" ${starterDraft.water ? '' : 'hidden'} id="onboardingWaterFields">
+      <label>Daily target<input type="number" inputmode="decimal" min="0.01" step="0.01" data-onboarding-value="target" value="${escapeHtml(target)}"></label>
+      <label>Add per tap<input type="number" inputmode="decimal" min="0.01" step="0.01" data-onboarding-value="step" value="${escapeHtml(step)}"></label>
+      <label>Unit<select data-onboarding-value="unit">${['oz','mL','L','cups'].map(value => `<option${value === unit ? ' selected' : ''}>${value}</option>`).join('')}</select></label>
+      <small>Leave both amounts blank to use simple check-off. You can edit tracking later.</small>
+    </div>`;
+}
+
+function syncStarterCount() {
+  const count = starterChoiceIds(starterDraft).length;
+  document.getElementById('onboardingCount').textContent = count ? `${count} ${count === 1 ? 'habit' : 'habits'} to add` : 'No habits to add';
+  document.getElementById('onboardingClear').disabled = !count;
+}
+
+function renderStarterSetup({ focusTitle = true } = {}) {
+  const screen = document.getElementById('onboardingScreen');
+  const controls = document.getElementById('onboardingControls');
+  showStarterError('');
+  if (starterDraft.screen === 'areas') {
+    screen.innerHTML = `<span class="first-run-eyebrow">WELCOME</span><h1 id="firstRunTitle" tabindex="-1">What would you like help with?</h1>
+      <p class="first-run-helper">Select one or more areas. You’ll review the suggested habits before anything is added.</p>
+      <div class="first-run-rows" role="group" aria-label="Areas of interest">${STARTER_AREAS.map(([id,title,sub,,glyph]) => {
+        const picked = starterDraft.areas.includes(id);
+        return `<button type="button" class="first-run-row" data-onboarding-area="${id}" aria-pressed="${picked}"><span class="first-run-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${glyph}</svg></span><span><strong>${title}</strong><small>${sub}</small></span><span class="first-run-tick" aria-hidden="true">${picked ? '✓' : ''}</span></button>`;
+      }).join('')}</div>`;
+    controls.innerHTML = starterButton('onboardingContinue','Continue',true,!starterDraft.areas.length) + starterButton('onboardingSkip','Skip setup');
+    screen.querySelectorAll('[data-onboarding-area]').forEach(button => button.addEventListener('click', () => {
+      const id = button.dataset.onboardingArea;
+      const picked = !starterDraft.areas.includes(id);
+      if (picked) starterDraft.areas.push(id);
+      else {
+        starterDraft.areas = starterDraft.areas.filter(area => area !== id);
+        const remaining = starterOffers(starterDraft.areas);
+        for (const choice of Object.keys(starterDraft.choices)) if (!remaining.includes(choice)) starterDraft.choices[choice] = false;
+      }
+      button.setAttribute('aria-pressed', String(picked));
+      button.querySelector('.first-run-tick').textContent = picked ? '✓' : '';
+      document.getElementById('onboardingContinue').disabled = !starterDraft.areas.length;
+      writeStarterDraft();
+    }));
+    document.getElementById('onboardingContinue').onclick = () => {
+      for (const id of starterOffers(starterDraft.areas)) if (!Object.hasOwn(starterDraft.choices, id)) starterDraft.choices[id] = id !== 'sunscreen';
+      starterDraft.screen = 'review';
+      renderStarterSetup();
+      writeStarterDraft();
+    };
+    document.getElementById('onboardingSkip').onclick = () => finishStarterSetup(true);
+  } else {
+    const offers = starterOffers(starterDraft.areas);
+    screen.innerHTML = `<span class="first-run-eyebrow">YOUR STARTERS</span><h1 id="firstRunTitle" tabindex="-1">Review your starter habits</h1>
+      <p class="first-run-helper">Uncheck anything you don’t want. You can always add habits later.</p>
+      <div class="first-run-toolbar"><span id="onboardingCount" role="status"></span>${starterButton('onboardingClear','Clear all')}</div>
+      <div class="first-run-rows">${offers.map(id => {
+        const habit = DEFAULT_HABITS.find(item => item.id === id);
+        if (!habit) throw new Error('A suggested habit is unavailable.');
+        const groups = STARTER_AREAS.filter(area => starterDraft.areas.includes(area[0]) && area[3].includes(id));
+        const context = groups.map(area => area[1]).join(' · ');
+        const fields = STARTER_CLOCKS[id] ? starterClockField(id) : id === 'hydrate' ? starterWaterFields() : '';
+        return `<div class="first-run-review-card"><label class="first-run-row"><input type="checkbox" data-onboarding-habit="${id}"${starterDraft.choices[id] ? ' checked' : ''}><span><strong>${escapeHtml(habit.text)}</strong><small>${escapeHtml(context)}</small></span></label>
+          ${fields ? `<div class="first-run-fields" ${starterDraft.choices[id] ? '' : 'hidden'}>${fields}</div>` : ''}</div>`;
+      }).join('')}</div>`;
+    controls.innerHTML = starterButton('onboardingFinish','Finish setup',true) + starterButton('onboardingEditAreas','‹ Edit areas');
+    syncStarterCount();
+    screen.querySelectorAll('[data-onboarding-habit]').forEach(input => input.addEventListener('change', () => {
+      starterDraft.choices[input.dataset.onboardingHabit] = input.checked;
+      const fields = input.closest('.first-run-review-card').querySelector('.first-run-fields');
+      if (fields) fields.hidden = !input.checked;
+      showStarterError('');
+      syncStarterCount();
+      writeStarterDraft();
+    }));
+    screen.querySelectorAll('[data-onboarding-value]').forEach(input => {
+      const store = () => {
+        starterDraft.values[input.dataset.onboardingValue] = input.value;
+        if (input.type === 'time') input.parentElement.dataset.empty = String(!input.value);
+        showStarterError(''); writeStarterDraft();
+      };
+      input.addEventListener('input', store);
+      input.addEventListener('change', store);
+    });
+    screen.querySelector('#onboardingWaterToggle')?.addEventListener('click', event => {
+      starterDraft.water = !starterDraft.water;
+      event.currentTarget.setAttribute('aria-expanded', String(starterDraft.water));
+      screen.querySelector('#onboardingWaterFields').hidden = !starterDraft.water;
+      writeStarterDraft();
+    });
+    document.getElementById('onboardingClear').onclick = () => {
+      for (const input of screen.querySelectorAll('[data-onboarding-habit]:checked')) {
+        input.checked = false;
+        starterDraft.choices[input.dataset.onboardingHabit] = false;
+        const fields = input.closest('.first-run-review-card').querySelector('.first-run-fields');
+        if (fields) fields.hidden = true;
+      }
+      showStarterError('');
+      syncStarterCount();
+      document.getElementById('onboardingFinish').focus({ preventScroll:true });
+      writeStarterDraft();
+    };
+    document.getElementById('onboardingEditAreas').onclick = () => {
+      starterDraft.screen = 'areas';
+      renderStarterSetup();
+      writeStarterDraft();
+    };
+    document.getElementById('onboardingFinish').onclick = () => finishStarterSetup(false);
+  }
+  if (focusTitle) {
+    document.getElementById('onboardingBody').scrollTop = 0;
+    document.getElementById('firstRunTitle').focus({ preventScroll:true });
+  }
+}
+
+function finishStarterSetup(skip) {
+  if (starterCommitting || document.documentElement.dataset.favorableBoot !== 'welcome') return;
+  starterCommitting = true;
+  let activation;
+  try {
+    if (!['empty','draft'].includes(readFavorableStorageMode())) throw new Error('Saved data changed. Reopen Favorable before continuing.');
+    activation = buildStarterActivation(starterDraft, dateKey(new Date()), skip);
+    commitStorageSnapshot(localStorage, {
+      [HABIT_CATALOG_KEY]:JSON.stringify(activation.catalog),
+      [CUSTOM_HABITS_KEY]:Object.keys(activation.overrides).length ? JSON.stringify(activation.overrides) : null,
+      [STARTER_WEATHER_KEY]:'off',
+      [STARTER_COMPLETE_KEY]:JSON.stringify({ version:1, outcome:skip ? 'skipped' : 'finished' }),
+      [THEME_STORAGE_KEY]:'system',
+      [STARTER_DRAFT_KEY]:null,
+    }, true);
+  } catch (error) {
+    starterCommitting = false;
+    showStarterError(error.name === 'QuotaExceededError' ? 'Setup could not be saved. No habits were added. Try again after freeing storage.' : error.message || 'Setup could not be saved.');
+    return;
+  }
+  document.getElementById('firstRunWelcome').hidden = true;
+  loadFavorableTracker();
+  if (activation.ids.some(id => STARTER_WEATHER_IDS.has(id))) showStarterWeatherOffer();
+  const greeting = document.getElementById('greeting');
+  greeting.tabIndex = -1;
+  greeting.focus({ preventScroll:true });
+  showToast('Setup complete');
+}
+
+function showFavorableHold(title, detail = 'No setup changes were made.') {
+  document.documentElement.dataset.favorableBoot = 'hold';
+  const heading = document.getElementById('firstRunHoldTitle');
+  heading.textContent = title;
+  document.getElementById('firstRunHoldDetail').textContent = detail;
+  document.getElementById('firstRunHold').hidden = false;
+  heading.focus({ preventScroll:true });
+}
+
+function loadFavorableTracker() {
+  loadTrackerAtBoot();
+  document.documentElement.dataset.favorableBoot = 'tracker';
+  init();
+  configureStarterWeatherSettings();
+}
+
+async function startFavorable() {
+  // Cache only the app shell on the web, even before an onboarding choice exists.
+  registerFavorableWebShell();
+  let storageMode = readFavorableStorageMode();
+  if (storageMode === 'unavailable') return showFavorableHold('Storage is unavailable');
+  try {
+    // Never discard a journal if repair fails. A later boot can retry safely.
+    recoverStorageSnapshot(localStorage);
+    storageMode = readFavorableStorageMode();
+  } catch {
+    return showFavorableHold('Saved data needs recovery', 'Favorable kept the recovery record. Reopen the app before trying again. Do not clear your data.');
+  }
+  if (storageMode === 'unavailable') return showFavorableHold('Storage is unavailable');
+  if (storageMode === 'existing') return loadFavorableTracker();
+  const native = location.protocol === 'capacitor:' || window.WavelengthNative?.isNative || window.Capacitor?.isNativePlatform?.();
+  if (native) {
+    let admitted = false;
+    try { admitted = await window.WavelengthNative?.startupEvidence?.allowsDisposableOnboarding?.() === true; } catch {}
+    if (!admitted) return showFavorableHold('Onboarding isn’t available in this native candidate');
+    if (readFavorableStorageMode() !== storageMode) return showFavorableHold('Saved data changed');
+  }
+  try {
+    starterDraft = readStarterDraft();
+    document.getElementById('firstRunBrand').append(document.querySelector('#app .logo-area').cloneNode(true));
+    document.getElementById('firstRunWelcome').hidden = false;
+    document.documentElement.dataset.favorableBoot = 'welcome';
+    renderStarterSetup();
+  } catch {
+    document.getElementById('firstRunWelcome').hidden = true;
+    showFavorableHold('Saved setup needs recovery', 'Your saved draft was kept. Do not clear your data.');
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startFavorable, { once:true });
+} else {
+  startFavorable();
+}
 </script>
 </body>
 </html>

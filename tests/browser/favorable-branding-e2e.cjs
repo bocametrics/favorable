@@ -13,7 +13,7 @@ async function settle(){await page.evaluate(()=>document.fonts.ready);await new 
 async function shot(name){await settle();const selector={home:'#homeView',settings:'#settingsView',editor:'#habitEditorView',insights:'#insightsView'}[name];equal('visible screenshot surface '+name,await page.$eval(selector,e=>!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).opacity==='1'),true);const file=path.join(out,`${theme}-favorable-${name}.png`);await page.screenshot({path:file,fullPage:true});report.screenshots.push({file,sha256:hash(fs.readFileSync(file))});}
 (async()=>{try{
  profile=fs.mkdtempSync(path.join(process.env.TEMP||out,'favorable-branding-'));
- browser=await puppeteer.launch({executablePath:process.env.WAVELENGTH_BROWSER||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',headless:true,userDataDir:profile,defaultViewport:{width:390,height:844,deviceScaleFactor:1},args:['--no-sandbox','--disable-gpu','--no-first-run']});
+ browser=await puppeteer.launch({executablePath:process.env.WAVELENGTH_BROWSER||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',headless:true,pipe:true,userDataDir:profile,defaultViewport:{width:390,height:844,deviceScaleFactor:1},args:['--no-sandbox','--disable-gpu','--no-first-run']});
  page=await browser.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
  const response=await page.goto(origin+'/?favorable-branding='+theme,{waitUntil:'networkidle0'});report.sourceHash=hash(await response.buffer());
  if(process.env.WAVELENGTH_SOURCE_SHA256)equal('exact served source',report.sourceHash,process.env.WAVELENGTH_SOURCE_SHA256);

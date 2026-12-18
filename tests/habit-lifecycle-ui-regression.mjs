@@ -35,7 +35,7 @@ for (const [label, htmlPath] of builds) {
 
   // One shared two-action component serves Home and scoped Manage surfaces.
   const renderHabitLifecycleActions = extractFunction(html, 'renderHabitLifecycleActions');
-  assert.match(renderHabitLifecycleActions, />Add a new habit<\/button>/,
+  assert.match(renderHabitLifecycleActions, />Add a habit<\/button>/,
     `${label}: lifecycle actions use the approved primary entry-point copy`);
   assert.match(renderHabitLifecycleActions, />Add an archived habit<\/button>/,
     `${label}: lifecycle actions use the approved archived entry-point copy`);
@@ -122,7 +122,7 @@ for (const [label, htmlPath] of builds) {
 
   const openNewHabitEditorPage = extractFunction(html, 'openNewHabitEditorPage');
   assert.match(openNewHabitEditorPage, /habitEditorMode = 'create'[\s\S]*habitEditorOrigin = safeOrigin[\s\S]*habitEditorHeading[^\n]*New Habit[\s\S]*habitEditorSave[^\n]*Add habit/,
-    `${label}: Add a new habit opens the existing editor shell with create-mode labels`);
+    `${label}: Add a habit opens the existing editor shell with create-mode labels`);
   assert.match(html, /id="habitNameInput"[^>]*maxlength="30"[^>]*required/,
     `${label}: a newly authored custom name is required and limited to 30 characters`);
   assert.match(html, /id="habitNoteInput"[^>]*maxlength="32"/,
@@ -211,8 +211,10 @@ for (const [label, htmlPath] of builds) {
     `${label}: archival never deletes completion, progress, evidence, definition, or order data`);
 
   // Archived habits is an accessible, origin-aware full-screen view.
-  assert.match(html, /<section class="management-view" id="archivedHabitsView" aria-labelledby="archivedHabitsHeading"[^>]*hidden inert>[\s\S]*<h1 id="archivedHabitsHeading">Archived habits<\/h1>[\s\S]*Add a habit to start tracking\.[\s\S]*id="archivedHabitsList"/,
-    `${label}: Archived habits has the approved full-screen landmark, heading, and intro`);
+  const archiveView = html.match(/<section class="management-view" id="archivedHabitsView" aria-labelledby="archivedHabitsHeading"[^>]*hidden inert>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(archiveView, `${label}: Archived habits has the accessible full-screen landmark`);
+  assert.match(archiveView, /<h1 id="archivedHabitsHeading">Archived habits<\/h1>[\s\S]*id="archivedHabitsList"/);
+  assert.doesNotMatch(archiveView, /Add a habit to start tracking/);
   assert.match(html, /id="viewAllArchivedHabits"[^>]*>View all archived habits<\/button>/,
     `${label}: scoped archived views can reveal the complete archived catalog`);
   const renderArchivedHabitsPage = extractFunction(html, 'renderArchivedHabitsPage');
@@ -257,7 +259,7 @@ for (const [label, htmlPath] of builds) {
 
   // Event bindings connect both launch surfaces and all reversible lifecycle controls.
   const bindHabitLifecycleActions = extractFunction(html, 'bindHabitLifecycleActions');
-  assert.match(bindHabitLifecycleActions, /data-habit-lifecycle-action="create"[\s\S]*openNewHabitEditorPage/,
+  assert.match(bindHabitLifecycleActions, /data-habit-lifecycle-action="create"[\s\S]*openAddHabitPage/,
     `${label}: create entry points open create mode`);
   assert.match(bindHabitLifecycleActions, /data-habit-lifecycle-action="archived"[\s\S]*openArchivedHabitsPage/,
     `${label}: archived entry points open the scoped archived view`);

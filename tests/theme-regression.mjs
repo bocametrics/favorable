@@ -90,10 +90,10 @@ for (const [label, htmlPath] of builds) {
 
   // Day mode separates completion blue and success graphics from general
   // accent colors so each UI role can meet its own contrast floor.
-  assert.match(html, /--completion-blue:\s*#4b98d8/i, `${label}: Day completion blue must stay close to Night while meeting 3:1`);
+  assert.match(html, /--completion-blue:\s*#356fa0/i, `${label}: Day completion keeps a distinct blue with contrast on the new canvas`);
   assert.match(html, /--success-ring:\s*#16a34a/i, `${label}: Day progress ring must use vivid checkmark-family green`);
   assert.match(html, /--success-text:\s*#15803d/i, `${label}: Day progress text must use accessible green`);
-  assert.match(html, /\.streak-info \.count\s*\{[^}]*color:\s*var\(--completion-blue\)/s, `${label}: streak count must use completion blue`);
+  assert.match(html, /\.streak-info \.count\s*\{[^}]*color:\s*var\(--success-text\)/s, `${label}: streak heading and progress ring use theme green`);
   assert.match(html, /\.habit\.done \.checkbox\s*\{[^}]*background:\s*var\(--completion-blue\)[^}]*border-color:\s*var\(--completion-blue\)/s, `${label}: completed checkbox must use completion blue`);
   assert.match(html, /\.streak-ring\s*\{[^}]*var\(--success-ring\)/s, `${label}: progress ring must use its semantic token`);
   assert.match(html, /\.streak-ring-inner\s*\{[^}]*color:\s*var\(--success-text\)/s, `${label}: progress text must use its semantic token`);
@@ -101,7 +101,8 @@ for (const [label, htmlPath] of builds) {
   assert.match(html, /\.week-day \.dot\.filled\s*\{[^}]*var\(--success-ring\)/s, `${label}: weekly filled chart must use success green`);
   assert.doesNotMatch(html, /conic-gradient\(var\(--accent2\)/, `${label}: progress charts must not use the general accent green`);
 
-  assert.ok(contrastRatio('#4b98d8', '#ffffff') >= 3, `${label}: Day completion blue needs 3:1 against cards`);
+  assert.ok(contrastRatio('#356fa0', '#ffffff') >= 3, `${label}: Day completion blue needs 3:1 against cards`);
+  assert.ok(contrastRatio('#356fa0', '#ebefe9') >= 4.5, `${label}: Day completion text needs 4.5:1 against the darker solid surface`);
   assert.ok(contrastRatio('#16a34a', '#ffffff') >= 3, `${label}: Day success ring needs 3:1 against cards`);
   assert.ok(contrastRatio('#15803d', '#ffffff') >= 4.5, `${label}: Day success text needs 4.5:1 against cards`);
 }

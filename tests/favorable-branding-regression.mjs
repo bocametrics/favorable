@@ -44,6 +44,6 @@ for(const file of ['ios/App/App/Info.plist','ios/App/WavelengthWidget/Info.plist
 check('location explanations',()=>{const p=read('ios/App/App/Info.plist');assert.equal((p.match(/Favorable uses your approximate location/g)||[]).length,2);});
 check('widget brand and quiet empty label',()=>{const w=read('ios/App/WavelengthWidget/WavelengthWidget.swift');assert.ok(w.includes('.configurationDisplayName("Favorable")'));assert.match(w,/Text\("Progress unavailable"\)/);assert.doesNotMatch(w,/Open (?:Favorable|Wavelength)/);});
 check('App Group and signing project identities retained',()=>{assert.ok(read('ios/App/App/App.entitlements').includes('group.com.bocametrics.wavelength'));assert.ok(read('ios/App/WavelengthWidget/WavelengthWidget.entitlements').includes('group.com.bocametrics.wavelength'));const p=read('ios/App/App.xcodeproj/project.pbxproj');assert.ok(p.includes('PRODUCT_BUNDLE_IDENTIFIER = com.bocametrics.wavelength;'));assert.ok(p.includes('PRODUCT_BUNDLE_IDENTIFIER = com.bocametrics.wavelength.WavelengthWidget;'));});
-check('cache advances without namespace rename',()=>assert.match(read('sw.js'),/const CACHE_NAME = 'wavelength-mobile-v53';/));
+check('cache advances without namespace rename',()=>assert.match(read('sw.js'),/const CACHE_NAME = 'wavelength-mobile-v54';/));
 console.log(JSON.stringify({suite:'favorable-branding',checks,passed:checks-failures.length,failures},null,2));
 assert.equal(failures.length,0,'Approved public Favorable / Next Up / Follow-through presentation is required');
