@@ -45,7 +45,7 @@ function extractConst(source, name, terminator = ';') {
 
 function loadCategoryFunctions(html) {
   const start = html.indexOf('const CATEGORY_SCHEMA_VERSION =');
-  const end = html.indexOf('\ntry {\n  recoverStorageSnapshot(localStorage);', start);
+  const end = html.indexOf('\n// Catalog normalization needs cue constants', start);
   assert.notEqual(start, -1, 'category model start is missing');
   assert.notEqual(end, -1, 'category model end is missing');
   const names = [
@@ -390,7 +390,7 @@ for (const [label, htmlPath] of builds) {
     `${label}: v6+ imports require category state while older backups migrate defaults`);
   assert.match(html, /const importedCompleteHabits = buildCompleteHabitCatalog\(\s*DEFAULT_HABITS,\s*customHabits,\s*importedHabitCatalog,\s*importedCustomNextWave,\s*dateKey\(importDate\),\s*importedRecommendationState\s*\)[\s\S]*const importedActiveHabits = getHabitsActiveOnDate\(importedCompleteHabits, importedHabitCatalog, dateKey\(importDate\)\)[\s\S]*const importedCategoryState = payload\.version >= 6[\s\S]*normalizeCategoryState\(payload\.categoryState, importedCompleteHabits, true, importedActiveHabits\)[\s\S]*createDefaultCategoryState\(\)[\s\S]*const importedAllHabits = applyCategoryStateToHabits\(importedCompleteHabits, importedCategoryState\)[\s\S]*const importedHabits = getHabitsActiveOnDate\(\s*importedAllHabits, importedHabitCatalog, dateKey\(importDate\),?\s*\)/,
     `${label}: version-9 category imports use the imported complete and date-effective active catalogs while legacy v1-v5 backups receive deterministic categories`);
-  assert.match(html, /const importedOrder = normalizeImportedHabitOrder\(\s*payload\.order,\s*payload\.version >= 9 \? importedCompleteHabits : DEFAULT_HABITS,?\s*\)/,
+  assert.match(html, /const importedOrder = normalizeImportedHabitOrder\(\s*payload\.order,\s*payload\.version >= 9 \? importedCompleteHabits : DEFAULT_HABITS,\s*payload\.version >= 9 \? importedHabitCatalog : null,?\s*\)/,
     `${label}: version-9 self-import retains complete-catalog order, including archived identities`);
 
   assert.match(html, /function getCategoryValidationCatalogs\(now = new Date\(\)\)[\s\S]*buildCompleteHabitCatalog\(\s*DEFAULT_HABITS,\s*loadCustomHabits\(\) \|\| \{\},\s*habitCatalogState,\s*customNextWaveState,\s*null,\s*recommendationState\s*\)[\s\S]*getHabitsActiveOnDate\(completeHabits, habitCatalogState, dateKey\(now\)\)/,
@@ -441,8 +441,8 @@ for (const [label, htmlPath] of builds) {
   recoverStorageSnapshot(interruptedStorage);
   assert.deepEqual(Object.fromEntries(interruptedStorage.values), { state:'old', order:'old-order' },
     `${label}: startup recovery rolls an interrupted import back to its complete prior snapshot`);
-  assert.match(html, /try \{\s*recoverStorageSnapshot\(localStorage\);\s*\} catch \(error\) \{\s*localStorage\.removeItem\(IMPORT_JOURNAL_KEY\);\s*\}/,
-    `${label}: malformed recovery metadata cannot prevent app startup`);
+  assert.match(html, /recoverStorageSnapshot\(localStorage\);\s*storageMode = readFavorableStorageMode\(\);\s*\} catch \{\s*return showFavorableHold\('Saved data needs recovery'/,
+    `${label}: failed recovery pauses startup rather than discarding the recovery journal`);
   assert.match(html, /commitStorageSnapshot\(localStorage, importedSnapshot\)/,
     `${label}: backup import uses the journaled storage transaction`);
   assert.match(html, /id="categoryTabRail"/, `${label}: Home has a dynamically rendered category rail`);
@@ -484,8 +484,8 @@ for (const [label, htmlPath] of builds) {
     `${label}: category options choose archive versus delete blockers by category type`);
   assert.match(extractFunction(html, 'archiveManagedCategory'), /setCategoryArchived\(\s*categoryState, category\.id, true, categoryCatalogs\.completeHabits, categoryCatalogs\.activeHabits,?\s*\)[\s\S]*saveCategoryState\(\s*categoryState, categoryCatalogs\.completeHabits, localStorage, categoryCatalogs\.activeHabits,?\s*\)/,
     `${label}: shipped-category archive passes uncategorized complete and active catalogs through persistence`);
-  assert.match(extractFunction(html, 'deleteManagedCategory'), /deleteCategoryDefinition\(\s*categoryState, category\.id, categoryCatalogs\.completeHabits, categoryCatalogs\.activeHabits,?\s*\)[\s\S]*saveCategoryState\(\s*categoryState, categoryCatalogs\.completeHabits, localStorage, categoryCatalogs\.activeHabits,?\s*\)/,
-    `${label}: custom-category deletion checks every retained uncategorized habit identity`);
+  assert.match(extractFunction(html, 'deleteManagedCategory'), /deleteCategoryDefinition\(\s*categoryState, category\.id, categoryCatalogs\.completeHabits, categoryCatalogs\.activeHabits,\s*categoryCatalogs\.completeHabits\.filter\(habit => !isNeverAddedLibraryHabit\(habit\)\),?\s*\)[\s\S]*saveCategoryState\(\s*categoryState, categoryCatalogs\.completeHabits, localStorage, categoryCatalogs\.activeHabits,?\s*\)/,
+    `${label}: custom-category deletion checks retained active and archived identities but not unused catalog entries`);
   assert.match(html, /function restoreArchivedCategory\(categoryId\)[\s\S]*setCategoryArchived[\s\S]*saveCategoryState/,
     `${label}: archived categories restore with their stable IDs`);
   assert.doesNotMatch(html, /Move all habits to:/, `${label}: category archive never offers a misleading bulk move`);

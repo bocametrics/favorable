@@ -121,7 +121,7 @@ for (const [label, htmlPath] of builds) {
     'commitStorageSnapshot',
   ], `${label}: v9 import validates every cross-reference before its atomic write`);
 
-  assert.match(importer, /normalizeImportedHabitOrder\(\s*payload\.order,\s*payload\.version >= 9 \? importedCompleteHabits : DEFAULT_HABITS,?\s*\)/,
+  assert.match(importer, /normalizeImportedHabitOrder\(\s*payload\.order,\s*payload\.version >= 9 \? importedCompleteHabits : DEFAULT_HABITS,\s*payload\.version >= 9 \? importedHabitCatalog : null,?\s*\)/,
     `${label}: v9 order validates against custom and archived identities while legacy order migration stays compatible`);
   assert.match(importer, /normalizeCategoryState\(payload\.categoryState, importedCompleteHabits, true, importedActiveHabits\)/,
     `${label}: category references validate against complete and date-effective active imported catalogs`);
@@ -182,6 +182,17 @@ for (const [label, htmlPath] of builds) {
     Object.keys(original).map(key => [key, `new-${key}`]),
   );
   const journalKey = extractStringConstant(html, 'IMPORT_JOURNAL_KEY');
+  const mixed = makeStorage({first:'old-first', second:'old-second'});
+  const write = mixed.setItem.bind(mixed);
+  mixed.setItem = (key,value) => {
+    if ((key === 'second' && value === 'new-second') || (key === 'first' && value === 'old-first')) return;
+    write(key,value);
+  };
+  assert.throws(() => commitStorageSnapshot(mixed,{first:'new-first',second:'new-second'},true), /recovery|verified/i);
+  assert.equal(mixed.getItem('first'),'new-first', `${label}: fixture leaves a deliberately incomplete rollback`);
+  assert.notEqual(mixed.getItem(journalKey),null,`${label}: incomplete rollback must not discard the recovery journal`);
+  assert.deepEqual(JSON.parse(mixed.getItem(journalKey)).previous,[['first','old-first'],['second','old-second']],
+    `${label}: incomplete rollback preserves the recovery journal`);
   for (let failAt = 1; failAt <= 11; failAt += 1) {
     const storage = makeStorage(original, failAt);
     assert.throws(() => commitStorageSnapshot(storage, replacement), /injected quota failure/,

@@ -19,8 +19,8 @@ for(const [label,relative] of builds){
  const source=fs.readFileSync(path.resolve(here,relative),'utf8'),api=sandbox.loadApi(source);
  const run=(name,fn)=>{try{fn();rows.push({build:label,name,passed:true});}catch(e){if(e.name!=='AssertionError')throw e;rows.push({build:label,name,passed:false,error:e.message});}};
  run('startup explicitly loads isolated runtime model before catalog construction',()=>{
-  assert.match(source,/let\s+customNextWaveState\s*=\s*loadCustomNextWaveState\(habitCatalogState\)/);
-  assert.match(source,/const initialCompleteHabitCatalog = buildCompleteHabitCatalog\(\s*DEFAULT_HABITS,\s*loadCustomHabits\(\) \|\| \{\},\s*habitCatalogState,\s*customNextWaveState,\s*dateKey\(new Date\(\)\),\s*recommendationState\s*\)/);
+  const boot=sandbox.extract(source,'loadTrackerAtBoot');
+  assert.match(boot,/habitCatalogState = loadHabitCatalogState[\s\S]*customNextWaveState = loadCustomNextWaveState\(habitCatalogState\)[\s\S]*const initialCompleteHabitCatalog = buildCompleteHabitCatalog\(\s*DEFAULT_HABITS,\s*loadCustomHabits\(\) \|\| \{\},\s*habitCatalogState,\s*customNextWaveState,\s*dateKey\(new Date\(\)\),\s*recommendationState\s*\)/);
  });
  run('reload reads isolated runtime model after catalog and passes it explicitly',()=>{
   const body=sandbox.extract(source,'reloadHabits');

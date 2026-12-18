@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wavelength-mobile-v53';
+const CACHE_NAME = 'wavelength-mobile-v54';
 const APP_SHELL = [
   './',
   './index.html',

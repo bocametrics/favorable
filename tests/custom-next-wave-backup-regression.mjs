@@ -16,7 +16,7 @@ for(const [label,file] of [['mobile','../index.html'],['desktop','fixtures/frida
  assert.match(exporter,/customNextWave\s*:/,`${label}: v10 has the explicit separate transfer document`);
  assert.match(importer,/payload\.version >= 9 && !payload\.habitCatalog/,`${label}: v9 and v10 require catalogs`);
  assert.match(importer,/const importedHabitCatalog = payload\.version >= 9/,`${label}: v9 customs are not remigrated after the version bump`);
- assert.match(importer,/if \(payload\.version >= 9\)/,`${label}: v9 and v10 retain exact complete order validation`);
+ assert.match(importer,/payload\.version >= 9 \? importedHabitCatalog : null/,`${label}: v9 and v10 validate complete order against incoming lifecycle state`);
  assert.match(importer,/payload\.version >= 9 \? importedCompleteHabits : DEFAULT_HABITS/,`${label}: legacy order migration is confined to versions1–8`);
  const validation=importer.indexOf('normalizeCustomNextWaveState(payload.customNextWave');
  const commit=importer.indexOf('commitStorageSnapshot(localStorage, importedSnapshot)');

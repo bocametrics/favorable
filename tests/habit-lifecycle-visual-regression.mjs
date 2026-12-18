@@ -14,9 +14,9 @@ for (const build of ['index.html', 'tests/fixtures/friday_app_2026-07-12.html'])
   assert.match(html, /body\.dragging-active\s+#manageHabitLifecycleActions\s*\{[^}]*visibility:\s*hidden/s,
     `${build}: real Manage grip reorder hides lifecycle actions without collapsing drag geometry`);
   assert.match(html, /--lifecycle-accent:\s*var\(--accent\)/,
-    `${build}: Night preserves the established lifecycle accent`);
-  assert.match(html, /html\[data-theme="light"\][^{]*\{[^}]*--lifecycle-accent:\s*#[0-9a-f]{6}/is,
-    `${build}: Day has a scoped AA lifecycle accent rather than changing every app accent`);
+    `${build}: lifecycle actions follow the active theme accent`);
+  assert.doesNotMatch(html, /html\[data-theme="light"\][^{]*\{[^}]*--lifecycle-accent:/is,
+    `${build}: Day inherits the approved sage accent instead of a separate blue`);
   for (const selector of ['habit-lifecycle-primary', 'archived-habit-restore']) {
     assert.match(html, new RegExp(`\\.${selector}(?:,|\\s*\\{)[^}]*color:\\s*var\\(--lifecycle-accent\\)`, 's'),
       `${build}: ${selector} uses the readable lifecycle token`);

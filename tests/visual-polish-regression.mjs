@@ -14,10 +14,10 @@ assert.deepEqual(fs.readFileSync(builds[0][1]), fs.readFileSync(builds[1][1]),
 
 for (const [label, htmlPath] of builds) {
   const html = fs.readFileSync(htmlPath, 'utf8');
-  assert.match(html, /:root\s*\{[\s\S]*?--bg:\s*#0b0f1a;[\s\S]*?--habit-border:\s*var\(--border\);/,
-    `${label}: Night keeps its established page and unfinished-card border treatment`);
-  assert.match(html, /html\[data-theme="light"\]\s*\{[\s\S]*?--bg:\s*#eef3f5;[\s\S]*?--habit-border:\s*rgba\(28,53,68,0\.16\);/,
-    `${label}: Day uses the approved restrained darker page and unfinished-card border tokens`);
+  assert.match(html, /:root\s*\{[\s\S]*?--bg:\s*#08110e;[\s\S]*?--habit-border:\s*var\(--border\);/,
+    `${label}: Night uses the spruce canvas and retains its unfinished-card border treatment`);
+  assert.match(html, /html\[data-theme="light"\]\s*\{[\s\S]*?--bg:\s*#f0f1ed;[\s\S]*?--habit-border:\s*rgba\(26,40,43,0\.16\);/,
+    `${label}: Day uses the warm-gray canvas and a tinted unfinished-card border`);
   assert.match(html, /\.habit\s*\{[\s\S]*?border:\s*1px solid var\(--habit-border\);/,
     `${label}: unfinished cards consume the dedicated theme-aware border token`);
   assert.doesNotMatch(html, /'#f3f7f8'/,

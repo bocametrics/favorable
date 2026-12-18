@@ -2,11 +2,11 @@
 
 This folder is the iPhone-first, installable version of Wavelength and the sole visual-design target. The tracked file `tests/fixtures/friday_app_2026-07-12.html` is a byte-identical compatibility mirror, not a separately maintained interface.
 
-### Favorable web release (v53)
+### Favorable web release (v54)
 
-Favorable keeps the existing Pages URL and local data identifiers. The web update introduces the new name and artwork, an updated Home / Insights / Settings dock, and a common recommendation and timing editor for shipped and custom habits. Backups exported by this version use format 12; formats 1–11 remain importable. Export a backup before changing installs or going back to an older version.
+Favorable keeps the existing Pages URL and local data identifiers. New profiles choose areas, review starter habits, then finish setup or start with an empty Home. Existing profiles keep their habits and settings. **Settings → Review starter habits** can add new habits without resetting a profile. **Add a habit** puts creation and the library on one screen, with user archives kept separate. Insights uses the theme’s green for the streak heading and completion trend. Backup format 12 is unchanged; formats 1–11 remain importable. Export a backup before changing installs or going back to an older version.
 
-The optional read-only `systemMedium` iOS widget renders Next Up guidance, or daily progress when no usable suggestion remains. GitHub Pages publishes the web app only; this source tree does not distribute a native build.
+The existing read-only `systemMedium` widget renders Next Up guidance or daily progress. GitHub Pages publishes the web app only. This release does not renew Apple signing, distribute an iOS app or widget, or verify physical iPhone upgrade behavior. A native installation and its data-preservation checks are separate.
 
 ### Development and verification
 

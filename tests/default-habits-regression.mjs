@@ -66,13 +66,14 @@ for (const [label, htmlPath] of builds) {
   const byId = Object.fromEntries(habits.map(habit => [habit.id, habit]));
   const { normalizeCustomHabitOverrides, normalizeRhythmConfig, reconcileHabitOrder, normalizeImportedHabitOrder, getRhythmAnchorText } = loadOverrideFunctions(html);
 
-  assert.equal(habits.length, 22, `${label}: the reviewed library includes daylight and supplements additions`);
+  assert.equal(habits.length, 23, `${label}: the reviewed library includes the opt-in Brush teeth built-in`);
   assert.equal(new Set(habits.map(habit => habit.id)).size, habits.length, `${label}: default habit IDs stay unique`);
 
   const publicCopy = habits.map(habit => `${habit.text} ${habit.note}`).join(' ');
   assert.doesNotMatch(publicCopy, /Florida|WPB|West Palm|coloring book|markets, bio/i, `${label}: default habit copy is location and project agnostic`);
   assert.equal(byId.beach.text, 'Outdoor walk or movement', `${label}: the beach-specific habit becomes universally usable`);
   assert.equal(byId.medication.note, 'Follow prescribed directions', `${label}: medication copy stays concise and defers to prescribed directions`);
+  assert.deepEqual([byId['brush-teeth'].cat, byId['brush-teeth'].measurement, byId['brush-teeth'].initiallyActive, byId['brush-teeth'].context.recommend], ['hygiene', 'check', false, false]);
   assert.equal(byId.supplements.cat, 'fuel', `${label}: supplements live in Fuel`);
   assert.equal(byId.supplements.text, 'Take supplements', `${label}: supplements are distinct from prescribed medication`);
   assert.equal(byId.supplements.note, 'Follow your usual routine', `${label}: supplements avoid dosage or medical-timing advice`);
@@ -109,16 +110,16 @@ for (const [label, htmlPath] of builds) {
   assert.equal(normalizeRhythmConfig({ ...byId.hydrate, ...optOut.hydrate }.rhythm), null, `${label}: explicit No anchor overrides the shipped heat cue`);
   assert.match(html, /const defaultRhythm = normalizeRhythmConfig\(def\.rhythm\);[\s\S]*rhythmType === 'none' && defaultRhythm[\s\S]*changes\.rhythm = null/, `${label}: Manage persists No anchor when the default has an anchor`);
 
-  const prior21Order = habits.filter(habit => habit.id !== 'supplements').map(habit => habit.id).reverse();
-  const legacy20Order = habits.filter(habit => habit.id !== 'daylight' && habit.id !== 'supplements').map(habit => habit.id).reverse();
+  const prior21Order = habits.filter(habit => habit.id !== 'supplements' && habit.id !== 'brush-teeth').map(habit => habit.id).reverse();
+  const legacy20Order = habits.filter(habit => habit.id !== 'daylight' && habit.id !== 'supplements' && habit.id !== 'brush-teeth').map(habit => habit.id).reverse();
   assert.deepEqual(
     JSON.parse(JSON.stringify(reconcileHabitOrder(prior21Order, habits))),
-    [...prior21Order, 'supplements'],
+    [...prior21Order, 'supplements', 'brush-teeth'],
     `${label}: supplements append without resetting the current custom order`,
   );
   assert.deepEqual(
     JSON.parse(JSON.stringify(reconcileHabitOrder(legacy20Order, habits))),
-    [...legacy20Order, 'daylight', 'supplements'],
+    [...legacy20Order, 'daylight', 'supplements', 'brush-teeth'],
     `${label}: both additions append to an older custom order in release order`,
   );
   assert.deepEqual(
@@ -128,12 +129,12 @@ for (const [label, htmlPath] of builds) {
   );
   assert.deepEqual(
     JSON.parse(JSON.stringify(normalizeImportedHabitOrder(prior21Order, habits))),
-    [...prior21Order, 'supplements'],
+    [...prior21Order, 'supplements', 'brush-teeth'],
     `${label}: a 21-habit backup imports with supplements appended`,
   );
   assert.deepEqual(
     JSON.parse(JSON.stringify(normalizeImportedHabitOrder(legacy20Order, habits))),
-    [...legacy20Order, 'daylight', 'supplements'],
+    [...legacy20Order, 'daylight', 'supplements', 'brush-teeth'],
     `${label}: a 20-habit backup imports with both released IDs appended`,
   );
   assert.deepEqual(
@@ -141,13 +142,17 @@ for (const [label, htmlPath] of builds) {
     habits.map(habit => habit.id),
     `${label}: a complete current backup order imports unchanged`,
   );
+  const prior22Order = habits.map(habit => habit.id).filter(id => id !== 'brush-teeth').reverse();
+  assert.deepEqual(JSON.parse(JSON.stringify(normalizeImportedHabitOrder(prior22Order, habits, { status:[] }))), [...prior22Order, 'brush-teeth']);
+  assert.throws(() => normalizeImportedHabitOrder(prior22Order, habits, { status:[{ habitId:'brush-teeth' }] }), /not compatible/i);
+  assert.throws(() => normalizeImportedHabitOrder(prior21Order, habits, { status:[] }), /not compatible/i);
   assert.throws(() => normalizeImportedHabitOrder(['wake'], habits), /not compatible/i, `${label}: backup order rejects an arbitrary one-ID subset`);
   assert.throws(() => normalizeImportedHabitOrder(prior21Order.filter(id => id !== 'medication'), habits), /not compatible/i, `${label}: backup order rejects a 20-ID set missing supplements plus a legacy habit`);
   assert.throws(() => normalizeImportedHabitOrder(legacy20Order.slice(1), habits), /not compatible/i, `${label}: backup order rejects a 19-ID subset missing a legacy habit`);
   assert.throws(() => normalizeImportedHabitOrder(['wake', 'wake'], habits), /not compatible/i, `${label}: backup order rejects duplicate IDs`);
   assert.throws(() => normalizeImportedHabitOrder(['wake', 'future-id'], habits), /not compatible/i, `${label}: backup order rejects unknown IDs`);
   if (label === 'mobile') {
-    assert.match(html, /const importedOrder = normalizeImportedHabitOrder\(\s*payload\.order,\s*payload\.version >= 9 \? importedCompleteHabits : DEFAULT_HABITS,?\s*\)/, `${label}: backup import uses complete-catalog order for v9/v10 and strict shipped-order migration for legacy backups`);
+    assert.match(html, /const importedOrder = normalizeImportedHabitOrder\(\s*payload\.order,\s*payload\.version >= 9 \? importedCompleteHabits : DEFAULT_HABITS,\s*payload\.version >= 9 \? importedHabitCatalog : null,?\s*\)/, `${label}: backup import uses complete-catalog order for v9/v10 and strict shipped-order migration for legacy backups`);
     assert.match(html, /\[ORDER_KEY\]:JSON\.stringify\(importedOrder\)[\s\S]*commitStorageSnapshot\(localStorage, importedSnapshot\)/, `${label}: backup import stages the reconciled order in its atomic snapshot`);
   }
 

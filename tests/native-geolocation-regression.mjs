@@ -124,8 +124,8 @@ for (const [label, file] of builds) {
   const invalidBrowserGeo = { getCurrentPosition(success) { success({ coords:{ latitude:999, longitude:20 } }); } };
   assert.equal(await getCurrentCoordinates(null, invalidBrowserGeo), null, `${label}: malformed coordinates fail closed`);
 
-  assert.match(html, /function getLocation\(\)[\s\S]*getCurrentCoordinates\(\)[\s\S]*reverse-geocode-client/,
-    `${label}: location cache/reverse-geocode pipeline consumes the shared coordinate resolver`);
+  assert.match(html, /function getLocation\(\)[\s\S]*getCurrentCoordinates\(window\.WavelengthNative, navigator\.geolocation, false\)[\s\S]*reverse-geocode-client/,
+    `${label}: location cache/reverse-geocode pipeline uses the shared coordinate resolver without asking for a grant`);
   assert.doesNotMatch(html, /function getLocation\(\)[\s\S]*navigator\.geolocation\.getCurrentPosition/,
     `${label}: getLocation no longer directly triggers WebKit browser permission`);
 }
