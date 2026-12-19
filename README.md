@@ -2,9 +2,11 @@
 
 This folder is the iPhone-first, installable version of Wavelength and the sole visual-design target. The tracked file `tests/fixtures/friday_app_2026-07-12.html` is a byte-identical compatibility mirror, not a separately maintained interface.
 
-### Favorable web release (v54)
+### Favorable web release (v55)
 
 Favorable keeps the existing Pages URL and local data identifiers. New profiles choose areas, review starter habits, then finish setup or start with an empty Home. Existing profiles keep their habits and settings. **Settings → Review starter habits** can add new habits without resetting a profile. **Add a habit** puts creation and the library on one screen, with user archives kept separate. Insights uses the theme’s green for the streak heading and completion trend. Backup format 12 is unchanged; formats 1–11 remain importable. Export a backup before changing installs or going back to an older version.
+
+During water setup, the selected unit is shown beside both amounts. The setup actions move out of the way while the on-screen numeric keyboard is open and return when it closes. The Brush teeth starter includes the guidance “Brush for 2 minutes.”
 
 The existing read-only `systemMedium` widget renders Next Up guidance or daily progress. GitHub Pages publishes the web app only. This release does not renew Apple signing, distribute an iOS app or widget, or verify physical iPhone upgrade behavior. A native installation and its data-preservation checks are separate.
 

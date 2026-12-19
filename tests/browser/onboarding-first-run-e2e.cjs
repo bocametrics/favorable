@@ -445,6 +445,126 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.evaluate(() => document.activeElement.dataset.onboardingHabit),'brush-teeth');
       if (out) await page.screenshot({path:path.join(out,`${theme}-320-last-review-row.png`)});
     });
+    await check('review feedback: touch selects an area once and onboarding surfaces opt out of double-tap zoom', {width:390}, async ({page,snapshot}) => {
+      const policy=()=>page.evaluate(()=>['onboardingBody','onboardingActions'].map(id=>getComputedStyle(document.getElementById(id)).touchAction));
+      assert.deepEqual(await policy(),['manipulation','manipulation']);
+      await page.tap('[data-onboarding-area="hygiene"]');
+      assert.equal(await page.$eval('[data-onboarding-area="hygiene"]',el=>el.getAttribute('aria-pressed')),'true');
+      assert.equal(await page.$eval('#onboardingContinue',el=>el.disabled),false);
+      assert.deepEqual(JSON.parse((await snapshot()).keys.favorable_onboarding_draft_v1).areas,['hygiene']);
+      await page.tap('#onboardingContinue');
+      assert.equal(await page.$eval('#firstRunTitle',el=>el.textContent),'Review your starter habits');
+      assert.deepEqual(await policy(),['manipulation','manipulation']);
+      assert.equal(await page.evaluate(()=>visualViewport.scale),1);
+    });
+    await check('review feedback: water fields explain the total, tap and check-off', {}, async ({page}) => {
+      await page.click('[data-onboarding-area="day"]');
+      await page.click('#onboardingContinue');
+      await page.click('#onboardingWaterToggle');
+      const [goal,step] = await Promise.all(['target','step'].map(key=>page.$eval(`[data-onboarding-value="${key}"]`,el=>el.labels[0].textContent.trim())));
+      assert.equal(goal,'Total daily goal');
+      assert.equal(step,'Amount per tap');
+      const description=await page.$eval('[data-onboarding-value="step"]',el=>document.getElementById(el.getAttribute('aria-describedby').split(' ')[0])?.textContent.trim());
+      assert.equal(description,'Each tap on the habit adds this amount toward your daily goal.');
+      assert.match(await page.$eval('#onboardingScreen',n=>n.innerText),/Leave both amounts blank to use simple check-off\. You can start tracking amounts later\./);
+    });
+    await check('review feedback: keyboard-sized viewport keeps water inputs usable and restores actions', {width:320}, async ({page,snapshot}) => {
+      await page.click('[data-onboarding-area="day"]');
+      await page.click('#onboardingContinue');
+      await page.click('#onboardingWaterToggle');
+      await page.select('[data-onboarding-value="unit"]','mL');
+      await page.focus('#onboardingWaterGoal');
+      assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('onboardingActions')).display),'grid');
+      await page.keyboard.type('23');
+      await page.evaluate(()=>{
+        Object.defineProperty(visualViewport,'height',{value:390,configurable:true});
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
+      await page.waitForSelector('#onboardingFinish',{hidden:true});
+      assert.equal(await page.evaluate(()=>document.getElementById('firstRunWelcome').offsetHeight),390);
+      for(const [id,unitId] of [['onboardingWaterGoal','onboardingWaterGoalUnit'],['onboardingWaterStep','onboardingWaterStepUnit']]) {
+        await page.focus(`#${id}`);
+        await page.waitForFunction((id,unitId)=>{
+          const b=document.getElementById('onboardingBody').getBoundingClientRect();
+          const field=document.getElementById(id).getBoundingClientRect();
+          const unit=document.getElementById(unitId), u=unit.getBoundingClientRect();
+          return unit.textContent==='mL' && field.top>=b.top && field.bottom<=b.bottom && u.top>=b.top && u.bottom<=b.bottom && u.left>=field.right && u.right<=innerWidth;
+        },{},id,unitId);
+      }
+      await page.evaluate(()=>{
+        document.activeElement.blur();
+        delete visualViewport.height;
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
+      await page.waitForSelector('#onboardingFinish',{visible:true});
+      const draft=JSON.parse((await snapshot()).keys.favorable_onboarding_draft_v1);
+      assert.equal(draft.values.target,'23');
+      assert.equal(draft.values.unit,'mL');
+      assert.equal(await page.evaluate(()=>document.getElementById('firstRunWelcome').hasAttribute('data-keyboard-open')),false);
+    });
+    await check('review feedback: short Brush teeth instruction fits the narrow starter and Home rows', {width:320}, async ({page}) => {
+      await page.click('[data-onboarding-area="hygiene"]');
+      await page.click('#onboardingContinue');
+      const expected='Brush for 2 minutes.';
+      const assertFits=()=>page.evaluate(expected=>{
+        const e=[...document.querySelectorAll('small,.habit-note')].find(n=>n.textContent===expected && n.getClientRects().length);
+        if(!e) return false;
+        const range=document.createRange(); range.selectNodeContents(e);
+        const rects=[...range.getClientRects()];
+        const b=e.getBoundingClientRect();
+        return rects.length===1 && rects[0].left>=b.left-1 && rects[0].right<=Math.min(b.right+1,innerWidth);
+      },expected);
+      assert.ok(await assertFits(),'Brush teeth instruction fits on the Review row');
+      await page.click('#onboardingFinish');
+      await page.waitForSelector('#navSettings',{visible:true});
+      assert.ok(await assertFits(),'Brush teeth instruction fits on the Home row');
+    });
+    await check('review feedback: editable onboarding inputs meet the iOS focus-size threshold and Home fits', {width:320,native:true,allowNative:true}, async ({page}) => {
+      await page.click('[data-onboarding-area="day"]');
+      await page.click('[data-onboarding-area="move"]');
+      await page.click('#onboardingContinue');
+      await page.click('#onboardingWaterToggle');
+      const field=(key)=>`[data-onboarding-value="${key}"]`;
+      for (const key of ['target','step','unit']) {
+        await page.focus(field(key));
+        const px=await page.$eval(field(key),el=>parseFloat(getComputedStyle(el).fontSize));
+        assert.ok(px>=16, `${key} should compute to at least 16px when focused; got ${px}px`);
+      }
+      for(const [key,value] of Object.entries({wake:'06:12',target:'60',step:'12',unit:'oz'})) {
+        if (key==='wake') {
+          await page.$eval(field(key),(el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));},value);
+        } else {
+          await page.focus(field(key));
+          await page.keyboard.type(value);
+        }
+      }
+      await page.click('#onboardingFinish');
+      await page.waitForSelector('#starterWeatherOffer',{visible:true});
+      const s=await page.evaluate(()=>{
+        const root=document.scrollingElement,rail=document.querySelector('.category-tabs');
+        window.scrollTo(80,window.scrollY);
+        rail.scrollLeft=80;
+        const meta=document.querySelector('meta[name="viewport"]').content;
+        return {width:root.clientWidth,scrollWidth:root.scrollWidth,x:window.scrollX,scale:visualViewport.scale,railX:rail.scrollLeft,meta};
+      });
+      assert.equal(s.scrollWidth,s.width);
+      assert.equal(s.x,0);
+      assert.equal(s.scale,1);
+      assert.ok(s.railX>0,'category chips should still scroll horizontally');
+      assert.doesNotMatch(s.meta,/maximum-scale|user-scalable/i,'keep user-controlled zoom available');
+    });
+    await check('review feedback: Home names what can be enabled later in Settings', {native:true,allowNative:true}, async ({page,snapshot}) => {
+      await page.click('[data-onboarding-area="move"]');
+      await page.click('#onboardingContinue');
+      await page.click('#onboardingFinish');
+      await page.waitForSelector('#starterWeatherOffer',{visible:true});
+      assert.equal(await page.$eval('#starterWeatherOffer p',n=>n.textContent), 'To check local weather and daylight, Favorable sends coordinates to its weather and air-quality provider. You can turn on local conditions later in Settings.');
+      await page.click('#starterWeatherLater');
+      await page.click('#navSettings');
+      assert.equal(await page.$eval('#starterWeatherHeading',n=>n.textContent),'Local conditions');
+      assert.equal(await page.$eval('#starterWeatherToggle',n=>n.textContent),'Use local conditions');
+      assert.deepEqual((await snapshot()).audit.nativeLocation,[]);
+    });
     await check('timed choices and explicit measurement commit from the same review, without a weather request', {native:true,allowNative:true,permission:'granted'}, async ({page,snapshot}) => {
       for (const id of ['day','meal','rest']) await page.click(`[data-onboarding-area="${id}"]`);
       await page.click('#onboardingContinue');
