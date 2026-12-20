@@ -3051,9 +3051,12 @@ function readFavorableStorageMode() {
     display:grid; grid-template-rows:minmax(0,1fr) auto;
     width:100%; height:100dvh; min-height:0; padding:0;
   }
-  .first-run-body { overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; padding:calc(12px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right)) 16px max(20px, env(safe-area-inset-left)); }
-  .first-run-actions { background:var(--bg); border-top:1px solid var(--border); padding:8px max(20px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left)); display:grid; gap:6px; }
+  /* Onboarding pans and pinches normally; quick repeated taps must not magnify the page. */
+  .first-run-body { touch-action:manipulation; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; padding:calc(12px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right)) 16px max(20px, env(safe-area-inset-left)); }
+  .first-run-actions { touch-action:manipulation; background:var(--bg); border-top:1px solid var(--border); padding:8px max(20px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left)); display:grid; gap:6px; }
   .first-run-actions .modal-btn, .first-run-row { min-height:44px; }
+  #firstRunWelcome[data-keyboard-open] { height:var(--first-run-visible-height); }
+  #firstRunWelcome[data-keyboard-open] .first-run-actions { display:none; }
   .first-run-actions .modal-btn:disabled { opacity:.48; cursor:default; }
   #firstRunWelcome h1 { font-size:32px; margin:.35rem 0 .55rem; }
   .first-run-eyebrow { display:block; color:var(--accent); font-size:.75rem; font-weight:750; letter-spacing:.12em; margin-top:18px; }
@@ -3072,6 +3075,9 @@ function readFavorableStorageMode() {
   #firstRunWelcome [hidden] { display:none !important; }
   .first-run-fields label { display:grid; gap:4px; color:var(--text2); font-size:.88rem; }
   .first-run-fields :is(input,select) { min-height:44px; min-width:0; width:100%; padding:6px 10px; color:var(--text); font:inherit; background:var(--bg); border:1px solid var(--border); border-radius:8px; }
+  /* Small focused fields can zoom the iOS viewport. Keep user-controlled zoom enabled. */
+  #onboardingWaterFields :is(input,select) { font-size:max(16px, 1rem); }
+  .first-run-amount-entry { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; color:var(--text2); }
   .first-run-fields, .first-run-fields label { min-inline-size:0; grid-template-columns:minmax(0,1fr); }
   .first-run-clock { display:grid; position:relative; min-inline-size:0; align-items:center; }
   .first-run-clock input[type="time"] { appearance:none; -webkit-appearance:none; display:block; box-sizing:border-box; inline-size:100%; max-inline-size:100%; padding-inline:10px 38px; font-size:16px; }
@@ -3541,7 +3547,7 @@ const DEFAULT_HABITS = [
   { id:'dinner',     cat:'fuel',     icon:'🍳', text:'Finish dinner',                        note:'Leave time to wind down for bed', weight:1, context:{ start:960, idealStart:1020, urgencyStart:1080, end:1140, setting:'indoor', duration:30, timelyDetail:'Your dinner window is open.', urgentDetail:'Your dinner window is closing.' } },
   { id:'sunscreen',  cat:'hygiene',  icon:'🧴', text:'Use sun protection outdoors',   note:'Shade, clothing, hat, sunscreen', weight:2, rhythm:{ type:'uv-above', threshold:3, note:'Use sun protection' }, context:{ start:390, idealStart:480, end:1140, setting:'outdoor', daylight:'required', duration:2 } },
   { id:'floss',      cat:'hygiene',  icon:'🦷', text:'Floss',                                note:'Clean between teeth once a day', weight:1, context:{ start:1080, idealStart:1200, end:1380, setting:'indoor', duration:2, afterCompletion:['breakfast','dinner'], completionCue:{ eyebrow:'An easy next step', detail:'{source} is done. Take two minutes to floss.' } } },
-  { id:'brush-teeth',cat:'hygiene',  icon:'🪥', text:'Brush teeth',                          note:'', weight:1, measurement:'check', initiallyActive:false, context:{ recommend:false } },
+  { id:'brush-teeth',cat:'hygiene',  icon:'🪥', text:'Brush teeth',                          note:'Brush for 2 minutes.', weight:1, measurement:'check', initiallyActive:false, context:{ recommend:false } },
   { id:'winddown',   cat:'evening',  icon:'🌙', text:'Wind down',                            note:'Dim lights and put screens away', weight:2, context:{ start:1230, idealStart:1275, urgencyStart:1290, end:1320, setting:'indoor', duration:30, timelyDetail:'Your wind-down window before bed is open.', urgentDetail:'Bedtime is approaching.' } },
   { id:'gratitude',  cat:'evening',  icon:'✨', text:'Name good things',                     note:'Notice what went well today', weight:1, context:{ start:1140, idealStart:1200, end:1380, setting:'indoor', duration:5 } },
   { id:'sleep',      cat:'evening',  icon:'🛌', text:'In bed',                               note:'Allow a full night\'s sleep', weight:2, context:{ start:1290, idealStart:1305, urgencyStart:1310, end:1320, setting:'indoor', duration:30 } },
@@ -13419,7 +13425,7 @@ function showStarterWeatherOffer() {
   const offer = document.createElement('section');
   offer.id = 'starterWeatherOffer';
   offer.setAttribute('aria-label','Optional local conditions');
-  offer.innerHTML = `<p>To check local weather and daylight, Favorable sends coordinates to its weather and air-quality provider. You can decide later in Settings.</p>
+  offer.innerHTML = `<p>To check local weather and daylight, Favorable sends coordinates to its weather and air-quality provider. You can turn on local conditions later in Settings.</p>
     ${starterButton('starterWeatherEnable','Use local conditions',true)} ${starterButton('starterWeatherLater','Not now')}
     <p id="starterWeatherOfferStatus" role="status"></p>`;
   document.getElementById('nextWaveCard').closest('.insights').after(offer);
@@ -13557,13 +13563,18 @@ function starterClockField(habitId) {
 }
 
 function starterWaterFields() {
-  const { target = '', step = '', unit = 'oz' } = starterDraft.values;
+  const { target = '', step = '', unit: savedUnit } = starterDraft.values;
+  const units = ['oz','mL','L','cups'];
+  const unit = units.includes(savedUnit) ? savedUnit : 'oz';
   return `<button id="onboardingWaterToggle" class="modal-btn" type="button" aria-expanded="${starterDraft.water}">Optional: track an amount</button>
     <div class="first-run-fields" style="padding:0" ${starterDraft.water ? '' : 'hidden'} id="onboardingWaterFields">
-      <label>Daily target<input type="number" inputmode="decimal" min="0.01" step="0.01" data-onboarding-value="target" value="${escapeHtml(target)}"></label>
-      <label>Add per tap<input type="number" inputmode="decimal" min="0.01" step="0.01" data-onboarding-value="step" value="${escapeHtml(step)}"></label>
-      <label>Unit<select data-onboarding-value="unit">${['oz','mL','L','cups'].map(value => `<option${value === unit ? ' selected' : ''}>${value}</option>`).join('')}</select></label>
-      <small>Leave both amounts blank to use simple check-off. You can edit tracking later.</small>
+      <label for="onboardingWaterGoal">Total daily goal</label>
+      <div class="first-run-amount-entry"><input id="onboardingWaterGoal" type="number" inputmode="decimal" min="0.01" step="0.01" data-onboarding-value="target" aria-describedby="onboardingWaterGoalUnit" value="${escapeHtml(target)}"><span id="onboardingWaterGoalUnit" data-onboarding-water-unit>${unit}</span></div>
+      <label for="onboardingWaterStep">Amount per tap</label>
+      <div class="first-run-amount-entry"><input id="onboardingWaterStep" type="number" inputmode="decimal" min="0.01" step="0.01" data-onboarding-value="step" aria-describedby="onboardingWaterStepHelp onboardingWaterStepUnit" value="${escapeHtml(step)}"><span id="onboardingWaterStepUnit" data-onboarding-water-unit>${unit}</span></div>
+      <small id="onboardingWaterStepHelp">Each tap on the habit adds this amount toward your daily goal.</small>
+      <label>Unit<select data-onboarding-value="unit">${units.map(value => `<option${value === unit ? ' selected' : ''}>${value}</option>`).join('')}</select></label>
+      <small>Leave both amounts blank to use simple check-off. You can start tracking amounts later.</small>
     </div>`;
 }
 
@@ -13571,6 +13582,47 @@ function syncStarterCount() {
   const count = starterChoiceIds(starterDraft).length;
   document.getElementById('onboardingCount').textContent = count ? `${count} ${count === 1 ? 'habit' : 'habits'} to add` : 'No habits to add';
   document.getElementById('onboardingClear').disabled = !count;
+}
+
+function starterKeyboardViewport({ height, layoutHeight, scale, editing, wasOpen }) {
+  // At normal zoom, a large loss of visual height is the software keyboard.
+  // Keep the footer out of the way through blur and the keyboard closing animation.
+  const threshold = wasOpen ? 80 : 120;
+  return (editing || wasOpen) && Math.abs(scale - 1) < 0.02 && height > 0 && layoutHeight - height >= threshold ? height : 0;
+}
+
+function bindStarterKeyboardLayout() {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const welcome = document.getElementById('firstRunWelcome');
+  const body = document.getElementById('onboardingBody');
+  let pending = false;
+  function update() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      const field = document.activeElement;
+      const editing = body.contains(field) && field.matches('#onboardingWaterFields input[type="number"]');
+      const height = welcome.hidden || starterDraft.screen !== 'review' ? 0 : starterKeyboardViewport({
+        height:viewport.height, layoutHeight:document.documentElement.clientHeight,
+        scale:viewport.scale, editing, wasOpen:welcome.hasAttribute('data-keyboard-open'),
+      });
+      welcome.toggleAttribute('data-keyboard-open', !!height);
+      if (!height) { welcome.style.removeProperty('--first-run-visible-height'); return; }
+      welcome.style.setProperty('--first-run-visible-height', `${Math.floor(height)}px`);
+      if (!editing) return;
+      const bounds = body.getBoundingClientRect();
+      const input = field.getBoundingClientRect();
+      const top = Math.max(bounds.top, viewport.offsetTop) + 8;
+      const bottom = Math.min(bounds.bottom, viewport.offsetTop + height) - 8;
+      if (input.bottom > bottom) body.scrollTop += input.bottom - bottom;
+      else if (input.top < top) body.scrollTop -= top - input.top;
+    });
+  }
+  viewport.addEventListener('resize', update);
+  welcome.addEventListener('focusin', update);
+  welcome.addEventListener('focusout', update);
 }
 
 function renderStarterSetup({ focusTitle = true } = {}) {
@@ -13617,7 +13669,8 @@ function renderStarterSetup({ focusTitle = true } = {}) {
         const groups = STARTER_AREAS.filter(area => starterDraft.areas.includes(area[0]) && area[3].includes(id));
         const context = groups.map(area => area[1]).join(' · ');
         const fields = STARTER_CLOCKS[id] ? starterClockField(id) : id === 'hydrate' ? starterWaterFields() : '';
-        return `<div class="first-run-review-card"><label class="first-run-row"><input type="checkbox" data-onboarding-habit="${id}"${starterDraft.choices[id] ? ' checked' : ''}><span><strong>${escapeHtml(habit.text)}</strong><small>${escapeHtml(context)}</small></span></label>
+        const note = id === 'brush-teeth' ? `<small>${escapeHtml(habit.note)}</small>` : '';
+        return `<div class="first-run-review-card"><label class="first-run-row"><input type="checkbox" data-onboarding-habit="${id}"${starterDraft.choices[id] ? ' checked' : ''}><span><strong>${escapeHtml(habit.text)}</strong><small>${escapeHtml(context)}</small>${note}</span></label>
           ${fields ? `<div class="first-run-fields" ${starterDraft.choices[id] ? '' : 'hidden'}>${fields}</div>` : ''}</div>`;
       }).join('')}</div>`;
     controls.innerHTML = starterButton('onboardingFinish','Finish setup',true) + starterButton('onboardingEditAreas','‹ Edit areas');
@@ -13634,6 +13687,9 @@ function renderStarterSetup({ focusTitle = true } = {}) {
       const store = () => {
         starterDraft.values[input.dataset.onboardingValue] = input.value;
         if (input.type === 'time') input.parentElement.dataset.empty = String(!input.value);
+        if (input.dataset.onboardingValue === 'unit') {
+          for (const label of screen.querySelectorAll('[data-onboarding-water-unit]')) label.textContent = input.value;
+        }
         showStarterError(''); writeStarterDraft();
       };
       input.addEventListener('input', store);
@@ -13741,6 +13797,7 @@ async function startFavorable() {
     document.getElementById('firstRunBrand').append(document.querySelector('#app .logo-area').cloneNode(true));
     document.getElementById('firstRunWelcome').hidden = false;
     document.documentElement.dataset.favorableBoot = 'welcome';
+    bindStarterKeyboardLayout();
     renderStarterSetup();
   } catch {
     document.getElementById('firstRunWelcome').hidden = true;
