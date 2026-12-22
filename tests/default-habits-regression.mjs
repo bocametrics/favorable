@@ -73,7 +73,7 @@ for (const [label, htmlPath] of builds) {
   assert.doesNotMatch(publicCopy, /Florida|WPB|West Palm|coloring book|markets, bio/i, `${label}: default habit copy is location and project agnostic`);
   assert.equal(byId.beach.text, 'Outdoor walk or movement', `${label}: the beach-specific habit becomes universally usable`);
   assert.equal(byId.medication.note, 'Follow prescribed directions', `${label}: medication copy stays concise and defers to prescribed directions`);
-  assert.deepEqual([byId['brush-teeth'].cat, byId['brush-teeth'].measurement, byId['brush-teeth'].initiallyActive, byId['brush-teeth'].context.recommend], ['hygiene', 'check', false, false]);
+  assert.deepEqual([byId['brush-teeth'].cat, byId['brush-teeth'].measurement, byId['brush-teeth'].initiallyActive, byId['brush-teeth'].context.recommend], ['hygiene', 'check', false, true]);
   assert.equal(byId.supplements.cat, 'fuel', `${label}: supplements live in Fuel`);
   assert.equal(byId.supplements.text, 'Take supplements', `${label}: supplements are distinct from prescribed medication`);
   assert.equal(byId.supplements.note, 'Follow your usual routine', `${label}: supplements avoid dosage or medical-timing advice`);

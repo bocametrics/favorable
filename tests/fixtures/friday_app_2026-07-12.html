@@ -3547,7 +3547,7 @@ const DEFAULT_HABITS = [
   { id:'dinner',     cat:'fuel',     icon:'🍳', text:'Finish dinner',                        note:'Leave time to wind down for bed', weight:1, context:{ start:960, idealStart:1020, urgencyStart:1080, end:1140, setting:'indoor', duration:30, timelyDetail:'Your dinner window is open.', urgentDetail:'Your dinner window is closing.' } },
   { id:'sunscreen',  cat:'hygiene',  icon:'🧴', text:'Use sun protection outdoors',   note:'Shade, clothing, hat, sunscreen', weight:2, rhythm:{ type:'uv-above', threshold:3, note:'Use sun protection' }, context:{ start:390, idealStart:480, end:1140, setting:'outdoor', daylight:'required', duration:2 } },
   { id:'floss',      cat:'hygiene',  icon:'🦷', text:'Floss',                                note:'Clean between teeth once a day', weight:1, context:{ start:1080, idealStart:1200, end:1380, setting:'indoor', duration:2, afterCompletion:['breakfast','dinner'], completionCue:{ eyebrow:'An easy next step', detail:'{source} is done. Take two minutes to floss.' } } },
-  { id:'brush-teeth',cat:'hygiene',  icon:'🪥', text:'Brush teeth',                          note:'Brush for 2 minutes.', weight:1, measurement:'check', initiallyActive:false, context:{ recommend:false } },
+  { id:'brush-teeth',cat:'hygiene',  icon:'🪥', text:'Brush teeth',                          note:'Brush for 2 minutes', weight:1, measurement:'check', initiallyActive:false, context:{ recommend:true } },
   { id:'winddown',   cat:'evening',  icon:'🌙', text:'Wind down',                            note:'Dim lights and put screens away', weight:2, context:{ start:1230, idealStart:1275, urgencyStart:1290, end:1320, setting:'indoor', duration:30, timelyDetail:'Your wind-down window before bed is open.', urgentDetail:'Bedtime is approaching.' } },
   { id:'gratitude',  cat:'evening',  icon:'✨', text:'Name good things',                     note:'Notice what went well today', weight:1, context:{ start:1140, idealStart:1200, end:1380, setting:'indoor', duration:5 } },
   { id:'sleep',      cat:'evening',  icon:'🛌', text:'In bed',                               note:'Allow a full night\'s sleep', weight:2, context:{ start:1290, idealStart:1305, urgencyStart:1310, end:1320, setting:'indoor', duration:30 } },
@@ -6773,10 +6773,11 @@ function getHabitRecommendationFit(habit, date, data, preferenceWindow = null) {
     return { eligible:false, reason:airReason, phase:'unavailable', nextBoundary:null, aqi };
   }
   const isDay = getDaylightState(date, snapshot);
-  if (context.daylight === 'required' && isDay === false) {
+  const sunset = parseDisplayClockMinutes(snapshot.sunset);
+  // A partial forecast can still say it is daytime after a known sunset.
+  if (context.daylight === 'required' && (isDay === false || sunset !== null && minute >= sunset)) {
     return { eligible:false, reason:'dark', phase:'unavailable', nextBoundary:futureSunrise };
   }
-  const sunset = parseDisplayClockMinutes(snapshot.sunset);
   const duration = Number.isInteger(context.duration) && context.duration > 0 ? context.duration : null;
   const daylightRemaining = context.daylight === 'required' && isDay === true && sunset !== null
     ? sunset - minute
@@ -6995,7 +6996,7 @@ function isNextWaveProgressCueActive(progressCue, now = new Date()) {
     age >= 0 && age <= 60 * 60 * 1000;
 }
 
-function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, completionCue = null, preferenceWindows = null, progressCue = null) {
+function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, completionCue = null, preferenceWindows = null, progressCue = null, selection = null) {
   const widgetTiming = typeof widgetRecommendationTiming === 'undefined' ? null : widgetRecommendationTiming;
   habits = habits.map(habit => habit.context?.transparent === true ? habit :
     { ...habit, context:getEffectiveRecommendationContext(habit, preferenceWindows?.[habit.id]) });
@@ -7146,12 +7147,29 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     return suggestion;
   };
   const eligibleHabits = openHabits.filter(habit => fitById.get(habit.id).eligible);
+  const pickPeers = peers => peers.length > 1 && selection
+    ? selection.choose(peers) : peers[0] || null;
+  const bestBy = (peers, rank) => {
+    const ranks = peers.map(rank);
+    const best = Math.min(...ranks);
+    return peers.filter((habit, index) => ranks[index] === best);
+  };
+  // A cue can bring an early habit forward, but among equally prompted
+  // habits, favor the one that is actually a better fit at this time.
+  const bestCuedFit = peers => !selection || peers.length < 2 ? peers : bestBy(peers, habit => {
+    const context = getEffectiveRecommendationContext(habit, preferenceWindows?.[habit.id]);
+    const { phase } = fitById.get(habit.id);
+    if (phase === 'ideal') return 0;
+    if (phase === 'flexible') return 1;
+    if (phase === 'late') return 2;
+    return Number.isInteger(context?.idealStart) && currentMinute < context.idealStart ? 4 : 3;
+  });
   const cueAge = date.getTime() - Number(completionCue?.completedAt);
-  const completionCueHabit = completionCue && completionCue.dateKey === key &&
+  const completionCueHabits = completionCue && completionCue.dateKey === key &&
     Number.isFinite(completionCue.completedAt) && cueAge >= 0 && cueAge <= 15 * 60 * 1000 &&
     (habits.some(habit => habit.id === completionCue.habitId) || openHabits.some(habit => habit.context?.transparent !== true)) &&
     dayDone[completionCue.habitId] === true
-      ? openHabits.find(habit => {
+      ? openHabits.filter(habit => {
           if (habit.context?.transparent === true && !habits.some(source => source.id === completionCue.habitId)) return false;
           if (!Array.isArray(habit.context?.afterCompletion) ||
               !habit.context.afterCompletion.includes(completionCue.habitId)) return false;
@@ -7162,9 +7180,9 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
           const cueConfig = habit.context?.completionCue || {};
           return habit.context?.transparent === true || cueConfig.requiresEligibility
             ? eligibleHabits.includes(habit) : true;
-        }) || null
-      : null;
-  const completionCueResult = () => {
+        })
+      : [];
+  const completionCueResult = completionCueHabit => {
     const sourceLabel = completionCueHabit.context?.transparent !== true
       ? completionCue.habitId.charAt(0).toUpperCase() + completionCue.habitId.slice(1)
       : habits.find(h=>h.id===completionCue.habitId)?.text || completionCue.sourceLabel || 'Your related habit';
@@ -7180,16 +7198,34 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     habit,
     suggestion:getHabitAdaptiveSuggestion(habit, fitById.get(habit.id)),
   })).filter(candidate => candidate.suggestion);
-  const adaptiveByPriority = priority => adaptiveCandidates.find(candidate => candidate.suggestion.priority === priority) || null;
+  const adaptiveByPriority = priority => {
+    const peers = adaptiveCandidates.filter(candidate => candidate.suggestion.priority === priority);
+    const habit = pickPeers(peers.map(candidate => candidate.habit));
+    return peers.find(candidate => candidate.habit === habit) || null;
+  };
   const adaptiveResult = candidate => result(
     candidate.habit,
     candidate.suggestion.reason,
     candidate.suggestion.eyebrow,
     candidate.suggestion.detail,
   );
-  const pickPhase = phase => eligibleHabits
-    .filter(habit => fitById.get(habit.id).phase === phase)
-    .sort((left, right) => (left.context?.end ?? 1440) - (right.context?.end ?? 1440))[0] || null;
+  const pickPhase = phase => {
+    const peers = eligibleHabits.filter(habit => fitById.get(habit.id).phase === phase &&
+      (!selection || phase !== 'available' || !Number.isInteger(habit.context?.idealStart) || currentMinute >= habit.context.idealStart));
+    if (!selection) peers.sort((left,right)=>(left.context?.end ?? 1440)-(right.context?.end ?? 1440));
+    if (!selection || phase !== 'urgent' || peers.length < 2) return pickPeers(peers);
+    // Rank by loss of a feasible start, not by the finish-by clocks alone.
+    const sunset = getDaylightState(date, snapshot) === true ? parseDisplayClockMinutes(snapshot.sunset) : null;
+    return pickPeers(bestBy(peers, habit => {
+      const context = getEffectiveRecommendationContext(habit, preferenceWindows?.[habit.id]);
+      const end = context?.end ?? 1440;
+      const duration = Number.isInteger(context?.duration) && context.duration > 0 ? context.duration : 0;
+      // Finishing exactly at the deadline fits; using the last bit of daylight does not.
+      const deadline = context?.authoredDuration === true && duration ? end - duration + 1 / 60000 : end;
+      const daylight = context?.daylight === 'required' && sunset !== null ? sunset - duration : Infinity;
+      return Math.min(deadline, daylight);
+    }));
+  };
   const urgentHabit = pickPhase('urgent');
   if (urgentHabit) {
     const urgentFit = fitById.get(urgentHabit.id);
@@ -7201,19 +7237,21 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     return result(urgentHabit, 'window-closing', 'Window closing', detail);
   }
 
-  if (completionCueHabit) return completionCueResult();
+  if (completionCueHabits.length) return completionCueResult(pickPeers(bestCuedFit(completionCueHabits)));
 
   const environmentalAdaptation = adaptiveByPriority('environmental');
   if (environmentalAdaptation) return adaptiveResult(environmentalAdaptation);
 
-  const fallbackAdaptation = adaptiveByPriority('fallback');
-  if (eligibleHabits.length === 0) {
-    if (fallbackAdaptation) return adaptiveResult(fallbackAdaptation);
+  const quietResult = () => {
     const noun = openHabits.length === 1 ? 'habit' : 'habits';
     return withPostFitMetadata(
       { habitId:null, category:null, icon:'○', reason:'not-timely', eyebrow:'A quiet moment', title:'Nothing stands out right now.', detail:`You still have ${openHabits.length} ${noun} open today.`, action:null },
       globalHabitBoundary,
     );
+  };
+  if (eligibleHabits.length === 0) {
+    const fallbackAdaptation = adaptiveByPriority('fallback');
+    return fallbackAdaptation ? adaptiveResult(fallbackAdaptation) : quietResult();
   }
 
   const hour = date.getHours();
@@ -7239,7 +7277,9 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
   const withForecastCopy = (baseResult, habit) => baseResult.reason === 'uv-protect' ? baseResult : forecastResult(habit) || baseResult;
   const cuePriority = habit => habit.context?.purpose === 'protection' ? 0 :
     ({sunrise:1,'aqi-below':2,'temp-above':3,'temp-below':3,sunset:4}[habit.rhythm?.type] ?? 5);
+  const favored = [];
   for(const habit of [...eligibleHabits].sort((a,b)=>cuePriority(a)-cuePriority(b))){
+    if (favored.length && cuePriority(habit) !== cuePriority(favored[0].habit)) break;
     if(habit.context?.cueEffect!=='favor')continue;
     let cue=typeof getAuthoredHabitCueState==='function'?getAuthoredHabitCueState(habit.rhythm, 'outdoor', date, data):null;
     const rhythm = normalizeRhythmConfig(habit.rhythm);
@@ -7273,6 +7313,12 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
       else if (rhythm.type === 'sunrise') cueDetail = `Sunrise today · ${data.sunrise}`;
       else if (rhythm.type === 'sunset') cueDetail = `Sunset today · ${data.sunset}`;
     }
+    favored.push({habit,reason,cueDetail,cue,legacy});
+    if (!selection) break;
+  }
+  if (favored.length) {
+    const chosen = pickPeers(bestCuedFit(favored.map(row=>row.habit)));
+    const {habit,reason,cueDetail,cue,legacy} = favored.find(row=>row.habit===chosen);
     const visible=withForecastCopy(result(habit,reason,'Suggested now',cueDetail || 'Your configured cue is active.'),habit);
     // Forecast guidance can remain the primary explanation, but must never
     // erase an authored message. Mutate copy only; preserve all selection and
@@ -7303,6 +7349,7 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
   }
 
   const availableHabit = pickPhase('available');
+  if (!availableHabit) return quietResult();
   const availableContext = getEffectiveRecommendationContext(availableHabit, preferenceWindows?.[availableHabit.id]);
   const idealComesLater = Number.isInteger(availableContext?.idealStart) && minute < availableContext.idealStart;
   const availableResult = idealComesLater
@@ -7311,11 +7358,110 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
   return withForecastCopy(availableResult, availableHabit);
 }
 
+function createNextUpSelection(now, catalog = ALL_HABITS) {
+  const storageKey = 'wavelength_next_up_shown_v1';
+  const day = dateKey(now);
+  const known = new Set(catalog.map(habit=>habit.id));
+  const turns = new Map();
+  let storage, raw;
+  try { storage = window.localStorage; raw = JSON.parse(storage.getItem(storageKey)); } catch (error) { raw = null; }
+  if (raw?.version === 1 && Array.isArray(raw.turns) && raw.turns.length <= 256) {
+    for (const pair of raw.turns) {
+      if (Array.isArray(pair) && pair.length === 2 && known.has(pair[0]) && Number.isSafeInteger(pair[1]) &&
+          pair[1] > 0 && pair[1] <= 1e12) turns.set(pair[0],pair[1]);
+    }
+  }
+  const current = raw?.version === 1 && raw.day === day && (raw.id === null || known.has(raw.id)) ? raw : null;
+  let cohort = '';
+  // Deterministic neutral order for peers with no previous turn. IDs identify,
+  // but neither creation order nor the built-in/custom flag ranks candidates.
+  const order = id => {
+    let value = 2166136261;
+    for (const letter of `${day}/${id}`) value = Math.imul(value ^ letter.codePointAt(0),16777619);
+    return value >>> 0;
+  };
+  return {
+    choose(habits) {
+      // A shared phase or copy change is not a different set of tied peers.
+      cohort = JSON.stringify(habits.map(h=>h.id).sort());
+      const held = current?.cohort === cohort ? habits.find(h=>h.id===current.id) : null;
+      return held || [...habits].sort((a,b)=>(turns.get(a.id)||0)-(turns.get(b.id)||0) ||
+        order(a.id)-order(b.id) || a.id.localeCompare(b.id))[0];
+    },
+    shown(id) {
+      if (!storage || (id !== null && !known.has(id)) || (!id && !current)) return;
+      // Another document can advance the shared ledger while this exposure
+      // was pending. Adopt its valid per-habit turns so this write preserves
+      // them instead of erasing another tab's already recorded turn.
+      let latest = null;
+      try { latest = JSON.parse(storage.getItem(storageKey)); } catch (error) { latest = null; }
+      if (latest?.version === 1 && latest.day === day && Array.isArray(latest.turns) && latest.turns.length <= 256) {
+        for (const pair of latest.turns) {
+          if (Array.isArray(pair) && pair.length === 2 && known.has(pair[0]) &&
+              Number.isSafeInteger(pair[1]) && pair[1] > 0 && pair[1] <= 1e12 &&
+              pair[1] > (turns.get(pair[0]) || 0)) turns.set(pair[0],pair[1]);
+        }
+      }
+      // One exposure turn per habit per day in this tab: a repeat render of
+      // the same card must not spend another turn even when another
+      // document's write moved the shared current pointer in between.
+      if (nextUpCountedExposureDay !== day) {
+        nextUpCountedExposureDay = day;
+        nextUpCountedExposures = new Set();
+      }
+      if (id && current?.id === id && current.cohort === cohort) {
+        try {
+          if (storage.getItem(storageKey) === JSON.stringify({version:1,day,id,cohort,turns:[...turns]})) return;
+        } catch (error) { /* fall through to the reconciled write */ }
+      }
+      if (id && !nextUpCountedExposures.has(id) && current?.id !== id) {
+        turns.set(id,Math.max(0,...turns.values())+1);
+        nextUpCountedExposures.add(id);
+      }
+      try { storage.setItem(storageKey,JSON.stringify({version:1,day,id,cohort,turns:[...turns]})); } catch (error) { /* optional rotation history */ }
+    },
+  };
+}
+
+let nextUpExposureObserver = null;
+let resumeNextUpExposure = null;
+let nextUpCountedExposureDay = null;
+let nextUpCountedExposures = new Set();
+let protectedNextUpBootDay = null;
+function trackNextUpDisplay(now, selection, suggestion, title, action, home) {
+  nextUpExposureObserver?.disconnect();
+  nextUpExposureObserver = null;
+  resumeNextUpExposure = null;
+  const day = dateKey(now);
+  const canShow = () => protectedNextUpBootDay !== day && !renderingCommittedHabitEditorSnapshot && !home.hidden &&
+    document.visibilityState === 'visible' && document.documentElement.dataset.favorableBoot === 'tracker' &&
+    document.documentElement.dataset.managementOpen !== 'true' &&
+    action.dataset.habitId === (suggestion.habitId || '') && dateKey(new Date()) === day;
+  const observe = () => {
+    if (!canShow()) return;
+    // Navigation can render Home and hide it again within one event. Observe
+    // the card title in the viewport instead of counting such transient renders.
+    const observer = new IntersectionObserver(entries => {
+      if (nextUpExposureObserver !== observer || !canShow() ||
+          !entries.some(entry => entry.isIntersecting && entry.intersectionRatio > 0)) return;
+      observer.disconnect();
+      nextUpExposureObserver = null;
+      selection.shown(suggestion.habitId);
+    });
+    nextUpExposureObserver = observer;
+    observer.observe(title);
+  };
+  // Focus or scrolling can begin using the current card without rendering it again.
+  if (protectedNextUpBootDay === day) resumeNextUpExposure = observe;
+  else observe();
+}
+
 function renderNextWave(now = new Date()) {
   const preferenceWindows = getPreferenceWindowsMap(HABITS);
+  const selection = createNextUpSelection(now);
   const suggestion = getNextWaveSuggestion(
     HABITS, state.done || {}, state.progress || {}, now, rhythmWeatherData,
-    recentCompletionCue, preferenceWindows, recentNextWaveProgressCue
+    recentCompletionCue, preferenceWindows, recentNextWaveProgressCue, selection
   );
   const icon = document.getElementById('nextWaveIcon');
   const eyebrow = document.getElementById('nextWaveEyebrow');
@@ -7333,7 +7479,9 @@ function renderNextWave(now = new Date()) {
   action.hidden = !suggestion.action;
   action.textContent = suggestion.action || '';
   action.dataset.habitId = suggestion.habitId || '';
-  const homeVisible = !document.getElementById('homeView').hidden;
+  const home = document.getElementById('homeView');
+  const homeVisible = !home.hidden;
+  trackNextUpDisplay(now, selection, suggestion, title, action, home);
   const exposure = getInsightExposureSnapshot(suggestion, HABITS);
   if (!renderingCommittedHabitEditorSnapshot && homeVisible && rhythmWeatherReadyGeneration === rhythmWeatherGeneration &&
       recordInsightSuggestion(insightHistory, suggestion, rhythmWeatherData, now, exposure)) {
@@ -11397,9 +11545,10 @@ function updateCustomPreferredTimeRow(row) {
       .map(([key,label]) => `${label} ${formatMinute(window[key])}`).join('; ') + '. Kept unchanged unless you choose a different preferred time.';
   } else {
     help.textContent = ({ any:'No preferred time.', morning:'06:00–12:00.', afternoon:'12:00–18:00.',
-      evening:'18:00–24:00.', specific:'Preferred start, 15 minutes either side; earlier and later remain flexible.',
+      evening:'18:00–24:00.', specific:'Preferred start, 15 minutes either side.',
       'relative-wake':'Based on your scheduled wake time in Daily schedule, not when you actually wake or complete a habit.',
       'relative-bedtime':'Based on your scheduled bedtime in Daily schedule, not when you complete a habit.' })[mode.value] || 'Choose a preferred time option.';
+    if (mode.value !== 'any') help.textContent += ' Next Up can suggest it earlier when a relevant cue is active or time is running out.';
   }
   if (mode.disabled) help.textContent = `Not available for this system habit. ${mode.value === 'specific' && time.value ? `Saved preferred time: ${time.value}.` : help.textContent}`;
 }
@@ -11705,14 +11854,8 @@ function projectRecommendationCatalog(habits, configuration, customNextWave) {
     // Retire live fallback behavior without rewriting imported policy/history or
     // changing the omitted compiler API used to interpret legacy evidence.
     const context = compileRecommendationPolicy({...policy,alternative:null},clocks,h.context?.duration);
-    // The shipped Dinner schedule has an opening as well as a preference and
-    // deadline. Keep that opening when its timing is inherited (even if another
-    // rule was edited). Different authored timing still uses the policy as-is.
-    if (h.id === 'dinner' && Number.isInteger(h.context?.start) && !Object.hasOwn(h, 'preferenceWindow') &&
-        policy.preference.mode === 'around' && policy.preference.minute === h.context.idealStart &&
-        policy.constraints.finishBy?.clock === h.context.end) {
-      context.start = h.context.start;
-    }
+    // Stock Dinner has an editable preference and finish-by deadline, not an
+    // implicit opening. Explicitly saved legacy window boundaries still compile above.
     return {...h,targetLabel,recommendationPolicy:policy,recommendationHistory:entry?.history || [],rhythm:policy.rhythm,
       authoredCue:policy.cueEffect==='advisory'&&!!policy.rhythm,authoredCueSetting:policy.setting,context};
   });
@@ -12315,7 +12458,7 @@ function saveHabitEditorForm() {
   if (!document.getElementById('homeView').hidden && rhythmWeatherReadyGeneration === rhythmWeatherGeneration) {
     const suggestion = getNextWaveSuggestion(
       nextAssignedActiveCatalog, nextState.done || {}, nextState.progress || {}, editDate, rhythmWeatherData,
-      recentCompletionCue, getPreferenceWindowsMap(nextAssignedActiveCatalog), recentNextWaveProgressCue,
+      recentCompletionCue, getPreferenceWindowsMap(nextAssignedActiveCatalog), recentNextWaveProgressCue, createNextUpSelection(editDate,nextAssignedCatalog),
     );
     recordInsightSuggestion(nextInsightHistory, suggestion, rhythmWeatherData, editDate,
       getInsightExposureSnapshot(suggestion, nextAssignedActiveCatalog));
@@ -12397,7 +12540,7 @@ function saveNewCustomHabit() {
   if (!document.getElementById('homeView').hidden && rhythmWeatherReadyGeneration === rhythmWeatherGeneration) {
     const suggestion = getNextWaveSuggestion(
       nextAssignedActiveCatalog, nextState.done || {}, nextState.progress || {}, createDate, rhythmWeatherData,
-      recentCompletionCue, getPreferenceWindowsMap(nextAssignedActiveCatalog), recentNextWaveProgressCue,
+      recentCompletionCue, getPreferenceWindowsMap(nextAssignedActiveCatalog), recentNextWaveProgressCue, createNextUpSelection(createDate,nextAssignedCatalog),
     );
     recordInsightSuggestion(nextInsightHistory, suggestion, rhythmWeatherData, createDate,
       getInsightExposureSnapshot(suggestion, nextAssignedActiveCatalog));
@@ -12506,7 +12649,7 @@ function saveExistingCustomHabit() {
   if (!document.getElementById('homeView').hidden && rhythmWeatherReadyGeneration === rhythmWeatherGeneration) {
     const suggestion = getNextWaveSuggestion(
       nextAssignedActiveCatalog, nextState.done || {}, nextState.progress || {}, editDate, rhythmWeatherData,
-      recentCompletionCue, getPreferenceWindowsMap(nextAssignedActiveCatalog), recentNextWaveProgressCue,
+      recentCompletionCue, getPreferenceWindowsMap(nextAssignedActiveCatalog), recentNextWaveProgressCue, createNextUpSelection(editDate,nextAssignedCatalog),
     );
     recordInsightSuggestion(nextInsightHistory, suggestion, rhythmWeatherData, editDate,
       getInsightExposureSnapshot(suggestion, nextAssignedActiveCatalog));
@@ -12850,7 +12993,7 @@ async function importBackupFile(file) {
     if (!document.getElementById('homeView').hidden && rhythmWeatherReadyGeneration === rhythmWeatherGeneration) {
       const suggestion = getNextWaveSuggestion(
         importedHabits, importedState.done || {}, importedState.progress || {}, importDate, rhythmWeatherData,
-        recentCompletionCue, getPreferenceWindowsMap(importedHabits), recentNextWaveProgressCue,
+        recentCompletionCue, getPreferenceWindowsMap(importedHabits), recentNextWaveProgressCue, createNextUpSelection(importDate,importedAllHabits),
       );
       recordInsightSuggestion(importedInsightHistory, suggestion, rhythmWeatherData, importDate,
         getInsightExposureSnapshot(suggestion, importedHabits));
@@ -13771,6 +13914,22 @@ function loadFavorableTracker() {
   configureStarterWeatherSettings();
 }
 
+function protectLegacyNextUpBoot() {
+  // Keep passive startup read-only for rotation, including asynchronous
+  // location and lifecycle rerenders. Actual use or a new day can count again.
+  protectedNextUpBootDay = dateKey(new Date());
+  const inputs = ['click','keydown','wheel','touchmove'];
+  const resume = event => {
+    if (!event.isTrusted) return;
+    protectedNextUpBootDay = null;
+    for (const type of inputs) document.removeEventListener(type, resume, true);
+    const observe = resumeNextUpExposure;
+    resumeNextUpExposure = null;
+    observe?.();
+  };
+  for (const type of inputs) document.addEventListener(type, resume, { capture:true, passive:true });
+}
+
 async function startFavorable() {
   // Cache only the app shell on the web, even before an onboarding choice exists.
   registerFavorableWebShell();
@@ -13784,7 +13943,12 @@ async function startFavorable() {
     return showFavorableHold('Saved data needs recovery', 'Favorable kept the recovery record. Reopen the app before trying again. Do not clear your data.');
   }
   if (storageMode === 'unavailable') return showFavorableHold('Storage is unavailable');
-  if (storageMode === 'existing') return loadFavorableTracker();
+  if (storageMode === 'existing') {
+    let setup;
+    try { setup = JSON.parse(localStorage.getItem(STARTER_COMPLETE_KEY)); } catch {}
+    if (setup?.version !== 1 || !['finished','skipped'].includes(setup.outcome)) protectLegacyNextUpBoot();
+    return loadFavorableTracker();
+  }
   const native = location.protocol === 'capacitor:' || window.WavelengthNative?.isNative || window.Capacitor?.isNativePlatform?.();
   if (native) {
     let admitted = false;

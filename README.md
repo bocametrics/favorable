@@ -2,6 +2,14 @@
 
 This folder is the iPhone-first, installable version of Wavelength and the sole visual-design target. The tracked file `tests/fixtures/friday_app_2026-07-12.html` is a byte-identical compatibility mirror, not a separately maintained interface.
 
+### Favorable web release candidate (v56)
+
+Next Up gives equally suitable habits fair turns, whether they came with the app or you created them. A habit is not ordinarily suggested before its preferred time; an active cue or a closing window can still bring it forward. Dinner uses the editable preference and finish-by time, while explicit saved timing and suggestion opt-outs are respected. Brush teeth stays optional; if you add it, it can be suggested unless you turn that off. This update keeps the existing Pages URL, data keys, and backup format.
+
+For existing profiles that bypass setup, opening the tracker does not start or advance the saved Next Up rotation. It resumes with the first trusted input — tap, key, scroll or swipe — even when Home is already showing a card, so keyboard use alone saves the visible turn without a rerender or navigation.
+
+Each tab records at most one Next Up turn per habit per day, and a save reconciles the latest shared ledger first, so two open tabs each keep their first turn instead of the later write erasing the other tab's exposure.
+
 ### Favorable web release (v55)
 
 Favorable keeps the existing Pages URL and local data identifiers. New profiles choose areas, review starter habits, then finish setup or start with an empty Home. Existing profiles keep their habits and settings. **Settings → Review starter habits** can add new habits without resetting a profile. **Add a habit** puts creation and the library on one screen, with user archives kept separate. Insights uses the theme’s green for the streak heading and completion trend. Backup format 12 is unchanged; formats 1–11 remain importable. Export a backup before changing installs or going back to an older version.

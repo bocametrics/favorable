@@ -126,6 +126,26 @@ for (const [label, htmlPath] of builds) {
   const beach = contextualHabits[0];
   const winddown = contextualHabits[2];
 
+  // A check-off habit has no planned duration but still becomes unavailable at sunset.
+  const daylightCheck = {id:'daylight-check',cat:'movement',text:'Daylight check',measurement:'check',
+    context:{transparent:true,recommend:true,start:0,end:1080,urgencyStart:1065,setting:'outdoor',daylight:'required',authoredDuration:true}};
+  const indoorTen = {id:'indoor-ten',cat:'movement',text:'Indoor ten',measurement:'check',
+    context:{transparent:true,recommend:true,start:0,end:1085,urgencyStart:1065,setting:'indoor',duration:10,authoredDuration:true}};
+  const dusk = {sunrise:'6:00 AM',sunset:'5:52 PM'};
+  const duskNow = atTime(17,48);
+  const duskPeers = [indoorTen,daylightCheck];
+  const selectFirst = {choose:peers=>peers[0]};
+  const chooseAt = (date, weather=dusk) => getNextWaveSuggestion(duskPeers,{}, {},date,weather,null,null,null,selectFirst).habitId;
+  assert.deepEqual(duskPeers.map(h=>getHabitRecommendationFit(h,duskNow,dusk).phase),['urgent','urgent']);
+  assert.equal(chooseAt(duskNow),daylightCheck.id,`${label}: sunset beats the later indoor latest start even with no planned duration`);
+  assert.equal(chooseAt(atTime(17,52)),indoorTen.id,`${label}: at sunset the daylight-only habit is unavailable`);
+  const partialDusk = {sunset:dusk.sunset,isDay:true};
+  assert.equal(chooseAt(duskNow,partialDusk),daylightCheck.id,`${label}: sunset without sunrise still ranks ahead of a later indoor cutoff`);
+  for (const time of [atTime(17,52),atTime(17,53)]) {
+    assert.equal(chooseAt(time,partialDusk),indoorTen.id,`${label}: a stale daytime flag must not outrank a known sunset`);
+    assert.equal(getHabitRecommendationFit(daylightCheck,time,partialDusk).eligible,false,`${label}: eligibility and ranking agree at sunset`);
+  }
+
   assert.deepEqual(
     plain(getHabitRecommendationFit(winddown, atTime(19, 21), { isDay:1 })),
     { eligible:false, reason:'early', phase:'unavailable', nextBoundary:1230 },
@@ -265,7 +285,7 @@ for (const [label, htmlPath] of builds) {
     `${label}: opening a Next Wave habit records a fresh focus cue`);
   assert.match(extractFunction(html, 'adjustMeasuredHabit'), /createNextWaveProgressCue\(nextWaveFocusCue, id, direction, change\.complete, now\)[\s\S]*if\(progressCue\)pauses\.push\(progressCue\);[\s\S]*recentNextWaveProgressCue=pauses\.length\?\{pauses\}:null/,
     `${label}: measured progress retains peer pauses and adds the new per-habit cue`);
-  assert.match(html, /getNextWaveSuggestion\(\s*HABITS,[\s\S]*recentCompletionCue, preferenceWindows, recentNextWaveProgressCue\s*\)/,
+  assert.match(html, /getNextWaveSuggestion\(\s*HABITS,[\s\S]*recentCompletionCue, preferenceWindows, recentNextWaveProgressCue, selection\s*\)/,
     `${label}: rendering passes the progress cooldown into Next Wave selection`);
 
   const bedtimeWindow = atTime(21, 15);

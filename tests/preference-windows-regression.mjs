@@ -100,7 +100,7 @@ for (const { label, path } of BUILD_FILES) {
 
   // ── source-level wiring assertions ──
   assert(/getPreferenceWindowsMap\(HABITS\)/.test(script), 'renderNextWave builds the preference map');
-  assert(/getNextWaveSuggestion\(\s*HABITS, state\.done \|\| \{\}, state\.progress \|\| \{\}, now, rhythmWeatherData,\s*recentCompletionCue, preferenceWindows, recentNextWaveProgressCue\s*\)/.test(script),
+  assert(/getNextWaveSuggestion\(\s*HABITS, state\.done \|\| \{\}, state\.progress \|\| \{\}, now, rhythmWeatherData,\s*recentCompletionCue, preferenceWindows, recentNextWaveProgressCue, selection\s*\)/.test(script),
     'renderNextWave passes preferenceWindows and partial-progress cooldown state to getNextWaveSuggestion');
   assert(/getNextWaveRefreshDelay\(HABITS, now, rhythmWeatherData, getPreferenceWindowsMap\(HABITS\)\)/.test(script),
     'scheduleNextWaveContextRefresh passes preferenceWindows');

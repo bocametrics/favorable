@@ -1,4 +1,7 @@
-const CACHE_NAME = 'wavelength-mobile-v55';
+const CACHE_NAME = 'wavelength-mobile-v56';
+// CacheStorage is shared across Pages projects on this origin. Only retire
+// these exact cache names from earlier Favorable Pages releases.
+const RETIRED_CACHES = ['wavelength-mobile-v53', 'wavelength-mobile-v54', 'wavelength-mobile-v55'];
 const APP_SHELL = [
   './',
   './index.html',
@@ -20,11 +23,9 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
-    ))
+    Promise.all(RETIRED_CACHES.map(name => caches.delete(name)))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
@@ -39,7 +40,7 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
           return response;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match('./index.html', { cacheName: CACHE_NAME }))
     );
     return;
   }
@@ -47,7 +48,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+    caches.match(event.request, { cacheName: CACHE_NAME }).then(cached => cached || fetch(event.request).then(response => {
       const copy = response.clone();
       caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
       return response;

@@ -19,8 +19,8 @@ test('only keyboard-sized viewport changes during water editing hide the footer'
   assert.match(html, /#firstRunWelcome\[data-keyboard-open\] \.first-run-actions\s*\{\s*display:none/);
 });
 
-test('Brush teeth has practical copy but remains an optional, check-off habit',()=>{
+test('Brush teeth has punctuation-free guidance, remains optional, and is included in suggestions by default',()=>{
   const row=html.match(/^\s*\{ id:'brush-teeth'.*$/m)[0];
-  assert.match(row,/note:'Brush for 2 minutes\.'/);
-  assert.match(row,/measurement:'check', initiallyActive:false, context:\{ recommend:false \}/);
+  assert.match(row,/note:'Brush for 2 minutes'/);
+  assert.match(row,/measurement:'check', initiallyActive:false, context:\{ recommend:true \}/);
 });

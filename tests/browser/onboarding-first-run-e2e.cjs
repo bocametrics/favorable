@@ -10,10 +10,13 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sourceHash = hash(fs.readFileSync(path.join(root, 'index.html')));
 const theme = process.env.WAVELENGTH_THEME || 'light';
 const out = process.env.WAVELENGTH_SHOT_DIR;
+const projectPath = process.env.FAVORABLE_PROJECT_PATH || '/';
+assert.ok(['/', '/wavelength-mobile/'].includes(projectPath));
 const evidence = { sourceHash, theme, cases:[] };
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
-  const file = path.join(root, pathname === '/' ? 'index.html' : pathname);
+  if (!pathname.startsWith(projectPath)) return res.writeHead(404).end();
+  const file = path.join(root, pathname.slice(projectPath.length) || 'index.html');
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return res.writeHead(404).end();
   const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.webmanifest':'application/manifest+json', '.png':'image/png', '.ico':'image/x-icon' };
   res.writeHead(200, { 'Content-Type':types[path.extname(file)] || 'application/octet-stream', 'Cache-Control':'no-store' });
@@ -82,7 +85,7 @@ const server = http.createServer((req, res) => {
           requestAnimationFrame(observe);
         }, options);
         async function navigate(reload = false) {
-          const response = reload ? await page.reload({ waitUntil:'networkidle0' }) : await page.goto(origin, { waitUntil:'networkidle0' });
+          const response = reload ? await page.reload({ waitUntil:'networkidle0' }) : await page.goto(origin + projectPath, { waitUntil:'networkidle0' });
           assert.equal(response.status(), 200);
           sources.push(hash(await response.buffer()));
           assert.equal(sources.at(-1), sourceHash);
@@ -299,7 +302,7 @@ const server = http.createServer((req, res) => {
         await other.setBypassServiceWorker(true);
         await other.setRequestInterception(true);
         other.on('request',r=>r.url().startsWith(origin+'/')?r.continue():r.abort());
-        const response=await other.goto(origin,{waitUntil:'domcontentloaded'});
+        const response=await other.goto(origin + projectPath,{waitUntil:'domcontentloaded'});
         assert.equal(hash(await response.buffer()),sourceHash);
         await other.waitForFunction(()=>document.documentElement.dataset.favorableBoot==='tracker');
         await other.evaluate(callback);
@@ -505,7 +508,7 @@ const server = http.createServer((req, res) => {
     await check('review feedback: short Brush teeth instruction fits the narrow starter and Home rows', {width:320}, async ({page}) => {
       await page.click('[data-onboarding-area="hygiene"]');
       await page.click('#onboardingContinue');
-      const expected='Brush for 2 minutes.';
+      const expected='Brush for 2 minutes';
       const assertFits=()=>page.evaluate(expected=>{
         const e=[...document.querySelectorAll('small,.habit-note')].find(n=>n.textContent===expected && n.getClientRects().length);
         if(!e) return false;
