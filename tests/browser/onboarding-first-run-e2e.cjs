@@ -11,7 +11,7 @@ const sourceHash = hash(fs.readFileSync(path.join(root, 'index.html')));
 const theme = process.env.WAVELENGTH_THEME || 'light';
 const out = process.env.WAVELENGTH_SHOT_DIR;
 const projectPath = process.env.FAVORABLE_PROJECT_PATH || '/';
-assert.ok(['/', '/wavelength-mobile/'].includes(projectPath));
+assert.ok(['/', '/favorable/'].includes(projectPath));
 const evidence = { sourceHash, theme, cases:[] };
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;

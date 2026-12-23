@@ -8,7 +8,7 @@ const puppeteer=require(process.env.FAVORABLE_PUPPETEER || 'puppeteer-core');
 const root=path.resolve(__dirname,'../..');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const html=fs.readFileSync(path.join(root,'index.html'));
-const projectPath='/wavelength-mobile/';
+const projectPath='/favorable/';
 const scenarios=['brush-default','explicit-off','preference','cue','dinner','tie','tie-phase','hidden-turn','offscreen-turn','urgent-fit','urgent-tie','cue-fit','protected-bootstrap','protected-keyboard','interleaved-tabs'];
 const selected=process.argv.slice(2);
 assert.ok(selected.every(s=>scenarios.includes(s)) && new Set(selected).size===selected.length,'unknown or duplicate scenario');
