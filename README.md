@@ -20,6 +20,8 @@ The existing read-only `systemMedium` widget renders Next Up guidance or daily p
 
 ### Development and verification
 
+The [habit rules maintainer note](docs/habit-rules-maintainer-note.md) describes the recommendation, schedule, and saved-data behavior to preserve, along with the limits of historical native QA.
+
 Use the Node and npm versions in `.nvmrc` and `package.json`. Run `npm ci`, `npm run native:web`, then `npm test` from the checkout root. `npm run test:pages` uses an isolated Chromium profile and serves the real `/favorable/` route; set `FAVORABLE_BROWSER` to use a local Chromium executable, or run `npm run browser:install` for the pinned Chrome for Testing fallback. The production HTML and its tracked mirror are byte-identical. See `tests/fixtures/README.md` for the independent historical selector fixture.
 
 The following sections document earlier releases and may use their previous name, UI labels and backup formats.
