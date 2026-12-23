@@ -1,7 +1,7 @@
-const CACHE_NAME = 'wavelength-mobile-v56';
+const CACHE_NAME = 'favorable-web-v57';
 // CacheStorage is shared across Pages projects on this origin. Only retire
 // these exact cache names from earlier Favorable Pages releases.
-const RETIRED_CACHES = ['wavelength-mobile-v53', 'wavelength-mobile-v54', 'wavelength-mobile-v55'];
+const RETIRED_CACHES = ['favorable-web-v56'];
 const APP_SHELL = [
   './',
   './index.html',
