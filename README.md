@@ -1,6 +1,6 @@
 # Favorable — iPhone-first habit tracker
 
-Favorable is an iPhone-first, installable habit tracker. **[Open Favorable](https://bocametrics.github.io/wavelength-mobile/)** at the existing address. It still uses the original project name, so existing bookmarks and installs don't need to move. This repository is the visual-design target. The tracked file `tests/fixtures/friday_app_2026-07-12.html` is a byte-identical compatibility mirror, not a separately maintained interface.
+Favorable is an iPhone-first, installable habit tracker. **[Open Favorable](https://bocametrics.github.io/favorable/)**. The [previous address](https://bocametrics.github.io/wavelength-mobile/) still works for existing bookmarks and Home Screen installs. This repository is the visual-design target. The tracked file `tests/fixtures/friday_app_2026-07-12.html` is a byte-identical compatibility mirror, not a separately maintained interface.
 
 ### Favorable web release candidate (v56)
 
@@ -329,10 +329,12 @@ This Windows/WSL checkout can generate and synchronize the Xcode project, run na
 
 ## Install Favorable on iPhone
 
-1. [Open Favorable](https://bocametrics.github.io/wavelength-mobile/) in Safari on your iPhone.
+1. [Open Favorable](https://bocametrics.github.io/favorable/) in Safari on your iPhone.
 2. Tap **Share**.
 3. Tap **Add to Home Screen**.
 4. Launch Favorable from its Home Screen icon.
+
+Already using Favorable from an existing Home Screen icon? You can keep using it. If you want a new icon that opens the new address, export a backup from the old install first. Import it into the new install and verify your habits and history before deleting the old icon. A new Home Screen install may have separate storage even though both addresses use the same host.
 
 ## Moving data between Favorable installations
 
@@ -350,3 +352,5 @@ The original desktop file stores data inside that browser/file origin. A new HTT
 ## Publish options
 
 Preferred: GitHub Pages from this folder or another static HTTPS host such as Cloudflare Pages/Netlify. No server-side code is required.
+
+The [Pages publishing runbook](docs/favorable-pages.md) covers the branded address and the legacy compatibility site.
