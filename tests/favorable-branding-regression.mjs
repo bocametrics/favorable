@@ -20,6 +20,10 @@ for(const file of builds){const html=read(file);const test=(name,fn)=>check(file
  test('suggestion Settings and editor copy',()=>{assert.ok(html.includes('>Suggestion reminder</h2>'));assert.ok(html.includes('aria-label="Suggestion reminders"'));assert.ok(html.includes('Include in suggestions</span>'));});
  test('Favorable reminder and system notice',()=>{assert.ok(html.includes("title:'Your Next Up suggestion is ready'"));assert.ok(html.includes("body:'Open Favorable for one useful next step.'"));assert.ok(html.includes('<strong>Favorable habit</strong>'));assert.ok(html.includes('Some fields are managed by Favorable and can’t be edited.'));});
  test('backup display names and legacy payload',()=>{assert.ok(html.includes('`favorable-backup-${'));assert.ok(html.includes("title: 'Favorable backup'"));assert.ok(html.includes("payload.app !== 'wavelength'"));assert.ok(html.includes("app: 'wavelength'"));});
+ test('recovery download filename is Favorable without changing its payload marker',()=>{
+   assert.match(html,/const payload = \{ app:'wavelength-recovery', version:1, createdAt:new Date\(\).toISOString\(\), storage:retained \}/);
+   assert.ok(html.includes('link.download = `favorable-recovery-${Date.now()}.json`;'), 'expected a Favorable recovery filename');
+ });
  test('legacy namespaces remain',()=>{for(const value of ['wavelength_theme','wavelength_wpb','wavelength_wpb_habits','wavelength_habit_catalog_v1','wavelength_custom_next_wave_v1','wavelength_categories_v1','wavelength_import_journal_v1','wavelength_insights_v1','wavelength_native_notifications','wavelength_native_notification_ids'])assert.ok(html.includes(`'${value}'`),value);assert.ok(html.includes('window.WavelengthNative'));});
  test('old feature branding removed from presentation',()=>{assert.doesNotMatch(html, /Waves ridden|Your next wave|Your Next Wave|shaped your Next Wave|Include in Next Wave|Next Wave reminder|Small wave\. Big tide|Small waves make big tides/);});
  test('meaningful outdoor habit icon preserved',()=>assert.match(html,/id:'beach',\s+cat:'movement', icon:'🌊'/));
