@@ -10,7 +10,7 @@ import { Browser, computeExecutablePath } from '@puppeteer/browsers';
 import { launch, PUPPETEER_REVISIONS } from 'puppeteer-core';
 
 const root = new URL('../', import.meta.url);
-const pathPrefix = '/wavelength-mobile/';
+const pathPrefix = '/favorable/';
 const [mode, ...extraArgs] = process.argv.slice(2);
 assert.ok(extraArgs.length === 0 && (mode === undefined || mode === '--cache-only'), 'usage: test-pages.mjs [--cache-only]');
 const cacheOnly = mode === '--cache-only';
@@ -29,21 +29,24 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const cacheFrom = bytes => bytes.toString().match(/const CACHE_NAME = '([^']+)'/)[1];
 const cacheName = cacheFrom(files.get('sw.js'));
 // Public deployment whose bytes were verified at the Pages project URL.
-const previousRelease = 'fefe794c59e273eed8ac7770530310fc15ee024b';
+const previousRelease = '34e72c5fb65c9ceceea511f938159df0eb4cb838';
 const previousHashes = {
-  'index.html':'190fb0e987066a536540fe7f25fa38307016775094afcfd191f29ddfead34693',
-  'sw.js':'f7d440d04645d08af071f363fcdfd4a7b06b54ac7c6e2ec3cafe1731c9cbefe5',
+  'index.html':'98051b645082d8d29ad56c24b0ca52f1d8664353003d55fe55b20c25e1bfdbe3',
+  'sw.js':'f30bfa4d471663a51e8c1cbdfe9e593c916bb242405c02f59964b14ab760045b',
 };
 const oldShell = process.env.FAVORABLE_PAGES_PREVIOUS;
 const legacyFiles = new Map(await Promise.all(Object.entries(previousHashes).map(async ([name, expected]) => {
-  const bytes = oldShell ? await readFile(join(oldShell, name)) :
+  let bytes = oldShell ? await readFile(join(oldShell, name)) :
     execFileSync('git', ['show', `${previousRelease}:${name}`], { cwd:root });
+  // The first branded deployment used the same source with namespaced cache declarations.
+  if (!oldShell && name === 'sw.js') bytes = Buffer.from(bytes.toString().replace(
+    /^const (?:CACHE_NAME|RETIRED_CACHES) = .*;$/gm, line => line.replaceAll('wavelength-mobile-v', 'favorable-web-v')));
   assert.equal(hash(bytes), expected, `exact previously deployed ${name}`);
   return [name, bytes];
 })));
 let serveLegacy = false;
 let serveOffline = false;
-const executablePath = process.env.WAVELENGTH_BROWSER || computeExecutablePath({
+const executablePath = process.env.FAVORABLE_BROWSER || process.env.WAVELENGTH_BROWSER || computeExecutablePath({
   cacheDir: fileURLToPath(new URL('./node_modules/.cache/chrome-for-testing', root)),
   browser: Browser.CHROME,
   buildId: PUPPETEER_REVISIONS.chrome,
@@ -77,13 +80,13 @@ try {
   browser = await launch({executablePath, headless:true, pipe:true, args:['--no-sandbox'], userDataDir:join(area, 'offline-profile'), defaultViewport: {width:390,height:844}});
   const legacyCache = cacheFrom(legacyFiles.get('sw.js'));
   assert.notEqual(legacyCache, cacheName);
-  const olderCaches = ['wavelength-mobile-v53', 'wavelength-mobile-v54'];
   const siblingEntries = [
     ['sibling-pages-v1', '/sibling/data.json', 'other project data'],
     // Cache names need not correspond to URL paths on an origin. Overlapping
     // URLs prove that retaining a sibling cache cannot shadow the app shell.
     ['wavelength-mobile-v55-preview', `${pathPrefix}index.html`, 'not the Favorable app'],
-    ['wavelength-mobile-v52', `${pathPrefix}icons/icon-192.png`, 'not the Favorable icon'],
+    ['wavelength-mobile-v56', `/wavelength-mobile/index.html`, 'retired path cache stays untouched'],
+    ['favorable-web-v56-preview', `${pathPrefix}icons/icon-192.png`, 'not the Favorable icon'],
   ];
   const activeEntry = [cacheName, `${pathPrefix}active-cache-fixture`, 'existing current cache data'];
   const siblingNames = siblingEntries.map(([name]) => name);
@@ -137,7 +140,7 @@ try {
           const response = await caches.match('./index.html', {cacheName:name});
           return [...new Uint8Array(await response.arrayBuffer())];
         }, legacyCache);
-        assert.equal(hash(Buffer.from(priorShell)), previousHashes['index.html'], 'the real v55 install cached the prior shell');
+        assert.equal(hash(Buffer.from(priorShell)), previousHashes['index.html'], 'the deployed v56 install cached the prior shell');
         await page.waitForSelector('html[data-favorable-boot="tracker"]');
         const activeId = await page.evaluate(() => getScheduledHabits(HABITS, new Date())
           .find(habit => normalizeMeasurementConfig(habit).type === 'check')?.id);
@@ -147,22 +150,18 @@ try {
         before = await storage();
         assert.ok(before.wavelength_wpb, 'prior shell persisted nonempty tracker state');
         assert.equal(Object.keys(before).length, 5, 'prior shell persisted the full five-key fixture');
-        // v55 deletes other caches during activation. Seed only after it has
-        // activated and while its bytes are still the ones served at /sw.js.
-        const entries = [
-          ...siblingEntries, activeEntry,
-          ...olderCaches.map(name => [name, `${pathPrefix}retired-cache-fixture`, name]),
-        ];
+        // Seed after the previous worker has activated, before the candidate is served.
+        const entries = [...siblingEntries, activeEntry];
         await page.evaluate(async entries => {
           for (const [name, path, body] of entries) {
             const cache = await caches.open(name);
             await cache.put(path, new Response(body, {status:203, headers:{'x-pages-cache-fixture':name}}));
           }
         }, entries);
-        assert.deepEqual(await cacheNames(), [legacyCache, ...entries.map(([name]) => name)].sort(), 'seeded caches before v56 update');
+        assert.deepEqual(await cacheNames(), [legacyCache, ...entries.map(([name]) => name)].sort(), 'seeded caches before v57 update');
         siblingBefore = await readEntries(siblingNames);
-        assert.deepEqual(siblingBefore, siblingEntries.map(expectedEntry), 'unrelated cache contents seeded before v56 update');
-        assert.deepEqual(await readEntries([cacheName]), [expectedActive], 'active-cache contents seeded before v56 update');
+        assert.deepEqual(siblingBefore, siblingEntries.map(expectedEntry), 'unrelated cache contents seeded before v57 update');
+        assert.deepEqual(await readEntries([cacheName]), [expectedActive], 'active-cache contents seeded before v57 update');
         serveLegacy = false;
         await page.evaluate(async () => {
           window.pagesPriorController = navigator.serviceWorker.controller;
@@ -171,9 +170,9 @@ try {
         await page.waitForFunction(() => navigator.serviceWorker.controller !== window.pagesPriorController &&
           navigator.serviceWorker.controller?.state === 'activated');
         const afterActivation = await cacheNames();
-        for (const name of [legacyCache, ...olderCaches]) assert.ok(!afterActivation.includes(name), `retired Pages cache ${name} cleared`);
-        assert.deepEqual(afterActivation, expectedCaches, 'only verified retired Wavelength caches may disappear during v56 activation');
-        assert.deepEqual(await readEntries(siblingNames), siblingBefore, 'v56 activation retained unrelated cache contents');
+        assert.ok(!afterActivation.includes(legacyCache), `retired Pages cache ${legacyCache} cleared`);
+        assert.deepEqual(afterActivation, expectedCaches, 'only the previous branded cache may disappear during v57 activation');
+        assert.deepEqual(await readEntries(siblingNames), siblingBefore, 'v57 activation retained unrelated cache contents');
         const current = await page.reload({waitUntil:'networkidle0'});
         assert.equal(hash(await current.buffer()),sourceHash);
         await page.waitForSelector('html[data-favorable-boot="tracker"]');
@@ -209,7 +208,7 @@ try {
         assert.deepEqual(await readEntries(siblingNames), siblingBefore, 'upgrade and offline load retained unrelated cache contents');
         const [activeRecords] = await readEntries([cacheName]);
         assert.deepEqual(activeRecords.filter(([url]) => url === expectedActive[0][0]), expectedActive, 'activation and reload retained existing active-cache data');
-        console.log(`Retired ${[legacyCache, ...olderCaches].join(', ')}; preserved contents of ${siblingNames.join(', ')} and existing ${cacheName} data.`);
+        console.log(`Retired ${legacyCache}; preserved contents of ${siblingNames.join(', ')} and existing ${cacheName} data.`);
       }
       await page.click('#navInsights'); await page.waitForFunction(() => !document.querySelector('#insightsView').hidden);
       await page.click('#navSettings'); await page.waitForFunction(() => !document.querySelector('#settingsView').hidden);

@@ -1,17 +1,15 @@
 # Favorable Pages publishing
 
-- **Public app:** `https://bocametrics.github.io/favorable/`. The `bocametrics/favorable` repository publishes an allowlisted web snapshot from `main` at `/`. It is not a second source repository.
-- **App source and compatibility site:** `bocametrics/wavelength-mobile`. GitHub Pages still serves `https://bocametrics.github.io/wavelength-mobile/` from source `main`. Do not redirect, disable or rename it while existing Home Screen installs depend on it. No custom domain is attached to either site.
-- Browser tabs on the same host can share local storage. The paths have separate manifest IDs, service worker scopes and offline cache names. Moving to a new Home Screen icon is a new installation: keep the old one, export a backup, import and verify on the new one, then optionally remove the old icon. No data is transferred over a server.
+The only active source and web deployment repository is [bocametrics/favorable](https://github.com/bocametrics/favorable). GitHub Pages publishes `main` from the repository root at [bocametrics.github.io/favorable/](https://bocametrics.github.io/favorable/). There is no separate deployment push, no custom domain, and no legacy Pages site.
 
-## Publish a new web release
+## Release
 
-1. Run the usual source and Pages release checks. After merging, fetch `origin/main` in the canonical HTTPS checkout and choose the exact public release commit (full SHA).
-2. Export into a **new, empty** directory: `node scripts/build-favorable-pages.mjs <source-sha> <empty-output>`. This reads only committed runtime assets. HTML, manifest and icons are copied byte-for-byte. The generated service worker substitutes `favorable-web-v` for `wavelength-mobile-v` in the active and retired cache declarations only. `release.json` records the source revision. Advance the source worker cache version when app-shell updates require it, and retire only known versions.
-3. From the canonical source checkout at that release, install dependencies (`npm ci`) and run `WAVELENGTH_BROWSER=/path/to/chromium node scripts/test-favorable-url.mjs <empty-output-now-populated>`. The test checks offline launches, scopes, shared browser storage and independent caches using disposable Chrome profiles.
-4. In a separate clean checkout of `https://github.com/bocametrics/favorable.git`, replace the tracked runtime snapshot with the export. Inspect the exact diff and allow only `.nojekyll`, `index.html`, `manifest.webmanifest`, `sw.js`, `icons/` and `release.json`. Commit and publish to deployment `main`. Do not push source history, native files, backups, test data or build outputs to the deployment repo.
-5. Verify the Pages deployment commit, exact live asset bytes and `release.json`. Run `WAVELENGTH_BROWSER=/path/to/chromium node scripts/test-favorable-url.mjs <export-dir> --live` from canonical source at the deployed compatibility release. The legacy URL must still open directly and work offline; the public URL must launch from its own worker in a fresh profile and preserve existing same-browser data.
+1. Open a PR and wait for **Release checks**. It runs source tests, the production dependency audit, and browser tests at the real `/favorable/` subpath. To reproduce locally, run `npm ci`, `npm run native:web`, `npm test`, then `FAVORABLE_BROWSER=/path/to/chromium npm run test:pages` (or use `npm run browser:install` for the pinned browser).
+2. When the app shell changes, update the `favorable-web-v` cache version and retire only the branded names known to have shipped. Keep the relative manifest ID, scope and start URL stable; do not rename storage keys, backup payload markers or native IDs as part of a web release.
+3. Merge to `main`. Verify GitHub Pages built that exact commit. Read back the live HTML, service worker, manifest and any changed assets. Confirm the branded URL is still the repo's website and verify offline behavior with an isolated browser profile.
 
 ## Rollback
 
-Revert the faulty commit in **deployment** `main` (no force push), verify Pages rebuilt and both URLs still open. Repoint the public About and README links to the previous address temporarily if the new site is unhealthy. Do not clear browser storage or unregister the old worker. Source and native rollbacks are separate decisions.
+Revert the release through a PR; do not force-push `main`. If the bad worker activated, give the restored shell a fresh cache version so that installed PWAs fetch it reliably. Verify the deployed commit, assets, and offline launch on the same public URL. Do not clear user storage or change the manifest ID to force a refresh. Website rollback does not affect installed native builds.
+
+The earlier static deployment snapshot and two-site instructions remain in history. Do not recreate the old repo or Pages route as part of an ordinary rollback.

@@ -1,6 +1,6 @@
 # Favorable — iPhone-first habit tracker
 
-Favorable is an iPhone-first, installable habit tracker. **[Open Favorable](https://bocametrics.github.io/favorable/)**. The [previous address](https://bocametrics.github.io/wavelength-mobile/) still works for existing bookmarks and Home Screen installs. This repository is the visual-design target. The tracked file `tests/fixtures/friday_app_2026-07-12.html` is a byte-identical compatibility mirror, not a separately maintained interface.
+Favorable is an iPhone-first, installable habit tracker. **[Open Favorable](https://bocametrics.github.io/favorable/)**. This repository contains the app source and publishes the site directly. The tracked file `tests/fixtures/friday_app_2026-07-12.html` is a byte-identical compatibility mirror, not a separately maintained interface.
 
 ### Favorable web release candidate (v56)
 
@@ -20,7 +20,7 @@ The existing read-only `systemMedium` widget renders Next Up guidance or daily p
 
 ### Development and verification
 
-Use the Node and npm versions in `.nvmrc` and `package.json`. Run `npm ci`, `npm run native:web`, then `npm test` from the checkout root. `npm run test:pages` uses an isolated Chromium profile and serves the real `/wavelength-mobile/` route; set `WAVELENGTH_BROWSER` to use a local Chromium executable, or run `npm run browser:install` for the pinned Chrome for Testing fallback. The production HTML and its tracked mirror are byte-identical. See `tests/fixtures/README.md` for the independent historical selector fixture.
+Use the Node and npm versions in `.nvmrc` and `package.json`. Run `npm ci`, `npm run native:web`, then `npm test` from the checkout root. `npm run test:pages` uses an isolated Chromium profile and serves the real `/favorable/` route; set `FAVORABLE_BROWSER` to use a local Chromium executable, or run `npm run browser:install` for the pinned Chrome for Testing fallback. The production HTML and its tracked mirror are byte-identical. See `tests/fixtures/README.md` for the independent historical selector fixture.
 
 The following sections document earlier releases and may use their previous name, UI labels and backup formats.
 
@@ -334,7 +334,7 @@ This Windows/WSL checkout can generate and synchronize the Xcode project, run na
 3. Tap **Add to Home Screen**.
 4. Launch Favorable from its Home Screen icon.
 
-Already using Favorable from an existing Home Screen icon? You can keep using it. If you want a new icon that opens the new address, export a backup from the old install first. Import it into the new install and verify your habits and history before deleting the old icon. A new Home Screen install may have separate storage even though both addresses use the same host.
+If you're moving from an older Home Screen install and it still opens, export a backup first. Import that backup on the new install and verify your habits and history before removing the old icon. Home Screen installs may store data separately.
 
 ## Moving data between Favorable installations
 
@@ -353,4 +353,4 @@ The original desktop file stores data inside that browser/file origin. A new HTT
 
 Preferred: GitHub Pages from this folder or another static HTTPS host such as Cloudflare Pages/Netlify. No server-side code is required.
 
-The [Pages publishing runbook](docs/favorable-pages.md) covers the branded address and the legacy compatibility site.
+The [Pages publishing runbook](docs/favorable-pages.md) covers releases and rollback from this repository.
