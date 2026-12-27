@@ -60,6 +60,8 @@ for (const [label, htmlPath] of builds) {
   vm.createContext(context);
   const names = [
     'dateKey', 'normalizeHabitDays', 'isHabitScheduledOn', 'getScheduledHabits',
+    'isHabitActiveOnDate', 'isValidDateKey', 'getHabitsActiveOnDate', 'getOvernightWidgetHabits',
+    'buildOvernightWidgetSnapshot',
     'normalizeMeasurementConfig', 'getHabitProgress', 'isHabitProgressComplete',
     'buildWidgetSnapshot', 'getWidgetSnapshotExpiry', 'getWidgetSuggestionFreshUntil',
     'getWidgetTransientCueDeadline', 'publishWidgetSnapshot',

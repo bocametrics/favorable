@@ -45,7 +45,8 @@ assert.match(widgetSource, /Text\(nextWave\.icon/,
   'the medium card must use the JavaScript-authored habit emoji');
 assert.match(widgetSource, /Text\(nextWave\.title\)/);
 assert.match(widgetSource, /Text\(nextWave\.targetLabel\)/);
-assert.match(widgetSource, /Text\(nextWave\.detail\)/);
+assert.doesNotMatch(widgetSource, /Text\(nextWave\.detail\)/,
+  'the compact recommendation pane does not show a description');
 assert.match(widgetSource, /Text\(nextWave\.action\)/,
   'the medium card must finish with the JavaScript-authored action label');
 
@@ -53,17 +54,18 @@ const nextWaveView = widgetSource.slice(
   widgetSource.indexOf('private func nextWaveView'),
   widgetSource.indexOf('private func progressView'),
 );
-assert.match(nextWaveView,
-  /VStack\(alignment:\s*\.leading,\s*spacing:\s*0\)[\s\S]*?Spacer\(minLength:\s*4\)[\s\S]*?HStack\(alignment:\s*\.top,[\s\S]*?Text\(nextWave\.icon\)[\s\S]*?VStack\(alignment:\s*\.leading,\s*spacing:\s*0\)[\s\S]*?Text\(nextWave\.eyebrow\)[\s\S]*?Text\(nextWave\.title\)[\s\S]*?Text\(nextWave\.detail\)[\s\S]*?Text\(nextWave\.action\)[\s\S]*?Spacer\(minLength:\s*4\)/,
-  'equal bounded spacers must vertically center the emoji and content stack across the medium card');
-assert.match(nextWaveView,
-  /Text\(nextWave\.icon\)[\s\S]*?\.font\(\.system\(size:\s*20\)\)[\s\S]*?\.frame\(width:\s*44,\s*height:\s*44\)[\s\S]*?\.background\([\s\S]*?RoundedRectangle\(cornerRadius:\s*13,\s*style:\s*\.continuous\)/,
-  'the emoji must mirror the in-app 44-point rounded-square accent tile');
+const mediumView = widgetSource.slice(widgetSource.indexOf('private var mediumWidgetView'),
+  widgetSource.indexOf('private func widgetSectionHeader'));
+assert.match(mediumView,
+  /if let nextWave = entry\.nextWave[\s\S]*?HStack[\s\S]*?smallWidgetView[\s\S]*?Divider\(\)[\s\S]*?nextWaveView\(nextWave\)[\s\S]*?else\s*\{\s*smallWidgetView/,
+  'only medium with a recommendation splits into shared progress and a separated recommendation pane');
+assert.match(nextWaveView, /ViewThatFits\(in:\s*\.horizontal\)[\s\S]*?Text\(nextWave\.icon\)/,
+  'the habit emoji is optional when the title and icon do not fit together');
 assert.match(nextWaveView, /Text\(nextWave\.eyebrow\)[\s\S]*?\.textCase\(\.uppercase\)/,
   'the eyebrow must retain the in-app card’s uppercase treatment');
 const eyebrowBlock = nextWaveView.slice(
   nextWaveView.indexOf('Text(nextWave.eyebrow)'),
-  nextWaveView.indexOf('HStack(alignment: .firstTextBaseline'),
+  nextWaveView.indexOf('ViewThatFits(in: .horizontal'),
 );
 assert.match(eyebrowBlock, /\.font\(\.caption2\.weight\(\.semibold\)\)/,
   'the medium eyebrow must match the small widget header semantic size and weight');
@@ -73,28 +75,23 @@ assert.doesNotMatch(eyebrowBlock, /minimumScaleFactor/,
   'the medium eyebrow must not become smaller for longer copy');
 const titleBlock = nextWaveView.slice(
   nextWaveView.indexOf('Text(nextWave.title)'),
-  nextWaveView.indexOf('if !nextWave.targetLabel.isEmpty'),
+  nextWaveView.indexOf('VStack(alignment: .leading'),
 );
 assert.match(widgetSource, /@ScaledMetric\(relativeTo:\s*\.title3\)\s*private var recommendationTitleSize:\s*CGFloat\s*=\s*19\b/,
   'medium titles default to 19 points while retaining Dynamic Type relative to title3');
-assert.match(titleBlock, /\.font\(\.system\(size:\s*recommendationTitleSize,\s*weight:\s*\.semibold\)\)/,
-  'every medium habit title must use the same modestly smaller scaled semibold font');
+assert.match(titleBlock, /\.font\(\.system\(size:\s*min\(recommendationTitleSize,\s*32\),\s*weight:\s*\.semibold\)\)/,
+  'the same scaled semibold font applies to every medium title, bounded to fit the fixed-height split');
 assert.match(titleBlock, /\.lineLimit\(1\)[\s\S]*?\.truncationMode\(\.tail\)/,
   'long medium habit titles must use a one-line trailing ellipsis');
 assert.doesNotMatch(titleBlock, /minimumScaleFactor/,
   'medium habit titles must truncate instead of silently shrinking');
+assert.match(titleBlock, /\.accessibilityLabel\(Text\(nextWave\.title\)\)/,
+  'the visually truncated title retains its full accessibility label');
 assert.doesNotMatch(nextWaveView, /nextWave\.state\s*==|switch\s+nextWave\.state/,
   'fresh and retained habits must share the medium-card layout');
 assert.match(nextWaveView,
-  /HStack\(alignment:\s*\.firstTextBaseline,\s*spacing:\s*7\)[\s\S]*?Text\(nextWave\.title\)[\s\S]*?Text\("·"\)[\s\S]*?Text\(nextWave\.targetLabel\)[\s\S]*?\.font\(\.system\(size:\s*13,\s*weight:\s*\.semibold\)\)/,
-  'the title row must mirror the in-app card with a middle dot and a larger semibold target');
-assert.match(nextWaveView, /Text\(nextWave\.eyebrow\)[\s\S]*?\.padding\(\.bottom,\s*5\)/,
-  'the eyebrow must have the same breathing room as the in-app card');
-assert.match(nextWaveView, /HStack\(alignment:\s*\.firstTextBaseline,[\s\S]*?\.padding\(\.bottom,\s*5\)/,
-  'the title row must have the same breathing room as the in-app card');
-assert.match(nextWaveView,
-  /Text\(nextWave\.action\)[\s\S]*?\.padding\(\.horizontal,\s*14\)[\s\S]*?\.frame\(minHeight:\s*40\)[\s\S]*?\.background\([\s\S]*?Capsule\(\)[\s\S]*?\.padding\(\.top,\s*12\)/,
-  'View habit must finish the stack at the in-app card’s height and spacing');
+  /Text\(nextWave\.targetLabel\)[\s\S]*?Text\(nextWave\.action\)[\s\S]*?\.background\([\s\S]*?Capsule\(\)/,
+  'the compact View habit launch affordance follows the timing row');
 assert.match(widgetSource, /nextWaveView\(nextWave\)[\s\S]*?\.privacySensitive\(\)/,
   'recommendation content must be privacy-sensitive');
 assert.match(widgetSource, /if nextWave\.action == "View habit"/,
@@ -106,6 +103,8 @@ assert.match(widgetSource, /\.widgetAccentable\(\)/);
 assert.match(widgetSource, /\.containerBackground\(for:\s*\.widget\)/);
 assert.doesNotMatch(widgetSource, /\bButton\s*\(|\bToggle\s*\(|AppIntent/,
   'Phase 3 remains read-only');
+assert.doesNotMatch(widgetSource, /\bLink\s*\(|\.widgetURL\(/,
+  'the native affordance must retain the widget’s default app launch, not invent a habit URL');
 
 assert.match(readme, /`systemMedium`[^\n]*Next Up/i,
   'README must identify the implemented medium Next Wave surface');

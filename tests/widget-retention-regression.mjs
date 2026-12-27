@@ -20,6 +20,8 @@ const habit = { id:'learn-safe', icon:'📖', text:'Focused learning', targetLab
   context:{ transparent:true, setting:'indoor', start:600, idealStart:660, idealEnd:780, end:900, duration:20, authoredDuration:true } };
 const other = { ...habit, id:'later', context:{ ...habit.context, start:735, idealStart:800, idealEnd:840 } };
 const basic = ['dateKey', 'normalizeHabitDays', 'isHabitScheduledOn', 'getScheduledHabits',
+  'isHabitActiveOnDate', 'isValidDateKey', 'getHabitsActiveOnDate', 'getOvernightWidgetHabits',
+  'buildOvernightWidgetSnapshot',
   'normalizeMeasurementConfig', 'getHabitProgress', 'isHabitProgressComplete', 'buildWidgetSnapshot',
   'getWidgetSnapshotExpiry', 'getWidgetSuggestionFreshUntil', 'getWidgetTransientCueDeadline', 'publishWidgetSnapshot'];
 function publish(habits, options = {}) {

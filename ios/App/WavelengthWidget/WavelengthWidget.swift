@@ -50,6 +50,16 @@ private struct SnapshotHabit: Decodable {
     let complete: Bool
 }
 
+// Precomputed progress-only entry for the NEXT local calendar day. It carries no
+// suggestion and no habit rows: WidgetKit cannot execute JavaScript, so Favorable
+// writes the rollover counts ahead of midnight instead of assuming background
+// execution. Invalid entries fail closed to the quiet midnight fallback.
+private struct SnapshotOvernightProgress: Decodable, Equatable {
+    let dayKey: String
+    let progress: SnapshotProgress
+    let expiresAt: Date
+}
+
 private struct WidgetSnapshot: Decodable {
     let schemaVersion: Int
     let revision: Int64
@@ -61,6 +71,7 @@ private struct WidgetSnapshot: Decodable {
     let progress: SnapshotProgress
     let nextWave: SnapshotNextWave
     let habits: [SnapshotHabit]?
+    let nextDay: SnapshotOvernightProgress?
 
     private enum CodingKeys: String, CodingKey {
         case schemaVersion
@@ -73,6 +84,23 @@ private struct WidgetSnapshot: Decodable {
         case progress
         case nextWave
         case habits
+        case nextDay
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try values.decode(Int.self, forKey: .schemaVersion)
+        revision = try values.decode(Int64.self, forKey: .revision)
+        generatedAt = try values.decode(Date.self, forKey: .generatedAt)
+        dayKey = try values.decode(String.self, forKey: .dayKey)
+        timeZone = try values.decodeIfPresent(String.self, forKey: .timeZone)
+        expiresAt = try values.decode(Date.self, forKey: .expiresAt)
+        nextRefreshAt = try values.decode(Date.self, forKey: .nextRefreshAt)
+        progress = try values.decode(SnapshotProgress.self, forKey: .progress)
+        nextWave = try values.decode(SnapshotNextWave.self, forKey: .nextWave)
+        habits = try values.decodeIfPresent([SnapshotHabit].self, forKey: .habits)
+        // Malformed optional look-ahead must not erase independently valid current counts.
+        nextDay = try? values.decode(SnapshotOvernightProgress.self, forKey: .nextDay)
     }
 
     private var openHabit: Bool? {
@@ -90,6 +118,23 @@ private struct WidgetSnapshot: Decodable {
         return date
     }
 
+    var publishingZone: TimeZone? { timeZone.flatMap(TimeZone.init(identifier:)) }
+
+    // Admit only the next full local day, with matching boundaries on the device.
+    func validatedOvernight(in deviceZone: TimeZone) -> SnapshotOvernightProgress? {
+        guard let next = nextDay, let publishingZone,
+              let publishedDay = SnapshotReader.localDay(containing: expiresAt, in: publishingZone),
+              let deviceDay = SnapshotReader.localDay(containing: expiresAt, in: deviceZone),
+              publishedDay == deviceDay, publishedDay.start == expiresAt,
+              publishedDay.end == next.expiresAt,
+              SnapshotReader.localDay(containing: generatedAt, in: publishingZone)?.end == expiresAt,
+              next.dayKey == SnapshotReader.dayKey(for: expiresAt, in: publishingZone),
+              next.dayKey == SnapshotReader.dayKey(for: expiresAt, in: deviceZone),
+              next.progress.completed >= 0,
+              next.progress.completed <= next.progress.total else { return nil }
+        return next
+    }
+
     func recommendation(at now: Date) -> SnapshotNextWave? {
         guard !nextWave.habitId.isEmpty, !nextWave.title.isEmpty,
               openHabit != false, now < expiresAt else { return nil }
@@ -102,7 +147,7 @@ private struct WidgetSnapshot: Decodable {
 private enum SnapshotReader {
     static let maximumSnapshotBytes = WavelengthWidgetConstants.maximumSnapshotBytes
 
-    static func load(now: Date = Date()) -> WidgetSnapshot? {
+    static func load(now: Date = Date(), deviceTimeZone: TimeZone? = nil) -> WidgetSnapshot? {
         guard let containerURL = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: WavelengthWidgetConstants.appGroupIdentifier
         ) else {
@@ -120,10 +165,10 @@ private enum SnapshotReader {
               let data = try? Data(contentsOf: snapshotURL, options: [.mappedIfSafe]) else {
             return nil
         }
-        return decode(data, now: now)
+        return decode(data, now: now, deviceTimeZone: deviceTimeZone)
     }
 
-    static func decode(_ data: Data, now: Date) -> WidgetSnapshot? {
+    static func decode(_ data: Data, now: Date, deviceTimeZone: TimeZone? = nil) -> WidgetSnapshot? {
         guard data.count <= maximumSnapshotBytes,
               let snapshot = try? decoder.decode(WidgetSnapshot.self, from: data),
               snapshot.schemaVersion == 1 else {
@@ -135,8 +180,7 @@ private enum SnapshotReader {
               snapshot.revision == expectedRevision,
               snapshot.nextRefreshAt <= snapshot.expiresAt,
               snapshot.nextWave.freshUntil >= snapshot.nextRefreshAt,
-              snapshot.nextWave.freshUntil <= snapshot.expiresAt,
-              snapshot.expiresAt > now else {
+              snapshot.nextWave.freshUntil <= snapshot.expiresAt else {
             return nil
         }
 
@@ -146,12 +190,16 @@ private enum SnapshotReader {
             return nil
         }
 
-        let timeZone = snapshot.timeZone.flatMap(TimeZone.init(identifier:)) ?? .current
+        let publishingZone = snapshot.publishingZone ?? deviceTimeZone ?? .current
+        let timeZone = deviceTimeZone ?? publishingZone
         let localDayKey = dayKey(for: now, in: timeZone)
-        guard snapshot.dayKey == localDayKey else {
-            return nil
+        if snapshot.expiresAt > now {
+            guard snapshot.dayKey == localDayKey,
+                  snapshot.dayKey == dayKey(for: now, in: publishingZone) else { return nil }
+            return snapshot
         }
-
+        guard let next = snapshot.validatedOvernight(in: timeZone),
+              next.dayKey == localDayKey, now < next.expiresAt else { return nil }
         return snapshot
     }
 
@@ -187,7 +235,13 @@ private enum SnapshotReader {
         return formatter
     }()
 
-    private static func dayKey(for date: Date, in timeZone: TimeZone) -> String {
+    static func localDay(containing date: Date, in timeZone: TimeZone) -> DateInterval? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.dateInterval(of: .day, for: date)
+    }
+
+    static func dayKey(for date: Date, in timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -209,29 +263,39 @@ private struct WavelengthProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WavelengthEntry) -> Void) {
-        let now = Date()
-        guard let snapshot = SnapshotReader.load(now: now) else {
-            completion(WavelengthEntry(date: now, progress: nil, nextWave: nil))
-            return
-        }
-
-        let currentNextWave = context.family == .systemMedium ? snapshot.recommendation(at: now) : nil
-        completion(WavelengthEntry(date: now, progress: snapshot.progress, nextWave: currentNextWave))
+        completion(deviceTimeline(at: Date(), family: context.family).entries[0])
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WavelengthEntry>) -> Void) {
-        let now = Date()
-        completion(timeline(for: SnapshotReader.load(now: now), now: now, family: context.family))
+        completion(deviceTimeline(at: Date(), family: context.family))
     }
 
-    func timeline(for snapshot: WidgetSnapshot?, now: Date, family: WidgetFamily) -> Timeline<WavelengthEntry> {
-        guard let snapshot else {
+    private func deviceTimeline(at now: Date, family: WidgetFamily) -> Timeline<WavelengthEntry> {
+        let timeZone = TimeZone.current
+        return timeline(for: SnapshotReader.load(now: now, deviceTimeZone: timeZone),
+                        now: now, family: family, deviceTimeZone: timeZone)
+    }
+
+    func timeline(for snapshot: WidgetSnapshot?, now: Date, family: WidgetFamily, deviceTimeZone: TimeZone? = nil) -> Timeline<WavelengthEntry> {
+        func unavailable() -> Timeline<WavelengthEntry> {
             let unavailableEntry = WavelengthEntry(date: now, progress: nil, nextWave: nil)
             return Timeline(
                 entries: [unavailableEntry],
                 policy: .after(now.addingTimeInterval(WavelengthWidgetConstants.retryInterval))
             )
         }
+        guard let snapshot else { return unavailable() }
+        let timeZone = deviceTimeZone ?? snapshot.publishingZone ?? .current
+        let overnight = snapshot.validatedOvernight(in: timeZone)
+        if now >= snapshot.expiresAt {
+            guard let overnight, now < overnight.expiresAt else { return unavailable() }
+            return Timeline(entries: [
+                WavelengthEntry(date: now, progress: overnight.progress, nextWave: nil),
+                WavelengthEntry(date: overnight.expiresAt, progress: nil, nextWave: nil),
+            ], policy: .after(overnight.expiresAt))
+        }
+        let localExpiry = min(snapshot.expiresAt,
+                              SnapshotReader.localDay(containing: now, in: timeZone)?.end ?? snapshot.expiresAt)
 
         let currentNextWave = family == .systemMedium ? snapshot.recommendation(at: now) : nil
         let currentEntry = WavelengthEntry(
@@ -240,23 +304,28 @@ private struct WavelengthProvider: TimelineProvider {
             nextWave: currentNextWave
         )
 
-        let expiryEntry = WavelengthEntry(
-            date: snapshot.expiresAt,
-            progress: nil,
-            nextWave: nil
-        )
+        var entries: [WavelengthEntry] = [currentEntry]
         let recommendationDates = [snapshot.nextWave.freshUntil, snapshot.retainUntil].compactMap { $0 }
-        let refreshDate = ([snapshot.nextRefreshAt, snapshot.expiresAt] + recommendationDates)
-            .filter { $0 > now }.min() ?? snapshot.expiresAt
         let recommendationEntries = currentNextWave == nil ? [] : recommendationDates
-            .filter { $0 > now && $0 < snapshot.expiresAt }
+            .filter { $0 > now && $0 < localExpiry }
             .map { WavelengthEntry(date: $0, progress: snapshot.progress, nextWave: snapshot.recommendation(at: $0)) }
-        return Timeline(entries: [currentEntry] + recommendationEntries + [expiryEntry], policy: .after(refreshDate))
+        entries.append(contentsOf: recommendationEntries)
+        // Never extend current progress past a destination's earlier midnight.
+        // An eligible rollover has progress only, and ends at its own midnight.
+        let rollover = localExpiry == snapshot.expiresAt ? overnight : nil
+        entries.append(WavelengthEntry(date: localExpiry, progress: rollover?.progress, nextWave: nil))
+        let refreshDate = ([snapshot.nextRefreshAt, localExpiry] + recommendationDates)
+            .filter { $0 > now }.min() ?? localExpiry
+        if let rollover {
+            entries.append(WavelengthEntry(date: rollover.expiresAt, progress: nil, nextWave: nil))
+        }
+        return Timeline(entries: entries, policy: .after(refreshDate))
     }
 }
 
 private struct WavelengthWidgetView: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.widgetFamily) private var widgetFamily
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .title3) private var recommendationTitleSize: CGFloat = 19
@@ -267,12 +336,7 @@ private struct WavelengthWidgetView: View {
         Group {
             switch widgetFamily {
             case .systemMedium:
-                if let nextWave = entry.nextWave {
-                    nextWaveView(nextWave)
-                        .privacySensitive()
-                } else {
-                    smallWidgetView
-                }
+                mediumWidgetView
             case .systemSmall:
                 smallWidgetView
             default:
@@ -294,6 +358,30 @@ private struct WavelengthWidgetView: View {
         }
     }
 
+    @ViewBuilder
+    private var mediumWidgetView: some View {
+        if let nextWave = entry.nextWave {
+            GeometryReader { geometry in
+                HStack(spacing: 10) {
+                    smallWidgetView
+                        .frame(width: geometry.size.width * 0.37)
+
+                    Divider()
+                        .padding(.vertical, 6)
+                        .accessibilityHidden(true)
+
+                    nextWaveView(nextWave)
+                        .privacySensitive()
+                }
+                // Keep all rows on screen at the largest accessibility sizes in this fixed-height split.
+                // The shared progress view still chooses its accessibility layout from the system size.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            }
+        } else {
+            smallWidgetView
+        }
+    }
+
     private func widgetSectionHeader(_ title: String, alignment: Alignment) -> some View {
         Text(title)
             .font(.caption2.weight(.semibold))
@@ -304,78 +392,61 @@ private struct WavelengthWidgetView: View {
     }
 
     private func nextWaveView(_ nextWave: SnapshotNextWave) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Spacer(minLength: 4)
+        let title = Text(nextWave.title)
+            .font(.system(size: min(recommendationTitleSize, 32), weight: .semibold))
+            .foregroundStyle(.primary)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .accessibilityLabel(Text(nextWave.title))
 
-            HStack(alignment: .top, spacing: 14) {
-                Text(nextWave.icon)
-                    .font(.system(size: 20))
-                    .frame(width: 44, height: 44)
-                    .background(
-                        accentColor.opacity(0.12),
-                        in: RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    )
-                    .widgetAccentable()
-                    .accessibilityHidden(true)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(nextWave.eyebrow)
+                .font(.caption2.weight(.semibold))
+                .textCase(.uppercase)
+                .tracking(0.45)
+                .foregroundStyle(accentColor)
+                .widgetAccentable()
+                .lineLimit(1)
+                .truncationMode(.tail)
 
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(nextWave.eyebrow)
-                        .font(.caption2.weight(.semibold))
-                        .textCase(.uppercase)
-                        .tracking(0.45)
-                        .foregroundStyle(accentColor)
-                        .widgetAccentable()
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .padding(.bottom, 5)
-
-                    HStack(alignment: .firstTextBaseline, spacing: 7) {
-                        Text(nextWave.title)
-                            .font(.system(size: recommendationTitleSize, weight: .semibold))
-                            .foregroundStyle(.primary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-
-                        if !nextWave.targetLabel.isEmpty {
-                            Text("·")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(.secondary)
-
-                            Text(nextWave.targetLabel)
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                        }
-                    }
-                    .padding(.bottom, 5)
-
-                    if !nextWave.detail.isEmpty {
-                        Text(nextWave.detail)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                    }
-
-                    if nextWave.action == "View habit" {
-                        Text(nextWave.action)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(accentColor)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 40)
-                            .background(accentColor.opacity(0.12), in: Capsule())
+            ViewThatFits(in: .horizontal) {
+                if !dynamicTypeSize.isAccessibilitySize, !nextWave.icon.isEmpty {
+                    HStack(spacing: 4) {
+                        Text(nextWave.icon)
+                            .font(.system(size: 13))
+                            .frame(width: 18, height: 18)
+                            .background(
+                                accentColor.opacity(0.12),
+                                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            )
                             .widgetAccentable()
-                            .padding(.top, 12)
+                            .accessibilityHidden(true)
+                        title
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                title
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Spacer(minLength: 4)
+            if !nextWave.targetLabel.isEmpty {
+                Text(nextWave.targetLabel)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            if nextWave.action == "View habit" {
+                // The whole widget uses WidgetKit’s default app launch; this is not a separate link.
+                Text(nextWave.action)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(accentColor)
+                    .lineLimit(1)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(accentColor.opacity(0.12), in: Capsule())
+                    .widgetAccentable()
+                    .padding(.top, 2)
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .multilineTextAlignment(.leading)
         .accessibilityElement(children: .combine)
     }
@@ -457,7 +528,7 @@ private struct WavelengthWidgetView: View {
     private var accentColor: Color {
         switch renderingMode {
         case .fullColor:
-            return Color(red: 0.12, green: 0.49, blue: 0.91)
+            return widgetPaletteColor(day: 0x14724F, night: 0x9EE3B9)
         case .accented:
             return .accentColor
         case .vibrant:
@@ -470,7 +541,7 @@ private struct WavelengthWidgetView: View {
     private var backgroundColor: Color {
         switch renderingMode {
         case .fullColor:
-            return Color(.systemBackground)
+            return widgetPaletteColor(day: 0xFFFFFF, night: 0x111C17)
         case .accented:
             return Color(.systemBackground)
         case .vibrant:
@@ -478,6 +549,15 @@ private struct WavelengthWidgetView: View {
         default:
             return Color(.systemBackground)
         }
+    }
+
+    private func widgetPaletteColor(day: UInt32, night: UInt32) -> Color {
+        let rgb = colorScheme == .dark ? night : day
+        return Color(.sRGB,
+                     red: Double((rgb >> 16) & 0xFF) / 255,
+                     green: Double((rgb >> 8) & 0xFF) / 255,
+                     blue: Double(rgb & 0xFF) / 255,
+                     opacity: 1)
     }
 
     private func progressFraction(_ progress: SnapshotProgress) -> CGFloat {
