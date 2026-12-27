@@ -29,18 +29,15 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const cacheFrom = bytes => bytes.toString().match(/const CACHE_NAME = '([^']+)'/)[1];
 const cacheName = cacheFrom(files.get('sw.js'));
 // Public deployment whose bytes were verified at the Pages project URL.
-const previousRelease = '34e72c5fb65c9ceceea511f938159df0eb4cb838';
+const previousRelease = 'c14cc61da4f708a03068851fa6196a001e7e9434';
 const previousHashes = {
   'index.html':'98051b645082d8d29ad56c24b0ca52f1d8664353003d55fe55b20c25e1bfdbe3',
-  'sw.js':'f30bfa4d471663a51e8c1cbdfe9e593c916bb242405c02f59964b14ab760045b',
+  'sw.js':'99214a6ce031b1db4178da4fe8598f3c8b58eeaf8c2dc4033d751538abd68db0',
 };
 const oldShell = process.env.FAVORABLE_PAGES_PREVIOUS;
 const legacyFiles = new Map(await Promise.all(Object.entries(previousHashes).map(async ([name, expected]) => {
-  let bytes = oldShell ? await readFile(join(oldShell, name)) :
+  const bytes = oldShell ? await readFile(join(oldShell, name)) :
     execFileSync('git', ['show', `${previousRelease}:${name}`], { cwd:root });
-  // The first branded deployment used the same source with namespaced cache declarations.
-  if (!oldShell && name === 'sw.js') bytes = Buffer.from(bytes.toString().replace(
-    /^const (?:CACHE_NAME|RETIRED_CACHES) = .*;$/gm, line => line.replaceAll('wavelength-mobile-v', 'favorable-web-v')));
   assert.equal(hash(bytes), expected, `exact previously deployed ${name}`);
   return [name, bytes];
 })));
@@ -140,7 +137,7 @@ try {
           const response = await caches.match('./index.html', {cacheName:name});
           return [...new Uint8Array(await response.arrayBuffer())];
         }, legacyCache);
-        assert.equal(hash(Buffer.from(priorShell)), previousHashes['index.html'], 'the deployed v56 install cached the prior shell');
+        assert.equal(hash(Buffer.from(priorShell)), previousHashes['index.html'], 'the deployed prior worker cached the prior shell');
         await page.waitForSelector('html[data-favorable-boot="tracker"]');
         const activeId = await page.evaluate(() => getScheduledHabits(HABITS, new Date())
           .find(habit => normalizeMeasurementConfig(habit).type === 'check')?.id);
@@ -158,10 +155,10 @@ try {
             await cache.put(path, new Response(body, {status:203, headers:{'x-pages-cache-fixture':name}}));
           }
         }, entries);
-        assert.deepEqual(await cacheNames(), [legacyCache, ...entries.map(([name]) => name)].sort(), 'seeded caches before v57 update');
+        assert.deepEqual(await cacheNames(), [legacyCache, ...entries.map(([name]) => name)].sort(), 'seeded caches before update');
         siblingBefore = await readEntries(siblingNames);
-        assert.deepEqual(siblingBefore, siblingEntries.map(expectedEntry), 'unrelated cache contents seeded before v57 update');
-        assert.deepEqual(await readEntries([cacheName]), [expectedActive], 'active-cache contents seeded before v57 update');
+        assert.deepEqual(siblingBefore, siblingEntries.map(expectedEntry), 'unrelated cache contents seeded before update');
+        assert.deepEqual(await readEntries([cacheName]), [expectedActive], 'active-cache contents seeded before update');
         serveLegacy = false;
         await page.evaluate(async () => {
           window.pagesPriorController = navigator.serviceWorker.controller;
@@ -171,8 +168,8 @@ try {
           navigator.serviceWorker.controller?.state === 'activated');
         const afterActivation = await cacheNames();
         assert.ok(!afterActivation.includes(legacyCache), `retired Pages cache ${legacyCache} cleared`);
-        assert.deepEqual(afterActivation, expectedCaches, 'only the previous branded cache may disappear during v57 activation');
-        assert.deepEqual(await readEntries(siblingNames), siblingBefore, 'v57 activation retained unrelated cache contents');
+        assert.deepEqual(afterActivation, expectedCaches, 'activation removes the previous branded cache only');
+        assert.deepEqual(await readEntries(siblingNames), siblingBefore, 'activation retained unrelated cache contents');
         const current = await page.reload({waitUntil:'networkidle0'});
         assert.equal(hash(await current.buffer()),sourceHash);
         await page.waitForSelector('html[data-favorable-boot="tracker"]');
