@@ -29,9 +29,14 @@ assert.match(widgetSource, /progress\.completed\s*>=\s*0/);
 assert.match(widgetSource, /progress\.completed\s*<=\s*progress\.total/);
 assert.match(widgetSource, /data\.count\s*<=\s*maximumSnapshotBytes/);
 
-assert.match(widgetSource, /Timeline\(entries:\s*\[currentEntry\]\s*\+\s*recommendationEntries\s*\+\s*\[expiryEntry\]/,
-  'timeline includes a fail-closed entry at local-midnight expiry');
-assert.match(widgetSource, /expiryEntry\s*=.*date:\s*snapshot\.expiresAt/s);
+assert.match(widgetSource, /let overnight = snapshot\.validatedOvernight\(in: timeZone\)/,
+  'the midnight entry counts must come from the validated, zone-bound precomputed overnight entry');
+assert.match(widgetSource, /let rollover = localExpiry == snapshot\.expiresAt \? overnight : nil/,
+  'an earlier device midnight must not present the publishing zone’s overnight counts');
+assert.match(widgetSource, /WavelengthEntry\(date:\s*localExpiry,\s*progress:\s*rollover\?\.progress,\s*nextWave:\s*nil\)/,
+  'timeline includes a fail-closed entry at local-midnight expiry with no carried suggestion');
+assert.match(widgetSource, /WavelengthEntry\(date:\s*now,\s*progress:\s*overnight\.progress,\s*nextWave:\s*nil\)/,
+  'a post-midnight request may reuse verified progress only, never the prior recommendation');
 assert.match(widgetSource, /supportedFamilies\(\[\.systemSmall,\s*\.systemMedium\]\)/,
   'the final supported family set must preserve systemSmall and systemMedium');
 assert.doesNotMatch(widgetSource, /\.systemLarge/,

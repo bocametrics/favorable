@@ -58,7 +58,7 @@ assert.equal(config.appId, 'com.bocametrics.wavelength');
 assert.equal(config.appName, 'Favorable');
 assert.equal(config.webDir, 'www');
 assert.deepEqual(config.plugins?.LocalNotifications?.presentationOptions, ['banner', 'list', 'sound']);
-assert.match(read('sw.js'), /const CACHE_NAME = 'favorable-web-v57';/,
+assert.match(read('sw.js'), /const CACHE_NAME = 'favorable-web-v58';/,
   'the PWA cache advances to replace the previous Favorable visual assets');
 
 const bridge = read('native/native-bridge.js');
@@ -89,8 +89,8 @@ assert.match(read('ios/.gitignore'), /^App\/App\/public$/m);
 
 const project = read('ios/App/App.xcodeproj/project.pbxproj');
 assert.deepEqual([...project.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].map(match => match[1]),
-  ['10', '10', '10', '10'],
-  'app and widget Debug/Release configurations identify Favorable local build 10');
+  ['19', '19', '19', '19'],
+  'app and widget Debug/Release configurations identify Favorable build 19');
 assert.match(project, /PRODUCT_BUNDLE_IDENTIFIER = com\.bocametrics\.wavelength;/);
 const packageSwift = read('ios/App/CapApp-SPM/Package.swift');
 assert.match(packageSwift, /CapacitorGeolocation/);

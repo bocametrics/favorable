@@ -5469,6 +5469,44 @@ function getWidgetSnapshotExpiry(now) {
   return expiry.toISOString();
 }
 
+// Overnight progress-only look-ahead: one precomputed entry for the NEXT local
+// calendar day so the Home Screen timeline can roll over at midnight without
+// launching Favorable. WidgetKit cannot execute JavaScript, so the app precomputes
+// the entry; no background execution is assumed — publication on launch/changes
+// and the timeline's retry policy are only opportunities. The entry carries no
+// suggestion and never copies recorded progress or a suggestion from another day.
+function getOvernightWidgetHabits(date) {
+  const universe = typeof ALL_HABITS !== 'undefined' && Array.isArray(ALL_HABITS) ? ALL_HABITS
+    : typeof HABITS !== 'undefined' && Array.isArray(HABITS) ? HABITS : [];
+  const lifecycle = typeof habitCatalogState !== 'undefined' ? habitCatalogState : null;
+  return getScheduledHabits(getHabitsActiveOnDate(universe, lifecycle, dateKey(date)), date);
+}
+
+function buildOvernightWidgetSnapshot(now) {
+  try {
+    if (!now || !Number.isFinite(now.getTime())) return null;
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const day = now.getDate();
+    const nextDay = new Date(year, month, day + 1, 12);
+    const nextDayHabits = getOvernightWidgetHabits(nextDay);
+    const dayDone = {};
+    const dayProgress = {};
+    const completed = nextDayHabits.reduce((total, habit) => {
+      const value = getHabitProgress(dayDone, dayProgress, habit);
+      return total + (dayDone[habit.id] === true || isHabitProgressComplete(habit, value) ? 1 : 0);
+    }, 0);
+    const nextMidnight = new Date(year, month, day + 2);
+    return {
+      dayKey: dateKey(nextDay),
+      progress: { completed, total: nextDayHabits.length },
+      expiresAt: nextMidnight.toISOString(),
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
 function getWidgetSuggestionFreshUntil(suggestion, data, expiresAt, transientCueDeadline, forecastCopyUntil = null) {
   const deadlines = [
     Date.parse(expiresAt),
@@ -5559,6 +5597,7 @@ function publishWidgetSnapshot(now, suggestion, nativeBridge = window.Wavelength
     expiresAt,
     nextRefreshAt,
   });
+  snapshot.nextDay = buildOvernightWidgetSnapshot(now);
   Promise.resolve(widgets.publish(snapshot)).catch(() => {});
   return snapshot;
 }

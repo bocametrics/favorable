@@ -1,7 +1,7 @@
-const CACHE_NAME = 'favorable-web-v57';
+const CACHE_NAME = 'favorable-web-v58';
 // CacheStorage is shared across Pages projects on this origin. Only retire
 // these exact cache names from earlier Favorable Pages releases.
-const RETIRED_CACHES = ['favorable-web-v56'];
+const RETIRED_CACHES = ['favorable-web-v56', 'favorable-web-v57'];
 const APP_SHELL = [
   './',
   './index.html',
