@@ -61,10 +61,10 @@ assert.match(mediumView,
   'only medium with a recommendation splits into shared progress and a separated recommendation pane');
 assert.match(nextWaveView, /ViewThatFits\(in:\s*\.horizontal\)[\s\S]*?Text\(nextWave\.icon\)/,
   'the habit emoji is optional when the title and icon do not fit together');
-assert.match(nextWaveView, /Text\(nextWave\.eyebrow\)[\s\S]*?\.textCase\(\.uppercase\)/,
+assert.match(nextWaveView, /Text\(eyebrow\)[\s\S]*?\.textCase\(\.uppercase\)/,
   'the eyebrow must retain the in-app card’s uppercase treatment');
 const eyebrowBlock = nextWaveView.slice(
-  nextWaveView.indexOf('Text(nextWave.eyebrow)'),
+  nextWaveView.indexOf('Text(eyebrow)'),
   nextWaveView.indexOf('ViewThatFits(in: .horizontal'),
 );
 assert.match(eyebrowBlock, /\.font\(\.caption2\.weight\(\.semibold\)\)/,
@@ -103,8 +103,8 @@ assert.match(widgetSource, /\.widgetAccentable\(\)/);
 assert.match(widgetSource, /\.containerBackground\(for:\s*\.widget\)/);
 assert.doesNotMatch(widgetSource, /\bButton\s*\(|\bToggle\s*\(|AppIntent/,
   'Phase 3 remains read-only');
-assert.doesNotMatch(widgetSource, /\bLink\s*\(|\.widgetURL\(/,
-  'the native affordance must retain the widget’s default app launch, not invent a habit URL');
+assert.doesNotMatch(widgetSource, /\bLink\s*\(/, 'the recommendation split has one shared tap destination');
+assert.match(mediumView, /\.widgetURL\(entry\.habitURL\)[\s\S]*?else\s*\{\s*smallWidgetView/, 'only medium recommendations route to a habit');
 
 assert.match(readme, /`systemMedium`[^\n]*Next Up/i,
   'README must identify the implemented medium Next Wave surface');

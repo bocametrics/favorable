@@ -58,7 +58,7 @@ assert.equal(config.appId, 'com.bocametrics.wavelength');
 assert.equal(config.appName, 'Favorable');
 assert.equal(config.webDir, 'www');
 assert.deepEqual(config.plugins?.LocalNotifications?.presentationOptions, ['banner', 'list', 'sound']);
-assert.match(read('sw.js'), /const CACHE_NAME = 'favorable-web-v58';/,
+assert.match(read('sw.js'), /const CACHE_NAME = 'favorable-web-v59';/,
   'the PWA cache advances to replace the previous Favorable visual assets');
 
 const bridge = read('native/native-bridge.js');

@@ -32,6 +32,6 @@ test('water input sizing prevents the sub-16px iOS focus-zoom trigger without a 
 
 test('the Home offer names Local conditions as an optional action in Settings', () => {
   const offer = section('function showStarterWeatherOffer()', 'function changeStarterWeather(');
-  assert.match(offer, /To check local weather and daylight, Favorable sends coordinates to its weather and air-quality provider\. You can turn on local conditions later in Settings\./);
+  assert.match(offer, /To check local conditions, Favorable can send coordinates to Open-Meteo for weather and air quality\. You can turn this on later in Settings\./);
   assert.match(offer, /starterButton\('starterWeatherLater','Not now'\)/);
 });

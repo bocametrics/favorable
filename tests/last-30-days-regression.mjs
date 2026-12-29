@@ -147,8 +147,8 @@ for (const [label, htmlPath] of builds) {
   assert.equal(noFirstDayCompletion.trackedDays, 8,
     `${label}: tracking age does not depend on the first completion record`);
 
-  assert.match(html, /document\.getElementById\('dateLabel'\)\.textContent = `Week \$\{weekNum\} · \$\{now\.getFullYear\(\)\}`/,
-    `${label}: header metadata shows the year instead of repeating the month`);
+  assert.match(html, /const \{ week, year \} = getIsoWeek\(now\);\s*document\.getElementById\('dateLabel'\)\.textContent = `Week \$\{week\} · \$\{year\}`/,
+    `${label}: the header uses the ISO week-numbering year instead of the calendar year`);
   assert.match(html, /<div class="weekly last-30-card">[\s\S]*<h3>Last 30 days<\/h3>[\s\S]*id="last30Stats"[\s\S]*id="last30Chart"/,
     `${label}: a separate Last 30 Days card and chart are present`);
   assert.ok(html.indexOf('id="weekGrid"') < html.indexOf('id="last30Chart"'),

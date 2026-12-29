@@ -61,10 +61,10 @@ async function shot(name){await settle();const selector={home:'#homeView',settin
  equal('Wavelength-named compatible backup imports intact',imported,before);
  await page.evaluate(()=>setActiveView('settings'));await settle();
  equal('Settings copy',await page.$eval('#settingsView',e=>!e.innerText.includes('Wavelength')),true);
- equal('reminder heading',await page.$eval('#nativeNotificationHeading',e=>e.textContent.trim()),'Suggestion reminder');
- equal('reminder accessibility',await page.$eval('#nextWaveNotificationsEnabled',e=>e.getAttribute('aria-label')),'Suggestion reminders');
+ equal('reminder heading',await page.$eval('#nativeNotificationHeading',e=>e.textContent.trim()),'Daily reminder');
+ equal('reminder accessibility',await page.$eval('#nextWaveNotificationsEnabled',e=>e.getAttribute('aria-label')),'Daily reminder');
  const requests=await page.evaluate(()=>getNextWaveNotificationRequests({enabled:true,time:'23:59'},[{id:'test'}],{}, {},new Date(),1).map(r=>({title:r.title,body:r.body,extra:r.extra})));
- equal('native request branding (not OS delivery)',requests,[{title:'Your Next Up suggestion is ready',body:'Open Favorable for one useful next step.',extra:{route:'home'}}]);
+ equal('native request branding (not OS delivery)',requests,[{title:'Time for a quick check-in',body:'Open Favorable to check in on your habits.',extra:{route:'home'}}]);
  await shot('settings');
  await page.evaluate(()=>{habitEditorDirty=false;openHabitEditorPage('beach');});await settle();
  equal('system notice Favorable',await page.$eval('.eh-system-notice',e=>e.textContent.replace(/\s+/g,' ').trim()),'Favorable habitSome fields are managed by Favorable and can’t be edited. You can choose the emoji.');

@@ -71,9 +71,11 @@ view = once(view, 'FileManager.default.containerURL(\n            forSecurityApp
 let plugin = read('../ios/App/App/WidgetSnapshotPlugin.swift');
 plugin = once(plugin, 'import Capacitor\n', '');
 plugin = once(plugin, '@objc(WidgetSnapshotPlugin)\nclass WidgetSnapshotPlugin: CAPPlugin, CAPBridgedPlugin {', 'class WidgetSnapshotPlugin {');
-plugin = once(plugin, '    let pluginMethods: [CAPPluginMethod] = [\n        CAPPluginMethod(name: "publish", returnType: CAPPluginReturnPromise)\n    ]\n', '');
+const bridgeOnly = /^    let pluginMethods: \[CAPPluginMethod\] = \[\n[\s\S]*?^    \]\n|^    @objc func (?:checkStartupEvidence|recordTrackerPresence|takeWidgetHabitLink)\(_ call: CAPPluginCall\) \{\n[\s\S]*?^    \}\n/gm;
+assert.equal([...plugin.matchAll(bridgeOnly)].length, 4, 'remove only the Capacitor registration and non-publisher endpoints');
+plugin = plugin.replace(bridgeOnly, '');
 plugin = once(plugin, '@objc func publish', 'func publish');
-plugin = once(plugin, 'FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.appGroupIdentifier)', 'probeContainer');
+plugin = once(plugin, 'FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: NativeStartupEvidence.appGroupIdentifier)', 'probeContainer');
 plugin = once(plugin, 'WidgetCenter.shared.reloadTimelines(ofKind: "WavelengthWidget")', 'probeReloads += 1');
 if (process.argv[2]) {
   writeFileSync(process.argv[2], [view, plugin, `private let widgetFixtures = #"${JSON.stringify(fixtures)}"#`, read('./widget-overnight-native.swift')].join('\n'));

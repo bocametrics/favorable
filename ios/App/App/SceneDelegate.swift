@@ -8,13 +8,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = WavelengthBridgeViewController()
+        let controller = WavelengthBridgeViewController()
+        window?.rootViewController = controller
+        for context in connectionOptions.urlContexts { controller.queueWidgetHabitURL(context.url) }
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        if let controller = window?.rootViewController as? WavelengthBridgeViewController {
+            for context in URLContexts { controller.queueWidgetHabitURL(context.url) }
+        }
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
 

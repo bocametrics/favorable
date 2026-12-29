@@ -49,7 +49,8 @@ for(const [label,file] of [['mobile','../index.html'],['desktop','fixtures/frida
  // Execute the actual incoming-rule normalization and snapshot/commit seam.
  // Other validated documents are fixtures; neither the journal nor rule codec is stubbed.
  const ruleDeclaration=importer.slice(importer.indexOf('const importedRecommendationState ='),importer.indexOf('const importedCompleteHabits ='));
- const commitSeam=snapshot+'commitStorageSnapshot(localStorage, importedSnapshot);';
+ const commitSeam=snapshot.slice(0,snapshot.indexOf('if (review)'))+'commitStorageSnapshot(localStorage, importedSnapshot);';
+ assert.match(snapshot,/await review\(payload, importedHabits, importedState, destinationIsCurrent\)/,`${label}: interactive restores review the same validated snapshot`);
  for(const payload of [...Array.from({length:11},(_,i)=>({version:i+1})),{version:12,recommendationConfig:null},{version:12,recommendationConfig:retained}]){
   const values=new Map([[key('RECOMMENDATION_CONFIG_KEY'),'old destination rules']]);
   const box={JSON,payload,DEFAULT_HABITS:[{id:'source'},{id:'target'}],importedHabitCatalog:{customDefinitions:[]},

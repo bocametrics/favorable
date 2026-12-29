@@ -14,7 +14,7 @@ for (const [label, htmlPath] of builds) {
 
   assert.match(
     html,
-    /<div class="section-title-copy">\s*<h2>Today's habits<\/h2>\s*<span class="section-title-separator" aria-hidden="true">·<\/span>\s*<span class="count" id="doneCount">0\/20<\/span>\s*<\/div>\s*<div class="home-habit-tools">/,
+    /<div class="section-title-copy">\s*<h2>Today's habits<\/h2>\s*<span class="section-title-separator" aria-hidden="true">·<\/span>\s*<span class="count home-daily-total" id="homeDailyTotal"[^>]*>[\s\S]*?id="homeDailyScope"[^>]*>All today<\/span>\s*<span id="doneCount"[^>]*>0\/0<\/span>\s*<\/span>\s*<\/div>\s*<div class="home-habit-tools">/,
     `${label}: Today's Habits and its compact count form the left information group`,
   );
   assert.match(
@@ -24,7 +24,7 @@ for (const [label, htmlPath] of builds) {
   );
   assert.match(
     html,
-    /\.section-title-copy\s*\{[^}]*display:\s*flex;[^}]*align-items:\s*baseline;[^}]*gap:\s*6px;/,
+    /\.section-title-copy\s*\{[^}]*display:\s*flex;[^}]*align-items:\s*baseline;[^}]*gap:\s*2px\s+6px;/,
     `${label}: heading, separator, and count share a compact baseline`,
   );
   assert.match(

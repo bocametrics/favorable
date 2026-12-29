@@ -29,10 +29,10 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const cacheFrom = bytes => bytes.toString().match(/const CACHE_NAME = '([^']+)'/)[1];
 const cacheName = cacheFrom(files.get('sw.js'));
 // Public deployment whose bytes were verified at the Pages project URL.
-const previousRelease = 'c14cc61da4f708a03068851fa6196a001e7e9434';
+const previousRelease = '82df3683a20fe0a93880905b71c959576d461263';
 const previousHashes = {
-  'index.html':'98051b645082d8d29ad56c24b0ca52f1d8664353003d55fe55b20c25e1bfdbe3',
-  'sw.js':'99214a6ce031b1db4178da4fe8598f3c8b58eeaf8c2dc4033d751538abd68db0',
+  'index.html':'74c4bcafe33603a82c27edfca4990669aa8ba9057f48436f5fa2326e593a205c',
+  'sw.js':'baf12e50d96ed73b4550833ebb17ba081c446002f87460a4001edb569341e857',
 };
 const oldShell = process.env.FAVORABLE_PAGES_PREVIOUS;
 const legacyFiles = new Map(await Promise.all(Object.entries(previousHashes).map(async ([name, expected]) => {
@@ -55,8 +55,16 @@ const server = createServer((req, res) => {
   // CDP offline emulation is page-targeted; also fail network requests from
   // the service worker itself so an offline pass cannot come from the server.
   if (serveOffline) { req.socket.destroy(); return; }
-  const route = new URL(req.url, 'http://loopback').pathname;
+  const requestURL = new URL(req.url, 'http://loopback');
+  const route = requestURL.pathname;
   const name = route.startsWith(pathPrefix) ? route.slice(pathPrefix.length) || 'index.html' : '';
+  if (name === 'support-fixture.html' || name === 'missing-fixture.html' ||
+      (name === 'index.html' && requestURL.searchParams.has('shell-outage'))) {
+    const status = name === 'support-fixture.html' ? 200 : name === 'missing-fixture.html' ? 404 : 503;
+    res.writeHead(status, { 'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-store' });
+    res.end(`<!doctype html><title>Fixture ${status}</title>`);
+    return;
+  }
   if (!['GET', 'HEAD'].includes(req.method) || !files.has(name)) { res.writeHead(404).end(); return; }
   const bytes = (serveLegacy && legacyFiles?.get(name)) || files.get(name);
   res.writeHead(200, { 'Content-Type': media.get(name), 'Content-Length': bytes.length, 'Cache-Control':'no-cache' });
@@ -192,10 +200,16 @@ try {
       assert.deepEqual(await cacheNames(), expectedCaches);
       const cached = await page.evaluate(async name => (await (await caches.open(name)).keys()).map(r=>r.url), cacheName);
       for (const name of ['', ...[...files.keys()].filter(n=>n!=='sw.js')]) assert.ok(cached.includes(new URL(name, projectURL).href), name);
+      for (const [path, status] of [['support-fixture.html', 200], ['missing-fixture.html', 404]]) {
+        const documentResponse = await page.goto(new URL(path, projectURL).href, {waitUntil:'networkidle0'});
+        assert.equal(documentResponse.status(), status, 'non-app documents keep their network status');
+        assert.equal(await page.title(), `Fixture ${status}`, 'non-app documents keep their network body');
+      }
       await setOffline(true);
-      const offline = await page.reload({waitUntil:'networkidle0'});
+      const offline = await page.goto(new URL('?offline-check=1', projectURL).href, {waitUntil:'networkidle0'});
       assert.equal(offline.fromServiceWorker(), true);
-      assert.equal(hash(await offline.buffer()), sourceHash, 'offline shell comes from the active cache, not a sibling');
+      assert.equal(hash(await offline.buffer()), sourceHash, 'unrelated 200 and 404 navigations cannot replace the offline app shell');
+      assert.equal(offline.status(), 200);
       assert.equal(await page.title(), 'Favorable — Habits that adapt');
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
       if (upgrade) {
@@ -209,6 +223,10 @@ try {
       }
       await page.click('#navInsights'); await page.waitForFunction(() => !document.querySelector('#insightsView').hidden);
       await page.click('#navSettings'); await page.waitForFunction(() => !document.querySelector('#settingsView').hidden);
+      await setOffline(false);
+      const outage = await page.goto(new URL('index.html?shell-outage=1', projectURL).href, {waitUntil:'networkidle0'});
+      assert.equal(outage.status(), 200, 'app navigation falls back to the installed shell on a server error');
+      assert.equal(hash(await outage.buffer()), sourceHash);
       assert.deepEqual(errors, []);
       console.log(`${upgrade ? 'Upgraded' : 'Fresh'} Pages bytes, ${cacheName} worker, offline reload and navigation passed: HTML ${sourceHash}; SW ${swHash}`);
     } finally {
@@ -236,6 +254,11 @@ try {
     for (const theme of ['light','dark']) await run('onboarding-first-run',theme,150_000);
     for (const theme of ['light','dark']) await run('dinner-window',theme,90_000);
     await run('next-up-fair-runtime','both',150_000,{NEXT_UP_RECEIPT:join(output,'pages-next-up.json')});
+    await run('consent-restore','both',90_000,{FAVORABLE_BROWSER:executablePath});
+    await run('daylight-keyboard','both',90_000,{FAVORABLE_BROWSER:executablePath});
+    await run('next-up-why','both',90_000,{FAVORABLE_BROWSER:executablePath});
+    await run('next-up-complete','both',90_000,{FAVORABLE_BROWSER:executablePath});
+    await run('insights-clarity','both',90_000,{FAVORABLE_BROWSER:executablePath});
   }
 } finally {
   await browser?.close();

@@ -110,8 +110,8 @@ function collectErrors(page) {
   assert.match(enabled.status, /^Daily at \d{1,2}:\d{2} [AP]M$/);
   assert.ok(enabled.calls.scheduled[0].notifications.length >= 13 && enabled.calls.scheduled[0].notifications.length <= 14);
   assert.ok(enabled.calls.scheduled[0].notifications.every(request =>
-    request.title === 'Your Next Up suggestion is ready' &&
-    request.body === 'Open Favorable for one useful next step.' &&
+    request.title === 'Time for a quick check-in' &&
+    request.body === 'Open Favorable to check in on your habits.' &&
     request.extra.route === 'home'
   ));
 

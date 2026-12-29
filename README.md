@@ -16,7 +16,21 @@ Favorable keeps the existing Pages URL and local data identifiers. New profiles 
 
 During water setup, the selected unit is shown beside both amounts. The setup actions move out of the way while the on-screen numeric keyboard is open and return when it closes. The Brush teeth starter includes the guidance “Brush for 2 minutes.”
 
-The existing read-only `systemMedium` widget renders Next Up guidance or daily progress. GitHub Pages publishes the web app only. This release does not renew Apple signing, distribute an iOS app or widget, or verify physical iPhone upgrade behavior. A native installation and its data-preservation checks are separate.
+If another tab changes saved data, Favorable can ask you to reload before exporting a backup or checking off a habit. If a restore preview refuses its safety export for this reason, reload before exporting or replacing; the existing data is not changed by the refused action.
+
+Turning off Local conditions prevents an automatic position lookup from starting even if an earlier permission check is still pending. Daylight-only suggestions use daylight evidence with its own freshness, independent of temperature or air-quality updates. Holding Space on **Mark done** will not complete a different Next Up habit if the suggestion changes before release.
+
+For profiles without a saved Breakfast timing rule, **Preferred time** defaults to the first hour after scheduled wake, and **Finish by** defaults to 180 minutes after wake. Both are editable; the deadline affects Next Up only, not manual tracking. Existing Breakfast timing rules are preserved.
+
+For profiles without a saved Lunch timing rule, **Finish by** defaults to 3:00 p.m. local time. The preferred time stays the same. Users can edit or clear the deadline and still log Lunch later.
+
+Open **Why now?** on a Next Up suggestion to see its reasoning and an **Edit habit** link. The link opens that habit’s settings; it does not log a completion.
+
+Uncustomized Dinner starts being eligible for Next Up five hours before scheduled bedtime and stops two hours before. Both boundaries are editable, with no separate preferred-window length required. Breakfast, Lunch, and Dinner no longer assume a planned duration; an explicitly saved duration still applies. Backups with the new start-only timing option require a build that supports it.
+
+On iOS, empty WebKit storage or a saved setup draft can open onboarding only when the app can read its shared container and finds neither a widget snapshot nor a previous tracker marker. Existing WebKit profiles still open the tracker, and ambiguous native startup or an invalid recovery journal cannot start a new setup. The marker contains no habit data and is not a backup.
+
+The read-only `systemMedium` widget shows Next Up alongside progress when there is a recommendation, and centers progress alone otherwise. **View habit** opens Favorable to the named habit when the suggestion is still valid; expired, missing, or completed targets open Home instead. At accessibility text sizes the generic **Your next small win** heading displays as **Next Up** and keeps its full spoken label. The progress ring switches to bars at those sizes. GitHub Pages publishes the web app only. This release does not renew Apple signing, distribute an iOS app or widget, or verify physical iPhone upgrade behavior. A native installation and its data-preservation checks are separate.
 
 ### Development and verification
 
@@ -194,9 +208,12 @@ The checked-in 390px Edge flows are `tests/browser/next-wave-e2e.cjs` and `tests
 
 The fixed bottom dock separates action from reflection:
 
-- **Home** contains the greeting, Next Up, category controls, today's habits, and Reset today.
-- **Insights** begins with Streak/Today completion, followed by This week and a rolling Last 30 days trend. Evidence-qualified adaptive cards appear beneath those progress summaries.
-- **Settings** contains the local First Name field, Appearance, Backup/Share, and Import. Inside the Capacitor iOS app, it also contains an opt-in **Suggestion reminder** with a user-selected time. The name is used only in the Home greeting; an empty field displays **Friend** without storing that fallback as user data.
+- **Home** contains the greeting, Next Up, category controls, today's habits, and Reset today. When a category is selected, **All today** identifies the completion count as app-wide. The header uses the local date's ISO week and week-year, matching the Monday–Sunday Insights grid even when a week crosses January 1.
+- **Why now?** expands the current Next Up reasoning without picking another habit. It explains the rule that actually led to the suggestion, such as a linked completion, a deadline, a preferred time, or a matching condition. Forecast guidance stays separate if it only changes advice for the chosen habit.
+- **Mark done** checks off a suggested check-once habit from Next Up. **Undo** stays in the card until the next tracking change, reload, or day rollover. Measured habits keep **View habit** and use their normal progress controls.
+- **Check-once habits** can be checked and unchecked with Space or Enter. The control announces the habit and its state, and focus stays with the habit when it moves into or out of Completed. Measured habits still use their own plus and minus buttons.
+- **Insights** begins with Streak/Today completion, followed by This week and a rolling Last 30 days trend. Evidence-qualified adaptive cards appear beneath those progress summaries. Local conditions status shows whether readings are off, being checked, unavailable, or available for new insights. Progress and qualified past insights remain available when readings are off or unavailable.
+- **Settings** contains the local First Name field, Appearance, Backup/Share, and Import. Inside the Capacitor iOS app, it also contains an opt-in **Daily reminder** with a user-selected time. The name is used only in the Home greeting; an empty field displays **Friend** without storing that fallback as user data.
 
 The three dock buttons explicitly expose `aria-current="page"`, meet the 48px touch-target floor, and reserve enough bottom and safe-area space that the last card remains scrollable above the dock.
 
@@ -250,7 +267,7 @@ The focused `tests/browser/habit-editor-polish-e2e.cjs` flow exercises actual 39
 
 ### Reviewed default habits
 
-Default habit names and notes are location-agnostic. If location is available, Favorable uses the user's actual local conditions for four defaults:
+Default habit names and notes are location-agnostic. Local conditions start off, including for older profiles that never explicitly enabled them. With both Favorable opt-in and current OS/browser permission, Favorable sends coordinates to Open-Meteo for weather and air quality. It no longer stores coordinates or sends them to a reverse geocoder. Turning local conditions off keeps habits and past activity and discards live readings. **Only suggest during daylight** requires positive daylight information; missing or expired readings do not qualify. This rule only affects suggestions, not manual logging. With location enabled, Favorable uses local conditions for four defaults:
 
 | Habit | Default anchor | Purpose |
 |-------|----------------|---------|
@@ -317,7 +334,7 @@ npm run native:sync
 
 `native:web` copies the app shell into generated `www/` files and bundles only the small native bridge. `native:sync` updates `ios/App/`, including the official Capacitor Local Notifications and Geolocation packages. The iOS project uses Swift Package Manager and opens in Xcode on macOS. Its checked-in `Package.resolved` locks remotely resolved Swift dependencies for reproducible builds.
 
-The first native capability is a calm **Suggestion reminder**. It is off by default, requests iOS notification permission only after the user enables it, and schedules a rolling 14-day horizon at the selected local time. It omits today after the time has passed or when today's scheduled habits are already complete. Tapping the notification returns to Home, where Next Up is recomputed from local state. The reminder contains no habit names, weather readings, calendar details, health data, or location.
+The opt-in **Daily reminder** is a habit check-in, not a promise that a suggestion is ready. It is off by default, requests iOS notification permission only after the user enables it, and schedules a rolling 14-day horizon at the selected local time. It omits today after the time has passed or when today's scheduled habits are already complete. Tapping the notification returns to Home, where Next Up is recomputed from local state. The reminder contains no habit names, weather readings, calendar details, health data, or location.
 
 Reminder preference and iOS permission are device-local. They are deliberately excluded from backups, including version 9, so restoring a backup never silently enables notifications on another device. Safari/Home Screen local storage also does not automatically move into the Capacitor web view; use **Backup / Share** and **Import backup** for a deliberate migration.
 
@@ -344,6 +361,7 @@ If you're moving from an older Home Screen install and it still opens, export a 
 2. Select **Backup / Share** to create a JSON backup.
 3. Send the JSON file to the other device (AirDrop, Files, email to self, etc.).
 4. On the destination app, open **Settings → Import backup** and choose that JSON file.
+5. Review the export date, active habit count, and days with logged activity. You can **Export current backup** before replacing anything, **Cancel** without changing your data, or select **Replace with backup**. Restore replaces rather than merges and stops if the destination changed while you reviewed it.
 
 Older compatible backups still import even if their filenames say `wavelength`. If Favorable pauses because it cannot read the habit catalog safely, its separate recovery download is named `favorable-recovery-<timestamp>.json`. It preserves the saved data for troubleshooting, but it is not a regular backup to import. Store either file privately.
 

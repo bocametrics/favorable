@@ -8,6 +8,10 @@ const WidgetSnapshot = registerPlugin('WidgetSnapshot');
 window.WavelengthNative = {
   isNative,
   platform:Capacitor.getPlatform(),
+  startupEvidence: isNative && Capacitor.getPlatform() === 'ios' ? {
+    check: () => WidgetSnapshot.checkStartupEvidence(),
+    recordTracker: () => WidgetSnapshot.recordTrackerPresence(),
+  } : null,
   geolocation: isNative ? {
     checkPermissions: () => Geolocation.checkPermissions(),
     requestPermissions: options => Geolocation.requestPermissions(options),
@@ -23,5 +27,6 @@ window.WavelengthNative = {
   } : null,
   widgets: isNative ? {
     publish: options => WidgetSnapshot.publish(options),
+    takeHabitLink: () => WidgetSnapshot.takeWidgetHabitLink(),
   } : null,
 };

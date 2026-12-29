@@ -118,7 +118,7 @@ function renderLearningState(html, allCards, formingDays) {
     'adaptiveDayIcon', 'adaptiveDayEyebrow', 'adaptiveDayTitle', 'adaptiveDayDetail',
     'insightLearningHeading', 'insightLearningBody', 'insightLearningProgress',
   ];
-  const elements = Object.fromEntries(ids.map(id => [id, { hidden:false, textContent:'' }]));
+  const elements = Object.fromEntries(ids.map(id => [id, { hidden:false, textContent:'', dataset:{} }]));
   const context = {
     document:{ getElementById:id => elements[id] || null },
     insightHistory:{},
@@ -126,6 +126,8 @@ function renderLearningState(html, allCards, formingDays) {
     selectConditionInsightCard:cards => cards[0] || null,
     getWavesRiddenCard:() => null,
     getConditionInsightProgress:() => formingDays,
+    getConditionCollectionStatus:() => ({mode:'collecting'}),
+    conditionStatusTimer:null,
   };
   vm.createContext(context);
   vm.runInContext(`${extractFunction(html, 'renderAdaptiveInsights')}\nrenderAdaptiveInsights(new Date(2026, 7, 30, 12));`, context);
@@ -386,8 +388,8 @@ for (const [label, htmlPath] of builds) {
     `${label}: a finalized candidate is reconsidered when the document becomes visible`);
   assert.match(html, /let rhythmWeatherController = null[\s\S]*rhythmWeatherController\?\.abort\(\)[\s\S]*rhythmWeatherData = null/,
     `${label}: each refresh aborts its predecessor and starts from a generation-local empty snapshot`);
-  assert.match(html, /fetch\([^\n]+\{ signal:rhythmWeatherController\.signal \}\)/,
-    `${label}: environmental requests use the active abort signal`);
+  assert.match(html, /const controller = rhythmWeatherController = new AbortController\(\)[\s\S]*fetch\([^\n]+\{ signal:controller\.signal \}\)/,
+    `${label}: environmental requests use their own generation's abort signal`);
   assertClockReconciliation(html, label);
   assert.match(html, /function ensureCurrentRenderedDate\(now\)[\s\S]*lastRenderedDateKey !== dateKey\(now\)[\s\S]*return false/,
     `${label}: stale pre-midnight controls can be rejected before mutation`);
@@ -397,8 +399,10 @@ for (const [label, htmlPath] of builds) {
     `${label}: measured controls reject stale rendered dates`);
   assert.match(html, /function focusNextWaveHabit\(\)[\s\S]*markInsightViewed\(insightHistory, habitId, now\)[\s\S]*saveInsightHistory\(now\)/,
     `${label}: View habit records an explicit view timestamp`);
-  assert.match(html, /function toggleHabit\(id\)[\s\S]*recordInsightCompletion\(insightHistory, id, now, false\)[\s\S]*recordInsightCompletion\(insightHistory, id, now, true\)/,
-    `${label}: check-once completion and uncompletion stay reversible in the ledger`);
+  assert.match(html, /function applyCheckOnceHabit\(id, complete, now,[\s\S]*recordInsightCompletion\(history, id, now, complete\)[\s\S]*commitStorageSnapshot\(localStorage, \{[\s\S]*\[INSIGHT_STORAGE_KEY\]:JSON\.stringify\(nextHistory\)/,
+    `${label}: both directions use the same journaled ledger update`);
+  assert.match(html, /function undoNextUpHabit\(\)[\s\S]*applyCheckOnceHabit\(entry\.id, false, now, \{ undo:entry \}\)/,
+    `${label}: Next Up Undo routes to the inverse of the shared check-once transition`);
   assert.match(html, /function adjustMeasuredHabit\(id, direction\)[\s\S]*recordInsightCompletion\(insightHistory, id, now, change\.complete\)/,
     `${label}: measured completion synchronizes prospective evidence`);
   assert.match(html, /resetHabitDay\(state, resetDate\)[\s\S]*clearInsightDate\(insightHistory, resetDate\)[\s\S]*renderInsights\(resetDate\)/,
@@ -597,7 +601,7 @@ for (const [label, htmlPath] of builds) {
   assert.match(html, /id="conditionInsightSection"[^>]*hidden/, `${label}: evidence-gated condition card starts hidden`);
   assert.match(html, /id="adaptiveDaySection"[^>]*hidden/, `${label}: narrative card starts hidden`);
   assert.match(html, /id="insightLearning"/, `${label}: Insights explains why adaptive cards are not visible yet`);
-  assert.match(html, /After 10 days with the same condition, a pattern begins to appear\./,
+  assert.match(html, /A pattern can appear after 10 matching past days\./,
     `${label}: learning copy states the threshold and introduces the pattern concept`);
   assert.doesNotMatch(html, /\d+ of 6 patterns taking shape|allCards\.length\} of 6 patterns taking shape/,
     `${label}: forming progress never reports only fully eligible output cards`);
