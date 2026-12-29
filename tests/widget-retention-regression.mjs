@@ -89,7 +89,7 @@ test('absent, out-of-window, completed or removed habits do not get a retainable
 
 test('a better forecast window stops being advertised as ahead when it begins', () => {
   const beach = selector.defaults.find(h => h.id === 'beach');
-  const data = { hourlyForecastFetchedAt:now.getTime(), hourlyForecast:{ timezone:'UTC', entries:[12,13,14].map(hour => ({
+  const data = { isDay:true, weatherObservedAt:now.getTime(), hourlyForecastFetchedAt:now.getTime(), hourlyForecast:{ timezone:'UTC', entries:[12,13,14].map(hour => ({
     time:`${day}T${hour}:00`, apparentTemperature:82, uv:2, precipitationProbability:hour === 12 ? 80 : 30, isDay:true, aqi:43,
   })) } };
   const snapshot = publish([beach], { data });

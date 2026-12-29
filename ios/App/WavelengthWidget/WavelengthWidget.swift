@@ -41,7 +41,21 @@ private struct SnapshotNextWave: Decodable, Equatable {
     var withoutCurrentContext: Self {
         Self(state: state, eyebrow: "Last suggested", habitId: habitId, icon: icon,
              title: title, targetLabel: targetLabel, detail: "", action: action,
-             freshUntil: freshUntil, retainUntil: nil)
+             freshUntil: freshUntil, retainUntil: retainUntil)
+    }
+
+    func habitURL(dayKey: String, cutoff: Date) -> URL? {
+        guard action == "View habit", !habitId.isEmpty else { return nil }
+        let deadline = eyebrow == "Last suggested" ? retainUntil.flatMap { SnapshotReader.parseDate($0) } : freshUntil
+        guard let deadline else { return nil }
+        var components = URLComponents()
+        components.scheme = "favorable"
+        components.host = "widget"
+        components.path = "/habit"
+        components.queryItems = [URLQueryItem(name: "id", value: habitId),
+                                 URLQueryItem(name: "day", value: dayKey),
+                                 URLQueryItem(name: "expires", value: String(Int64(min(deadline, cutoff).timeIntervalSince1970.rounded(.down))))]
+        return components.url
     }
 }
 
@@ -255,6 +269,7 @@ private struct WavelengthEntry: TimelineEntry {
     let date: Date
     let progress: SnapshotProgress?
     let nextWave: SnapshotNextWave?
+    var habitURL: URL? = nil
 }
 
 private struct WavelengthProvider: TimelineProvider {
@@ -297,18 +312,24 @@ private struct WavelengthProvider: TimelineProvider {
         let localExpiry = min(snapshot.expiresAt,
                               SnapshotReader.localDay(containing: now, in: timeZone)?.end ?? snapshot.expiresAt)
 
-        let currentNextWave = family == .systemMedium ? snapshot.recommendation(at: now) : nil
+        let currentNextWave = family == .systemMedium && SnapshotReader.dayKey(for: now, in: timeZone) == snapshot.dayKey
+            ? snapshot.recommendation(at: now) : nil
         let currentEntry = WavelengthEntry(
             date: now,
             progress: snapshot.progress,
-            nextWave: currentNextWave
+            nextWave: currentNextWave,
+            habitURL: currentNextWave?.habitURL(dayKey: snapshot.dayKey, cutoff: localExpiry)
         )
 
         var entries: [WavelengthEntry] = [currentEntry]
         let recommendationDates = [snapshot.nextWave.freshUntil, snapshot.retainUntil].compactMap { $0 }
-        let recommendationEntries = currentNextWave == nil ? [] : recommendationDates
+        let recommendationEntries: [WavelengthEntry] = currentNextWave == nil ? [] : recommendationDates
             .filter { $0 > now && $0 < localExpiry }
-            .map { WavelengthEntry(date: $0, progress: snapshot.progress, nextWave: snapshot.recommendation(at: $0)) }
+            .map { date in
+                let suggestion = snapshot.recommendation(at: date)
+                return WavelengthEntry(date: date, progress: snapshot.progress, nextWave: suggestion,
+                    habitURL: suggestion?.habitURL(dayKey: snapshot.dayKey, cutoff: localExpiry))
+            }
         entries.append(contentsOf: recommendationEntries)
         // Never extend current progress past a destination's earlier midnight.
         // An eligible rollover has progress only, and ends at its own midnight.
@@ -377,6 +398,7 @@ private struct WavelengthWidgetView: View {
                 // The shared progress view still chooses its accessibility layout from the system size.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
+            .widgetURL(entry.habitURL)
         } else {
             smallWidgetView
         }
@@ -392,6 +414,7 @@ private struct WavelengthWidgetView: View {
     }
 
     private func nextWaveView(_ nextWave: SnapshotNextWave) -> some View {
+        let eyebrow = dynamicTypeSize.isAccessibilitySize && nextWave.eyebrow == "Your next small win" ? "Next Up" : nextWave.eyebrow
         let title = Text(nextWave.title)
             .font(.system(size: min(recommendationTitleSize, 32), weight: .semibold))
             .foregroundStyle(.primary)
@@ -400,7 +423,7 @@ private struct WavelengthWidgetView: View {
             .accessibilityLabel(Text(nextWave.title))
 
         return VStack(alignment: .leading, spacing: 4) {
-            Text(nextWave.eyebrow)
+            Text(eyebrow)
                 .font(.caption2.weight(.semibold))
                 .textCase(.uppercase)
                 .tracking(0.45)
@@ -408,6 +431,7 @@ private struct WavelengthWidgetView: View {
                 .widgetAccentable()
                 .lineLimit(1)
                 .truncationMode(.tail)
+                .accessibilityLabel(Text(nextWave.eyebrow))
 
             ViewThatFits(in: .horizontal) {
                 if !dynamicTypeSize.isAccessibilitySize, !nextWave.icon.isEmpty {
@@ -434,7 +458,7 @@ private struct WavelengthWidgetView: View {
                     .minimumScaleFactor(0.8)
             }
             if nextWave.action == "View habit" {
-                // The whole widget uses WidgetKit’s default app launch; this is not a separate link.
+                // The whole recommendation widget shares the same habit destination.
                 Text(nextWave.action)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(accentColor)

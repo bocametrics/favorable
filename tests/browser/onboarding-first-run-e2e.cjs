@@ -41,7 +41,7 @@ const server = http.createServer((req, res) => {
         await page.setRequestInterception(true);
         page.on('request', request => request.url().startsWith(origin + '/') ? request.continue() : request.abort());
         page.on('pageerror', error => errors.push(String(error)));
-        await page.evaluateOnNewDocument(({ seed, native, unavailable, readFails, pending, permission, allowNative }) => {
+        await page.evaluateOnNewDocument(({ seed, native, unavailable, readFails, pending, permission, allowNative, nativeEvidence, evidenceMutation, coldWidgetHabit }) => {
           const write = Storage.prototype.setItem;
           const remove = Storage.prototype.removeItem;
           const audit = window.onboardingAudit = { browserLocation:0, nativeLocation:[], reminders:[], widget:[], frames:[], writes:[], pending:pending || [] };
@@ -56,11 +56,21 @@ const server = http.createServer((req, res) => {
           Object.defineProperty(navigator.geolocation, 'getCurrentPosition', { value:(_ok, fail) => { audit.browserLocation++; fail({ code:1, PERMISSION_DENIED:1 }); } });
           Object.defineProperty(navigator.permissions, 'query', { value:async () => ({ state:permission || 'prompt' }) });
           if (native) {
+            window.qaWidgetHabitLink = coldWidgetHabit ? {habitId:coldWidgetHabit, dayKey:new Intl.DateTimeFormat('en-CA').format(new Date()), expiresAt:Math.trunc(Date.now()/1000)+10} : null;
             let bridge;
             Object.defineProperty(window, 'WavelengthNative', { configurable:true, get() { return bridge; }, set(_) {} });
             bridge = {
               isNative:true,
-              startupEvidence:{ allowsDisposableOnboarding:async () => allowNative === true },
+              startupEvidence:{
+                check:async () => {
+                  (audit.startup ||= []).push('check');
+                  if (evidenceMutation) write.call(localStorage, 'unexpected_restore', 'retained');
+                  return nativeEvidence === 'throw' ? Promise.reject(new Error('unavailable')) :
+                    nativeEvidence === 'pending' ? new Promise(() => {}) :
+                    { status:nativeEvidence ?? (allowNative ? 'absent' : 'unknown') };
+                },
+                recordTracker:async () => { (audit.startup ||= []).push('record'); },
+              },
               geolocation:{
                 checkPermissions:async () => { audit.nativeLocation.push('check'); return { location:permission || 'prompt' }; },
                 requestPermissions:async () => { audit.nativeLocation.push('request'); return { location:'denied' }; },
@@ -74,7 +84,11 @@ const server = http.createServer((req, res) => {
                 cancel:async () => { audit.reminders.push('cancel'); audit.pending = []; },
                 schedule:async () => { audit.reminders.push('schedule'); },
               },
-              widgets:{ publish:async payload => { audit.widget.push(payload); } },
+              widgets:{ publish:async payload => { audit.widget.push(payload); }, takeHabitLink:async () => {
+                const link = window.qaWidgetHabitLink;
+                window.qaWidgetHabitLink = null;
+                return {link};
+              } },
             };
           }
           const observe = () => {
@@ -522,6 +536,76 @@ const server = http.createServer((req, res) => {
       await page.waitForSelector('#navSettings',{visible:true});
       assert.ok(await assertFits(),'Brush teeth instruction fits on the Home row');
     });
+    await check('widget habit navigation starts cold and routes warm from Settings', {native:true,coldWidgetHabit:'floss',seed:{wavelength_theme:'system'}}, async ({page}) => {
+      const focused = () => page.waitForFunction(() => document.activeElement?.dataset.id === 'floss' && !document.querySelector('#homeView').hidden, {timeout:6000}).catch(async error => {
+        const diagnostic = await page.evaluate(() => ({boot:document.documentElement.dataset.favorableBoot, view:currentActiveView, cat:currentCat, rows:HABITS.map(h=>h.id), queued:window.qaWidgetHabitLink, focus:document.activeElement?.outerHTML?.slice(0,100)}));
+        throw new Error(`${error.message}: ${JSON.stringify(diagnostic)}`);
+      });
+      await focused();
+      const read = () => page.evaluate(() => localStorage.getItem('wavelength_wpb'));
+      const before = await read();
+      for (const valid of [true,false]) {
+        await page.locator('#navSettings').click();
+        await page.evaluate(valid => {
+          window.qaWidgetHabitLink = {habitId:'floss', dayKey:dateKey(new Date()), expiresAt:Math.trunc(Date.now()/1000)+(valid ? 10 : -10)};
+          window.dispatchEvent(new Event('favorableWidgetHabitLink'));
+        },valid);
+        await page.waitForFunction(() => document.documentElement.dataset.activeView === 'home');
+        if (valid) await focused();
+        else assert.notEqual(await page.evaluate(() => document.activeElement?.dataset.id), 'floss');
+        assert.equal(await read(), before);
+      }
+      for (const discard of [false,true]) {
+        await page.evaluate(() => {
+          if (document.querySelector('#habitEditorView').hidden) openHabitEditorPage('floss', 'home');
+          habitEditorDirty = true;
+          requestLeaveHabitEditor();
+          window.qaWidgetHabitLink = {habitId:'floss', dayKey:dateKey(new Date()), expiresAt:Math.trunc(Date.now()/1000)+60};
+          window.dispatchEvent(new Event('favorableWidgetHabitLink'));
+        });
+        await page.waitForFunction(() => pendingWidgetDiscardLink?.habitId === 'floss');
+        assert.equal(await page.evaluate(() => document.querySelector('#habitDiscardDialog').open),true);
+        await page.locator(discard ? '#habitDiscardConfirm' : '#habitDiscardKeep').click();
+        assert.equal(await page.evaluate(() => pendingWidgetDiscardLink),null);
+        if (discard) await focused();
+        else assert.ok(await page.evaluate(() => habitEditorDirty && !document.querySelector('#habitEditorView').hidden));
+        assert.equal(await read(), before);
+      }
+    });
+    await check('native admission: verified clean install and draft resume before tracker writes', {native:true,nativeEvidence:'absent'}, async ({page,navigate,snapshot}) => {
+      assert.match((await snapshot()).text, /What would you like help with/);
+      assert.deepEqual((await snapshot()).keys, {});
+      assert.deepEqual((await snapshot()).audit.startup, ['check']);
+      await page.locator('[data-onboarding-area]').click();
+      const draft = (await snapshot()).keys;
+      assert.deepEqual(Object.keys(draft), ['favorable_onboarding_draft_v1']);
+      await navigate(true);
+      const resumed = await snapshot();
+      assert.deepEqual(resumed.keys, draft);
+      assert.deepEqual(resumed.audit.startup, ['check']);
+      await page.locator('#onboardingSkip').click();
+      await page.waitForFunction(() => document.documentElement.dataset.favorableBoot === 'tracker');
+      assert.deepEqual((await snapshot()).audit.startup, ['check','record']);
+      await navigate(true);
+      assert.equal((await snapshot()).tracker, true);
+      assert.deepEqual((await snapshot()).audit.startup, ['record']);
+    });
+    for (const nativeEvidence of ['present','unknown','malformed','throw','pending']) {
+      await check(`native admission: ${nativeEvidence} protects potentially existing data`, {native:true,nativeEvidence}, async ({page,snapshot}) => {
+        await page.waitForFunction(() => document.documentElement.dataset.favorableBoot === 'hold', {timeout:5000});
+        const s = await snapshot();
+        assert.match(s.text, /Saved data needs review/);
+        assert.deepEqual(s.keys, {});
+        for (const key of ['writes','widget','reminders','nativeLocation']) assert.deepEqual(s.audit[key], []);
+        assert.deepEqual(s.audit.startup, ['check']);
+      });
+    }
+    await check('native admission: storage changed during evidence check', {native:true,nativeEvidence:'absent',evidenceMutation:true}, async ({snapshot}) => {
+      const s = await snapshot();
+      assert.match(s.text, /Saved data changed/);
+      assert.deepEqual(s.keys, {unexpected_restore:'retained'});
+      assert.deepEqual(s.audit.startup, ['check']);
+    });
     await check('review feedback: editable onboarding inputs meet the iOS focus-size threshold and Home fits', {width:320,native:true,allowNative:true}, async ({page}) => {
       await page.click('[data-onboarding-area="day"]');
       await page.click('[data-onboarding-area="move"]');
@@ -561,7 +645,7 @@ const server = http.createServer((req, res) => {
       await page.click('#onboardingContinue');
       await page.click('#onboardingFinish');
       await page.waitForSelector('#starterWeatherOffer',{visible:true});
-      assert.equal(await page.$eval('#starterWeatherOffer p',n=>n.textContent), 'To check local weather and daylight, Favorable sends coordinates to its weather and air-quality provider. You can turn on local conditions later in Settings.');
+      assert.equal(await page.$eval('#starterWeatherOffer p',n=>n.textContent), 'To check local conditions, Favorable can send coordinates to Open-Meteo for weather and air quality. You can turn this on later in Settings.');
       await page.click('#starterWeatherLater');
       await page.click('#navSettings');
       assert.equal(await page.$eval('#starterWeatherHeading',n=>n.textContent),'Local conditions');
@@ -685,7 +769,7 @@ const server = http.createServer((req, res) => {
       for (const reload of [false,true]) {
         if (reload) await navigate(true);
         const s = await snapshot();
-        assert.match(s.text, /Onboarding isn’t available in this native candidate/);
+        assert.match(s.text, /Saved data needs review/);
         assert.equal(s.tracker, false);
         assert.deepEqual(s.keys, {});
         for (const key of ['writes','widget','reminders','nativeLocation']) assert.deepEqual(s.audit[key], []);
@@ -693,11 +777,10 @@ const server = http.createServer((req, res) => {
         assert.deepEqual(s.audit.pending, [{id:120261211}]);
       }
     });
-    await check('native legacy permission checks do not prompt', { native:true, seed:{ wavelength_theme:theme } }, async ({ snapshot }) => {
+    await check('native legacy profile without opt-in does not access location', { native:true, permission:'granted', seed:{ wavelength_theme:theme } }, async ({ snapshot }) => {
       const s = await snapshot();
       assert.equal(s.tracker, true);
-      assert.ok(s.audit.nativeLocation.includes('check'));
-      assert.ok(!s.audit.nativeLocation.includes('request'));
+      assert.deepEqual(s.audit.nativeLocation, []);
       assert.ok(!s.audit.reminders.includes('request'));
       assert.equal(s.audit.browserLocation, 0);
     });
@@ -727,10 +810,14 @@ const server = http.createServer((req, res) => {
         const s = await snapshot();
         assert.equal(s.tracker, true);
         assert.doesNotMatch(s.text, /A few habits that fit your day/);
-        assert.deepEqual(s.keys, fixture.config);
+        const { wavelength_loc: discardedCoordinates, ...expected } = fixture.config;
+        assert.ok(discardedCoordinates);
+        assert.deepEqual(s.keys, expected);
         assert.deepEqual(await page.evaluate(() => HABITS.map(h => h.id)), fixture.active);
         // The legacy streak renderer rewrites the same existing tracker bytes on boot.
-        assert.ok(s.audit.writes.every(([action,key,value]) => action === 'set' && key === 'wavelength_wpb' && value === fixture.config[key]));
+        assert.ok(s.audit.writes.every(([action,key,value]) =>
+          (action === 'set' && key === 'wavelength_wpb' && value === fixture.config[key]) ||
+          (attempt === 0 && action === 'remove' && key === 'wavelength_loc')));
         assert.deepEqual(s.audit.widget, []);
         assert.deepEqual(s.audit.reminders, []);
         assert.equal(s.audit.browserLocation, 0);

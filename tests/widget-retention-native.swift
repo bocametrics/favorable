@@ -42,6 +42,18 @@ private let retained = checkTimeline(fixture(), at: contextEnd).entries[0].nextW
 expect(retained?.title == "Focused learning" && retained?.targetLabel == "20 min", "retention must preserve the same actual habit and target")
 expect(retained?.eyebrow == "Last suggested" && retained?.detail == "" && retained?.action == "View habit", "retained visible and accessible copy cannot claim freshness")
 expect(timeline.entries[1].nextWave == retained, "scheduled stale entry agrees with reloading stale bytes")
+func query(_ url: URL?) -> [String: String] {
+    Dictionary(uniqueKeysWithValues: (url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems } ?? [])
+        .map { ($0.name, $0.value ?? "") })
+}
+expect(query(timeline.entries[0].habitURL) == ["id": "learn-safe", "day": "2026-09-30", "expires": String(Int(contextEnd.timeIntervalSince1970))], "fresh link carries the snapshot day and fresh deadline")
+expect(query(timeline.entries[1].habitURL)["expires"] == String(Int(hard.timeIntervalSince1970)), "retained links use retention expiry")
+let travelNow = date("12:10:00")
+private let travelSnapshot = SnapshotReader.decode(fixture(), now: travelNow)
+private let east = WavelengthProvider().timeline(for: travelSnapshot, now: travelNow, family: .systemMedium, deviceTimeZone: TimeZone(secondsFromGMT: 43_200))
+expect(east.entries[0].nextWave == nil && east.entries[0].habitURL == nil, "a new local day cannot present a link from the old day")
+private let beforeTravelMidnight = WavelengthProvider().timeline(for: travelSnapshot, now: travelNow, family: .systemMedium, deviceTimeZone: TimeZone(secondsFromGMT: 42_480))
+expect(query(beforeTravelMidnight.entries[0].habitURL)["expires"] == String(Int(date("12:12:00").timeIntervalSince1970)), "destination midnight caps the still-valid same-day link")
 expect(checkTimeline(fixture(), at: hard.addingTimeInterval(-0.001)).entries[0].nextWave != nil, "last legal millisecond keeps the habit")
 expect(checkTimeline(fixture(), at: hard).entries[0].nextWave == nil, "hard cutoff is exclusive")
 expect(timeline.entries[2].nextWave == nil && timeline.entries[2].progress?.completed == 2, "scheduled hard cutoff shows progress only")

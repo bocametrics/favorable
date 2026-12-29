@@ -144,7 +144,8 @@ async function suite(browser,origin,theme,scenario){
     const dinner=early.habits.find(h=>h.id==='dinner');
     assert.equal(dinner.fit.eligible,true,'no hidden earliest start in the inherited policy');
     assert.equal(early.id,'','early ordinary recommendations are deferred');
-    for(const [time,id,eyebrow] of [['17:52','',null],['17:53','dinner','Ideal now'],['19:23','dinner','Window closing'],['19:39','',null]]){
+    assert.equal(dinner.context.duration,undefined,'a legacy clock deadline does not create a meal duration');
+    for(const [time,id,eyebrow] of [['17:52','',null],['17:53','dinner','Ideal now'],['19:23','dinner','Still fits today'],['19:53','dinner','Window closing'],['20:07','dinner','Window closing'],['20:08','',null]]){
      await page.evaluate(time=>{window.reviewClock=new Date(`2026-12-18T${time}:00`).getTime();renderNextWave(new Date());},time);
      const current=await state(); assert.equal(current.id,id,time);
      if(eyebrow)assert.equal(current.eye,eyebrow,time);
@@ -184,7 +185,8 @@ async function suite(browser,origin,theme,scenario){
     const key='wavelength_next_up_shown_v1';
     // Emulate an upgraded tracker with tied habits and present (noncanonical) ledger bytes.
     localStorage.removeItem('favorable_onboarding_complete_v1');
-    localStorage.removeItem('favorable_local_conditions_v1');
+    // Preserve the pending-permission stress case with explicit app opt-in.
+    localStorage.setItem('favorable_local_conditions_v1','on');
     localStorage.removeItem('wavelength_loc');
     localStorage.setItem(key,JSON.stringify(previous,null,2));
     sessionStorage.setItem('qa-next-up-protected','1');

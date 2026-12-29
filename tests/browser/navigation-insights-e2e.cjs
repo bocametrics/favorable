@@ -392,7 +392,7 @@ function collectErrors(page) {
     conditionHidden:true,
     adaptiveHidden:true,
     learningHidden:false,
-    learningText:'≈ Learning your rhythm Favorable is learning how your habits respond to weather, air quality, and light. After 10 days with the same condition, a pattern begins to appear. 0 of 10 matching days toward your first pattern',
+    learningText:'≈ Local conditions are off Your progress and past insights are still available. Turn on Local conditions in Settings to collect new condition insights.',
   });
   await page.screenshot({ path:path.join(SHOT_DIR, 'wavelength-navigation-insights-learning.png'), fullPage:true });
 
@@ -484,7 +484,7 @@ function collectErrors(page) {
   assert.equal(reports.waves.title, 'You followed through on 8 days when conditions shaped your Next Up suggestion.');
   assert.match(reports.waves.detail, /^9 suggested habits completed in the last 30 days\. Most recently on [A-Z][a-z]{2} \d{1,2}: “Sun protection before outdoor time” and “Drink water”\.$/);
   assert.equal(reports.learningHidden, false);
-  assert.match(reports.learningText, /1 of 10 matching days toward another pattern$/);
+  assert.match(reports.learningText, /Local conditions are off.*past insights are still available/);
   assert.doesNotMatch(reports.learningText, /10 of 10|\bcues?\b/i);
   assert.equal(reports.forecastCount, 10,
     'valid forecast episodes coexist without changing the 8-of-10 observed condition report');

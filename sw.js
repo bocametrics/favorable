@@ -1,7 +1,7 @@
-const CACHE_NAME = 'favorable-web-v58';
+const CACHE_NAME = 'favorable-web-v59';
 // CacheStorage is shared across Pages projects on this origin. Only retire
 // these exact cache names from earlier Favorable Pages releases.
-const RETIRED_CACHES = ['favorable-web-v56', 'favorable-web-v57'];
+const RETIRED_CACHES = ['favorable-web-v56', 'favorable-web-v57', 'favorable-web-v58'];
 const APP_SHELL = [
   './',
   './index.html',
@@ -31,27 +31,30 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
   if (event.request.mode === 'navigate') {
+    const scope = new URL(self.registration.scope);
+    const entry = new URL('index.html', scope);
+    if (url.pathname !== scope.pathname && url.pathname !== entry.pathname) return;
+
+    // Only installation populates the fallback. A navigation can be an error,
+    // unrelated document, or newer release whose worker is not active yet.
+    const offlineShell = () => caches.match(entry.href, { cacheName: CACHE_NAME });
     event.respondWith(
-      fetch(event.request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
-          return response;
-        })
-        .catch(() => caches.match('./index.html', { cacheName: CACHE_NAME }))
+      fetch(event.request).then(
+        async response => response.ok ? response : (await offlineShell()) || response,
+        async error => {
+          const cached = await offlineShell();
+          if (cached) return cached;
+          throw error;
+        }
+      )
     );
     return;
   }
 
-  if (url.origin !== self.location.origin) return;
-
   event.respondWith(
-    caches.match(event.request, { cacheName: CACHE_NAME }).then(cached => cached || fetch(event.request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-      return response;
-    }))
+    caches.match(event.request, { cacheName: CACHE_NAME }).then(cached => cached || fetch(event.request))
   );
 });

@@ -74,8 +74,8 @@ for (const [label, htmlPath] of builds) {
   const requests = getNextWaveNotificationRequests(settings, habits, {}, {}, now, 14);
   assert.equal(requests.length, 14, `${label}: the native bridge receives a bounded two-week horizon`);
   assert.equal(requests[0].id, 120260830, `${label}: notification IDs are deterministic 32-bit date identifiers`);
-  assert.equal(requests[0].title, 'Your Next Up suggestion is ready');
-  assert.equal(requests[0].body, 'Open Favorable for one useful next step.');
+  assert.equal(requests[0].title, 'Time for a quick check-in');
+  assert.equal(requests[0].body, 'Open Favorable to check in on your habits.');
   assert.deepEqual(plain(requests[0].schedule), { on:{ year:2026, month:8, day:30, hour:9, minute:0, second:0 }, repeats:false });
   for (const request of requests) {
     assert.equal(request.schedule.repeats, false);

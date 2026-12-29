@@ -17,8 +17,8 @@ for(const file of builds){const html=read(file);const test=(name,fn)=>check(file
  test('initial generic recommendation compass',()=>assert.match(html,/id="nextWaveIcon"[^>]*>🧭<\/div>/));
  test('Insights exact Next Up wording',()=>{assert.equal((html.match(/shaped your Next Up suggestion\./g)||[]).length,2);assert.doesNotMatch(html,/shaped your Next Wave/);});
  test('Follow-through identity is only presentation',()=>{assert.match(html,/id:'waves-ridden', icon:'✅', eyebrow:'Follow-through'/);assert.ok(html.includes('function getWavesRiddenCard('));});
- test('suggestion Settings and editor copy',()=>{assert.ok(html.includes('>Suggestion reminder</h2>'));assert.ok(html.includes('aria-label="Suggestion reminders"'));assert.ok(html.includes('Include in suggestions</span>'));});
- test('Favorable reminder and system notice',()=>{assert.ok(html.includes("title:'Your Next Up suggestion is ready'"));assert.ok(html.includes("body:'Open Favorable for one useful next step.'"));assert.ok(html.includes('<strong>Favorable habit</strong>'));assert.ok(html.includes('Some fields are managed by Favorable and can’t be edited.'));});
+ test('suggestion Settings and editor copy',()=>{assert.ok(html.includes('>Daily reminder</h2>'));assert.ok(html.includes('aria-label="Daily reminder"'));assert.ok(html.includes('Include in suggestions</span>'));});
+ test('Favorable reminder and system notice',()=>{assert.ok(html.includes("title:'Time for a quick check-in'"));assert.ok(html.includes("body:'Open Favorable to check in on your habits.'"));assert.ok(html.includes('<strong>Favorable habit</strong>'));assert.ok(html.includes('Some fields are managed by Favorable and can’t be edited.'));});
  test('backup display names and legacy payload',()=>{assert.ok(html.includes('`favorable-backup-${'));assert.ok(html.includes("title: 'Favorable backup'"));assert.ok(html.includes("payload.app !== 'wavelength'"));assert.ok(html.includes("app: 'wavelength'"));});
  test('recovery download filename is Favorable without changing its payload marker',()=>{
    assert.match(html,/const payload = \{ app:'wavelength-recovery', version:1, createdAt:new Date\(\).toISOString\(\), storage:retained \}/);
@@ -48,6 +48,6 @@ for(const file of ['ios/App/App/Info.plist','ios/App/WavelengthWidget/Info.plist
 check('location explanations',()=>{const p=read('ios/App/App/Info.plist');assert.equal((p.match(/Favorable uses your approximate location/g)||[]).length,2);});
 check('widget brand and quiet empty label',()=>{const w=read('ios/App/WavelengthWidget/WavelengthWidget.swift');assert.ok(w.includes('.configurationDisplayName("Favorable")'));assert.match(w,/Text\("Progress unavailable"\)/);assert.doesNotMatch(w,/Open (?:Favorable|Wavelength)/);});
 check('App Group and signing project identities retained',()=>{assert.ok(read('ios/App/App/App.entitlements').includes('group.com.bocametrics.wavelength'));assert.ok(read('ios/App/WavelengthWidget/WavelengthWidget.entitlements').includes('group.com.bocametrics.wavelength'));const p=read('ios/App/App.xcodeproj/project.pbxproj');assert.ok(p.includes('PRODUCT_BUNDLE_IDENTIFIER = com.bocametrics.wavelength;'));assert.ok(p.includes('PRODUCT_BUNDLE_IDENTIFIER = com.bocametrics.wavelength.WavelengthWidget;'));});
-check('cache advances without namespace rename',()=>assert.match(read('sw.js'),/const CACHE_NAME = 'favorable-web-v58';/));
+check('cache advances without namespace rename',()=>assert.match(read('sw.js'),/const CACHE_NAME = 'favorable-web-v59';/));
 console.log(JSON.stringify({suite:'favorable-branding',checks,passed:checks-failures.length,failures},null,2));
 assert.equal(failures.length,0,'Approved public Favorable / Next Up / Follow-through presentation is required');

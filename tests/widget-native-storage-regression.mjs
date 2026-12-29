@@ -37,7 +37,7 @@ assert.match(controller, /override open func capacitorDidLoad\(\)/);
 assert.match(controller, /bridge\?\.registerPluginInstance\(WidgetSnapshotPlugin\(\)\)/);
 
 const sceneDelegate = read('ios/App/App/SceneDelegate.swift');
-assert.match(sceneDelegate, /window\?\.rootViewController\s*=\s*WavelengthBridgeViewController\(\)/,
+assert.match(sceneDelegate, /let controller\s*=\s*WavelengthBridgeViewController\(\)\s*window\?\.rootViewController\s*=\s*controller/,
   'the programmatic scene root must instantiate the custom controller that registers the plugin');
 
 const entitlements = read('ios/App/App/App.entitlements');

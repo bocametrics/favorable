@@ -463,7 +463,7 @@ for (const [label, htmlPath] of builds) {
     `${label}: management views hide primary app chrome through explicit app state`);
   assert.match(html, /class="eh-category"[\s\S]*getActiveCategoryDefinitions\(categoryState\)/,
     `${label}: the focused habit editor offers only active real category destinations`);
-  assert.match(html, /function openHabitEditorPage\(habitId\)[\s\S]*renderHabitEditorForm\(habitId\)/,
+  assert.match(html, /function openHabitEditorPage\(habitId, origin[^)]*\)[\s\S]*renderHabitEditorForm\(habitId\)/,
     `${label}: selecting a habit renders one focused full-page form`);
   assert.match(html, /function saveHabitEditorPage\(\)[\s\S]*saveHabitEditorForm\(\)[\s\S]*renderManageCategoryPage\(\)/,
     `${label}: focused Save applies the draft before returning to the scoped list`);

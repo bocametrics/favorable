@@ -392,7 +392,17 @@ function readFavorableStorageMode() {
   .section-title-copy {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+  }
+
+  .home-daily-total { display:inline-flex; gap:4px; white-space:nowrap; }
+  @media (max-width: 345px) {
+    .section-title-copy:has(#homeDailyScope:not([hidden])) {
+      flex-direction: column;
+      gap: 2px;
+    }
+    .section-title-copy:has(#homeDailyScope:not([hidden])) .section-title-separator { display: none; }
   }
 
   .section-title-separator {
@@ -611,6 +621,26 @@ function readFavorableStorageMode() {
     height: 12px;
     opacity: 0;
     transition: opacity 0.2s ease;
+  }
+
+  .habit-toggle {
+    appearance: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    scroll-margin-block: 12px 88px;
+  }
+  .habit-toggle::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 44px; height: 44px;
+    transform: translate(-50%, -50%);
+  }
+  .habit-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 
   .habit-body {
@@ -1071,6 +1101,69 @@ function readFavorableStorageMode() {
 
   .next-wave-action:hover { background: var(--accent-medium); }
   .next-wave-action[hidden] { display: none; }
+  .next-wave-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .next-wave-why {
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text2);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .next-wave-why:hover, .next-wave-why[aria-expanded="true"] { color: var(--text); }
+  .next-wave-why::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-inline-start: 8px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .next-wave-why[aria-expanded="true"]::after { transform: translateY(1px) rotate(225deg); }
+  .next-wave-why:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .next-wave-why-panel {
+    margin: 5px 0 0;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--border2);
+    color: var(--text2);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  #nextWaveComplete:not([hidden]) + #nextWaveAction {
+    border-color: var(--border2);
+    background: transparent;
+    color: var(--text2);
+  }
+  .next-up-completion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 8px;
+    padding-top: 5px;
+    border-top: 1px solid var(--border2);
+    color: var(--text2);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .next-up-completion[hidden] { display: none; }
+  .next-up-completion-status { flex: 1 1 100px; overflow-wrap:anywhere; }
+  #nextUpUndo { margin-top: 0; text-decoration: underline; }
+  #nextUpUndo::after { content:none; }
+  #nextWaveComplete { min-height: 44px; }
   html[data-theme="light"] :is(.next-wave-card, .next-wave-action) { border-color: var(--accent); }
   /* Keep exact fern text readable even over the tinted end of the card gradient. */
   html[data-theme="light"] .next-wave-action {
@@ -1174,6 +1267,7 @@ function readFavorableStorageMode() {
   .insight-learning strong { display: block; color: var(--text); font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; }
   .insight-learning p { font-size: 0.74rem; line-height: 1.5; }
   .insight-progress { display: block; margin-top: 8px; color: var(--text3); font-size: 0.7rem; font-weight: 500; }
+  .insight-progress[hidden] { display: none; }
 
   .settings-intro { margin-bottom: 20px; }
 
@@ -2073,6 +2167,10 @@ function readFavorableStorageMode() {
   }
 
   .management-dialog::backdrop { background: var(--overlay); }
+
+  #backupRestoreDialog { max-height: calc(100dvh - 32px); }
+  #backupRestoreDialog .modal-footer { flex-wrap: wrap; }
+  #backupRestoreDialog .modal-btn { min-height: 44px; }
 
   .category-options-sheet {
     margin: auto auto max(12px, env(safe-area-inset-bottom));
@@ -3145,13 +3243,22 @@ function readFavorableStorageMode() {
     <!-- Next Up -->
     <section class="insights" aria-labelledby="nextWaveHeading">
       <h3 id="nextWaveHeading">🧭 Next Up</h3>
-      <div class="next-wave-card" id="nextWaveCard" aria-live="polite">
+      <div class="next-wave-card" id="nextWaveCard" aria-live="polite" tabindex="-1">
         <div class="next-wave-icon" id="nextWaveIcon" aria-hidden="true">🧭</div>
         <div class="next-wave-body">
           <div class="next-wave-eyebrow" id="nextWaveEyebrow">Finding your next step</div>
           <div class="next-wave-title-row"><span class="next-wave-title" id="nextWaveTitle">Looking at today’s open habits…</span><span class="next-wave-target" id="nextWaveTarget" hidden></span></div>
           <div class="next-wave-detail" id="nextWaveDetail">Conditions stay in the background until they can help.</div>
-          <button type="button" class="next-wave-action" id="nextWaveAction" hidden>View habit</button>
+          <div class="next-wave-actions">
+            <button type="button" class="next-wave-action" id="nextWaveComplete" hidden>Mark done</button>
+            <button type="button" class="next-wave-action" id="nextWaveAction" hidden>View habit</button>
+            <button type="button" class="next-wave-why" id="nextUpWhyButton" aria-expanded="false" aria-controls="nextUpWhyPanel" hidden>Why now?</button>
+          </div>
+          <p class="next-wave-why-panel" id="nextUpWhyPanel" hidden><span id="nextUpWhyText"></span><br><a id="nextUpWhyEdit" href="#habitEditorView" style="color:inherit;text-decoration:underline">Edit habit</a></p>
+          <div class="next-up-completion" id="nextUpCompletion" hidden>
+            <span class="next-up-completion-status" id="nextUpCompletionStatus" role="status"></span>
+            <button class="next-wave-why" id="nextUpUndo" type="button" hidden>Undo</button>
+          </div>
         </div>
       </div>
     </section>
@@ -3166,7 +3273,9 @@ function readFavorableStorageMode() {
       <div class="section-title-copy">
         <h2>Today's habits</h2>
         <span class="section-title-separator" aria-hidden="true">·</span>
-        <span class="count" id="doneCount">0/20</span>
+        <span class="count home-daily-total" id="homeDailyTotal" role="group" aria-label="All today: 0 of 0 habits complete">
+          <span id="homeDailyScope" aria-hidden="true" hidden>All today</span><span id="doneCount" aria-hidden="true">0/0</span>
+        </span>
       </div>
       <div class="home-habit-tools">
         <button class="home-icon-control" id="manageBtn" type="button" aria-label="Manage habits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1.4 1.4L7.8 5M4 12l1.4 1.4L7.8 11M4 18l1.4 1.4L7.8 17"/></svg></button>
@@ -3248,12 +3357,12 @@ function readFavorableStorageMode() {
       </article>
     </section>
 
-    <div class="insight-learning" id="insightLearning">
+    <div class="insight-learning" id="insightLearning" aria-live="polite">
       <div class="insight-learning-icon" aria-hidden="true">≈</div>
       <div>
-        <strong id="insightLearningHeading">Learning your rhythm</strong>
-        <p id="insightLearningBody">Favorable is learning how your habits respond to weather, air quality, and light. After 10 days with the same condition, a pattern begins to appear.</p>
-        <span class="insight-progress" id="insightLearningProgress"></span>
+        <strong id="insightLearningHeading">Local conditions</strong>
+        <p id="insightLearningBody"></p>
+        <span class="insight-progress" id="insightLearningProgress" hidden></span>
       </div>
     </div>
   </section>
@@ -3298,11 +3407,11 @@ function readFavorableStorageMode() {
     <section class="settings-card" id="nativeNotificationCard" aria-labelledby="nativeNotificationHeading" hidden>
       <div class="native-notification-heading">
         <div>
-          <h2 id="nativeNotificationHeading">Suggestion reminder</h2>
-          <p>A quiet reminder to open Favorable for one useful next step.</p>
+          <h2 id="nativeNotificationHeading">Daily reminder</h2>
+          <p>A quiet reminder to check in on your habits.</p>
         </div>
         <label class="native-switch" for="nextWaveNotificationsEnabled">
-          <input id="nextWaveNotificationsEnabled" type="checkbox" role="switch" aria-label="Suggestion reminders">
+          <input id="nextWaveNotificationsEnabled" type="checkbox" role="switch" aria-label="Daily reminder">
           <span class="native-switch-track" aria-hidden="true"></span>
         </label>
       </div>
@@ -3315,7 +3424,7 @@ function readFavorableStorageMode() {
 
     <section class="settings-card" id="starterWeatherSettings" aria-labelledby="starterWeatherHeading" hidden>
       <h2 id="starterWeatherHeading">Local conditions</h2>
-      <p>Location is optional. Favorable sends coordinates to its weather and air-quality provider to check local conditions.</p>
+      <p>Location is optional. When local conditions are on and location is allowed, Favorable sends coordinates to Open-Meteo for weather and air quality.</p>
       <button class="modal-btn" id="starterWeatherToggle" type="button">Use local conditions</button>
       <p id="starterWeatherStatus" role="status"></p>
     </section>
@@ -3444,6 +3553,20 @@ function readFavorableStorageMode() {
     </button>
 </nav>
 
+<dialog class="management-dialog" id="backupRestoreDialog" aria-labelledby="backupRestoreHeading" aria-describedby="backupRestoreWarning backupRestoreSummary">
+  <div class="habit-lifecycle-dialog-content">
+    <h2 id="backupRestoreHeading">Restore this backup?</h2>
+    <p id="backupRestoreWarning">Replacing will remove the habits, history, and other backed-up settings currently on this device and use the data in this file instead.</p>
+    <p id="backupRestoreSummary"></p>
+    <button class="modal-btn" id="backupRestoreExport" type="button">Export current backup</button>
+    <p id="backupRestoreExportStatus" role="status" hidden></p>
+  </div>
+  <div class="modal-footer">
+    <button class="modal-btn" id="backupRestoreCancel" type="button" autofocus>Cancel</button>
+    <button class="modal-btn primary" id="backupRestoreConfirm" type="button">Replace with backup</button>
+  </div>
+</dialog>
+
 <dialog class="management-dialog" id="starterReplayDialog" aria-labelledby="starterReplayHeading">
   <div class="starter-replay-content">
     <h2 id="starterReplayHeading" tabindex="-1" autofocus>Review starter habits</h2>
@@ -3566,17 +3689,26 @@ const RECOMMENDATION_CONFIG_KEY = 'wavelength_recommendation_config_v1';
 let recommendationState = null;
 function legacyRecommendationPolicy(habit, shipped = false, legacyEntry = null) {
   const context = habit.context || {};
-  const relative = { daylight:60, hydrate:120, meditate:30 };
+  const relative = { daylight:60, hydrate:120, meditate:30, breakfast:60 };
   const anchors = ['wake','sleep'].includes(habit.id);
+  const defaultDinner = shipped && habit.id === 'dinner' && !habit.savedDinnerClock && !Object.hasOwn(habit,'preferenceWindow');
   let preference = { mode:'any' };
   if (Object.hasOwn(habit,'preferenceWindow') && habit.preferenceWindow === null) preference = {mode:'any'};
   else if (habit.preferenceWindow) preference = { mode:'legacy-window', ...JSON.parse(JSON.stringify(habit.preferenceWindow)) };
   else if (shipped && relative[habit.id]) preference = { mode:'relative', anchor:'wake', offset:0, span:relative[habit.id] };
+  else if (defaultDinner) preference = { mode:'relative', anchor:'bedtime', offset:-300 };
   else if (shipped && habit.id === 'winddown') preference = { mode:'relative', anchor:'bedtime', offset:-45, span:30 };
   else if (shipped && Number.isInteger(context.idealStart) && context.idealStart >= 0 && context.idealStart < 1440) preference = { mode:'around', minute:context.idealStart };
+  const finishBy = !shipped ? null
+    : defaultDinner ? {anchor:'bedtime', offset:-120}
+    : habit.id === 'dinner' ? {clock:context.end || 1140}
+    : habit.id === 'winddown' ? {anchor:'bedtime', offset:0}
+    : habit.id === 'breakfast' && !Object.hasOwn(habit, 'preferenceWindow') ? {anchor:'wake', offset:180}
+    : habit.id === 'lunch' && !Object.hasOwn(habit, 'preferenceWindow') ? {clock:900}
+    : null;
   return { included:anchors ? false : shipped ? !(habit.initiallyActive === false && context.recommend === false) : legacyEntry?.enabled === true,
     anchor:anchors, setting:context.setting || legacyEntry?.setting || (shipped ? null : 'either'), preference,
-    constraints:{ daylight:context.daylight === 'required', finishBy:shipped && habit.id === 'dinner' ? { clock:context.end || 1140 } : shipped && habit.id === 'winddown' ? { anchor:'bedtime', offset:0 } : null },
+    constraints:{ daylight:context.daylight === 'required', finishBy },
     rhythm:habit.rhythm ? JSON.parse(JSON.stringify(habit.rhythm)) : null,
     cueEffect:habit.authoredCue === true ? 'advisory' : shipped && (['daylight','hydrate','beach','sunscreen'].includes(habit.id) || habit.rhythm?.type === 'sunset') ? 'favor' : 'advisory',
     purpose:shipped && habit.id === 'sunscreen' ? 'protection' : context.setting === 'outdoor' ? 'exposure' : 'none',
@@ -3596,7 +3728,7 @@ function normalizeRecommendationPolicy(raw) {
   if (p.mode==='legacy-window' && (!exact(p,['mode','eligibleStart','eligibleEnd','idealStart','idealEnd','lateStart']) || Object.keys(p).length<2 || Object.entries(p).some(([key,value])=>key!=='mode'&&!minute(value)))) fail();
   if (p.mode==='any' && !exact(p,['mode'])) fail();
   if (p.mode==='window' && (!exact(p,['mode','start','end']) || !('start' in p || 'end' in p) || 'start' in p&&!minute(p.start) || 'end' in p&&!minute(p.end) || 'start' in p&&'end' in p&&p.start>=p.end)) fail();
-  if (p.mode==='relative' && (!exact(p,['mode','anchor','offset','span']) || !['wake','bedtime'].includes(p.anchor) || !Number.isInteger(p.offset) || Math.abs(p.offset)>1440 || !Number.isInteger(p.span)||p.span<=0||p.span>1440)) fail();
+  if (p.mode==='relative' && (!exact(p,['mode','anchor','offset','span']) || !['wake','bedtime'].includes(p.anchor) || !Number.isInteger(p.offset) || Math.abs(p.offset)>1440 || ('span' in p && (!Number.isInteger(p.span)||p.span<=0||p.span>1440)))) fail();
   if (!exact(c,['daylight','finishBy']) || typeof c.daylight!=='boolean' || !Object.hasOwn(c,'finishBy')) fail();
   if(c.finishBy!==null){const f=c.finishBy;if(!exact(f,['clock','anchor','offset']))fail();if('clock' in f){if(Object.keys(f).length!==1||!minute(f.clock))fail();}else if(!['wake','bedtime'].includes(f.anchor)||Object.keys(f).length!==2||!Number.isInteger(f.offset)||Math.abs(f.offset)>1440)fail();}
   if(raw.rhythm!==null){const r=raw.rhythm;if(!exact(r,['type','threshold','note'])||!['sunrise','sunset','temp-above','temp-below','uv-above','aqi-below'].includes(r.type)||('note' in r&&typeof r.note!=='string'))fail();if(!['sunrise','sunset'].includes(r.type)&&(!Number.isFinite(r.threshold)||r.threshold<=0))fail();}
@@ -3642,8 +3774,21 @@ function compileRecommendationPolicy(policy, clocks = {}, duration = null) {
     if('eligibleEnd' in pref)result.end=Math.min(result.end,pref.eligibleEnd);
     for(const key of ['idealStart','idealEnd','lateStart'])if(key in pref)result[key]=pref[key];
   }
-  if(pref.mode==='relative'){result.idealStart=Math.max(0,Math.min(1439,(clocks[pref.anchor]??0)+pref.offset));result.idealEnd=Math.max(result.idealStart+1,Math.min(1440,result.idealStart+pref.span));}
-  if(constraint.finishBy!==null)result.urgencyStart=Math.max(0,end-(result.duration||0)-15);
+  if(pref.mode==='relative'){
+    const opening=(clocks[pref.anchor]??0)+pref.offset;
+    if(Object.hasOwn(pref,'span')){
+      result.idealStart=Math.max(0,Math.min(1439,opening));result.idealEnd=Math.max(result.idealStart+1,Math.min(1440,result.idealStart+pref.span));
+    } else {
+      // Start-only windows can refer to the evening before a post-midnight bedtime.
+      result.start=opening<0?opening+1440:Math.min(1440,opening);
+      const finish=constraint.finishBy;
+      if(opening<0&&finish?.anchor===pref.anchor){
+        const closing=(clocks[finish.anchor]??0)+finish.offset;
+        result.end=closing<0?closing+1440:1440;
+      }
+    }
+  }
+  if(constraint.finishBy!==null)result.urgencyStart=Math.max(0,result.end-(result.duration||0)-15);
   if(p.alternative){const detail=`Try ${p.alternative.duration} minutes of indoor activity.`;result.versions={indoor:{setting:'indoor',duration:p.alternative.duration,conditions:Object.fromEntries(['dark','daylight-short','poor-air','poor-air-sensitive'].map(reason=>[reason,{reason:reason.startsWith('poor-air')?'aqi-adapt':reason==='dark'?'after-dark-adapt':'low-light-adapt',priority:reason.startsWith('poor-air')?'environmental':'fallback',eyebrow:'Indoor alternative',detail}]))}};}
   return result;
 }
@@ -3922,7 +4067,8 @@ function resolveSharedHabitDuration(habit, setting = null) {
   const minuteGoal = habit.measurement === 'amount' && typeof habit.unit === 'string' &&
     ['min','mins','minute','minutes'].includes(habit.unit.trim().toLowerCase()) &&
     Number.isFinite(habit.target) && habit.target > 0;
-  const legacyMinutes = setting?.durationMode === 'planned' ? setting.plannedDuration : habit.params?.durationMinutes ?? habit.context?.duration ?? null;
+  const meal = ['breakfast','lunch','dinner'].includes(habit.id);
+  const legacyMinutes = setting?.durationMode === 'planned' ? setting.plannedDuration : habit.params?.durationMinutes ?? (meal ? null : habit.context?.duration) ?? null;
   if (minuteGoal) {
     if (setting?.durationMode !== 'goal' && Number.isFinite(legacyMinutes) && legacyMinutes !== habit.target) {
       return { mode:'review', minutes:legacyMinutes, goal:habit.target, legacyMinutes };
@@ -4107,6 +4253,7 @@ function buildRuntimeHabits(defaults, overrides = {}, fieldSettings = null, acti
     const durationHistory = fieldSettings?.find(entry => entry.habitId === habit.id)?.durationHistory;
     if (durationHistory) runtime.durationHistory = durationHistory.map(snapshot => ({ ...snapshot }));
     if (override.preferenceWindow) runtime.preferenceWindow = normalizePreferenceWindow(override.preferenceWindow, false);
+    if (habit.id === 'dinner' && Object.hasOwn(override.params || {}, 'targetTime')) runtime.savedDinnerClock = true;
     if (paramsById[habit.id]) {
       runtime.params = paramsById[habit.id];
       runtime.text = Object.hasOwn(override, 'text')
@@ -4706,7 +4853,7 @@ function getCustomPreferredTimeSelection(preferenceWindow, policy) {
       return { mode:'specific', time:`${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}` };
     }
     if (preference.mode === 'any') return { mode:'any', time:'' };
-    if (preference.mode === 'relative') return { mode:'relative', time:'' };
+    if (preference.mode === 'relative') return { mode:Object.hasOwn(preference,'span') ? 'relative' : `relative-start-${preference.anchor}`, time:'' };
     if (preference.mode === 'legacy-window') return { mode:'saved', time:'' };
     if (preference.mode === 'window') {
       if (preference.start === 360 && preference.end === 720) return { mode:'morning', time:'' };
@@ -5276,13 +5423,16 @@ function recoverStorageSnapshot(storage = localStorage) {
   return true;
 }
 
-function commitStorageSnapshot(storage, values, verify = false) {
+function commitStorageSnapshot(storage, values, verify = false, expected = null) {
   const entries = Object.entries(values || {});
   if (entries.some(([key, value]) => typeof key !== 'string' || (value !== null && typeof value !== 'string'))) {
     throw new Error('Import snapshot is invalid.');
   }
   if (storage.getItem(IMPORT_JOURNAL_KEY) !== null) throw new Error('Saved data needs recovery. Reopen Favorable before saving.');
   const previous = entries.map(([key]) => [key, storage.getItem(key)]);
+  if (expected && previous.some(([key, value]) => !expected.has(key) || expected.get(key) !== value)) {
+    throw new Error('Saved data changed. Reload Favorable before saving.');
+  }
   const journal = JSON.stringify({ previous });
   storage.setItem(IMPORT_JOURNAL_KEY, journal);
   if (storage.getItem(IMPORT_JOURNAL_KEY) !== journal) throw new Error('The recovery record could not be saved.');
@@ -5521,9 +5671,9 @@ function getWidgetSuggestionFreshUntil(suggestion, data, expiresAt, transientCue
     'aqi-adapt':data?.aqiObservedAt,
     'aqi-opportunity':data?.aqiObservedAt,
     'uv-protect':data?.weatherObservedAt,
-    'sunrise-light':data?.weatherObservedAt,
+    'sunrise-light':data?.daylightObservedAt ?? data?.weatherObservedAt,
     'heat-hydrate':data?.weatherObservedAt,
-    'sunset-rhythm':data?.weatherObservedAt,
+    'sunset-rhythm':data?.daylightObservedAt ?? data?.weatherObservedAt,
   };
   const observedAt = suggestion?.authoredCue === true ? null : observedAtByReason[suggestion?.reason];
   if (Number.isFinite(observedAt)) deadlines.push(observedAt + FORECAST_COPY_MAX_AGE_MS);
@@ -6210,7 +6360,6 @@ function getDailyHabitStats(doneByDate, habits, date, baseTarget = 5, progressBy
 // DYNAMIC INSIGHTS — live and location aware
 // ═══════════════════════════════════════════════════════════════════
 const LOC_CACHE_KEY = 'wavelength_loc';
-const LOC_CACHE_TTL = 7 * 86400000; // re-ask geolocation at most weekly
 
 
 function normalizeLocation(loc) {
@@ -6222,68 +6371,53 @@ function normalizeLocation(loc) {
   return { lat, lon, city };
 }
 
-function cachedLoc() {
-  try {
-    const raw = localStorage.getItem(LOC_CACHE_KEY);
-    if (!raw) return null;
-    const loc = JSON.parse(raw);
-    if (!Number.isFinite(loc.ts) || Date.now() - loc.ts > LOC_CACHE_TTL) return null;
-    return normalizeLocation(loc);
-  } catch (e) { return null; }
-}
-function cacheLoc(loc) {
-  const normalized = normalizeLocation(loc);
-  if (!normalized) return;
-  try { localStorage.setItem(LOC_CACHE_KEY, JSON.stringify({ ...normalized, ts: Date.now() })); } catch (e) {}
-}
-
 // Resolve one coordinate snapshot without crossing native and browser permission models.
-async function getCurrentCoordinates(nativeBridge = window.WavelengthNative, browserGeolocation = navigator.geolocation, allowPrompt = true) {
+async function getCurrentCoordinates(nativeBridge = window.WavelengthNative, browserGeolocation = navigator.geolocation, allowPrompt = true, observePermission = null, requestIsCurrent = () => true) {
   if (nativeBridge?.isNative) {
-    if (getCurrentCoordinates.nativePermissionDenied === true) return null;
     const geolocation = nativeBridge.geolocation;
     if (!geolocation) return null;
     try {
       let permission = await geolocation.checkPermissions();
       const granted = value => value?.location === 'granted' || value?.coarseLocation === 'granted';
       if (!granted(permission)) {
-        if (!allowPrompt) return null;
+        if (!allowPrompt || !requestIsCurrent() || getCurrentCoordinates.nativePermissionDenied === true) return null;
         permission = await geolocation.requestPermissions({ permissions:['coarseLocation'] });
       }
-      if (!granted(permission)) {
-        getCurrentCoordinates.nativePermissionDenied = true;
-        return null;
-      }
+      if (!granted(permission)) { getCurrentCoordinates.nativePermissionDenied = true; return null; }
+      if (!requestIsCurrent()) return null;
       const position = await geolocation.getCurrentPosition({
         enableHighAccuracy:false,
         timeout:6000,
         maximumAge:300000,
       });
+      if (!requestIsCurrent() || (!allowPrompt && !granted(await geolocation.checkPermissions()))) return null;
       return normalizeLocation({ lat:position?.coords?.latitude, lon:position?.coords?.longitude, city:'' });
     } catch (e) {
       return null;
     }
   }
+  let permission;
   if (!allowPrompt) {
     try {
-      const permission = await navigator.permissions?.query({ name:'geolocation' });
+      permission = await navigator.permissions?.query({ name:'geolocation' });
+      if (permission) observePermission?.(permission);
       if (permission?.state !== 'granted') return null;
     } catch (error) {
       return null;
     }
   }
   return new Promise(resolve => {
-    if (getCurrentCoordinates.browserPermissionDenied === true) { resolve(null); return; }
-    if (!browserGeolocation) { resolve(null); return; }
+    if (!browserGeolocation || (allowPrompt && getCurrentCoordinates.browserPermissionDenied === true)) { resolve(null); return; }
     try {
+      if (!requestIsCurrent()) { resolve(null); return; }
       browserGeolocation.getCurrentPosition(
-        position => resolve(normalizeLocation({
+        position => resolve(!requestIsCurrent() || (!allowPrompt && permission.state !== 'granted') ? null : normalizeLocation({
           lat:position?.coords?.latitude,
           lon:position?.coords?.longitude,
           city:'',
         })),
         error => {
-          if (error && error.code === error.PERMISSION_DENIED) getCurrentCoordinates.browserPermissionDenied = true;
+          if (allowPrompt && error?.code === 1) getCurrentCoordinates.browserPermissionDenied = true;
           resolve(null);
         },
         { timeout:6000, maximumAge:300000 }
@@ -6295,44 +6429,16 @@ async function getCurrentCoordinates(nativeBridge = window.WavelengthNative, bro
 }
 
 // Resolve the user's actual location. Denial or failure stays location-neutral.
-function getLocation() {
-  if (typeof readStarterWeather === 'function') {
-    const preference = readStarterWeather();
-    if (preference !== null) {
-      if (preference !== 'on') return Promise.resolve(null);
-      const revision = starterWeatherRevision;
-      // Managed profiles do not reuse old coordinates or send them for reverse geocoding.
-      return getCurrentCoordinates(window.WavelengthNative, navigator.geolocation, false).then(coordinates => {
-        if (revision !== starterWeatherRevision || readStarterWeather() !== 'on') return null;
-        if (!coordinates) clearStarterWeatherData();
-        return coordinates;
-      });
-    }
-  }
-  const cached = cachedLoc();
-  if (cached) return Promise.resolve(cached);
-  // Automatic weather refresh may reuse an existing grant, never request one.
-  return getCurrentCoordinates(window.WavelengthNative, navigator.geolocation, false).then(coordinates => {
-    if (!coordinates) return null;
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), ENVIRONMENT_REQUEST_TIMEOUT_MS);
-    return fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${coordinates.lat}&longitude=${coordinates.lon}&localityLanguage=en`, { signal:controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error('Reverse-geocode request failed');
-        return response.json();
-      })
-      .then(data => {
-        const city = typeof (data.locality || data.city) === 'string' ? (data.locality || data.city).trim() : '';
-        const location = { ...coordinates, city };
-        cacheLoc(location);
-        return location;
-      })
-      .catch(() => {
-        cacheLoc(coordinates);
-        return coordinates;
-      })
-      .finally(() => clearTimeout(timeoutId));
-  });
+async function getLocation() {
+  if (readStarterWeather() !== 'on') return null;
+  const revision = starterWeatherRevision;
+  const requestIsCurrent = () => revision === starterWeatherRevision && readStarterWeather() === 'on';
+  const coordinates = await getCurrentCoordinates(window.WavelengthNative, navigator.geolocation, false, permission => {
+    if (requestIsCurrent()) observeStarterWeatherPermission(permission);
+  }, requestIsCurrent);
+  if (!requestIsCurrent()) return null;
+  if (!coordinates) clearStarterWeatherData();
+  return coordinates;
 }
 
 function fmtClock(isoStr) {
@@ -6599,6 +6705,12 @@ function getFreshEnvironmentalSnapshot(data, now) {
   if (Object.hasOwn(snapshot, 'weatherObservedAt') && !isFreshObservedAt(snapshot.weatherObservedAt)) {
     ['uv','feel','isDay','sunrise','sunset','weatherObservedAt'].forEach(key => { delete snapshot[key]; });
   }
+  if (Object.hasOwn(snapshot, 'daylightObservedAt')) {
+    const fields = Array.isArray(snapshot.daylightFields) ? snapshot.daylightFields : [];
+    for (const field of ['isDay','sunrise','sunset']) {
+      if (!isFreshObservedAt(snapshot.daylightObservedAt) || !fields.includes(field)) delete snapshot[field];
+    }
+  }
   if (Object.hasOwn(snapshot, 'aqiObservedAt') && !isFreshObservedAt(snapshot.aqiObservedAt)) {
     ['aqi','aqiObservedAt'].forEach(key => { delete snapshot[key]; });
   }
@@ -6796,6 +6908,13 @@ function getHabitRecommendationFit(habit, date, data, preferenceWindow = null) {
       minute + date.getSeconds() / 60 + date.getMilliseconds() / 60000 + context.duration > (end ?? 1440)) {
     return { eligible:false, reason:'duration-short', phase:'unavailable', nextBoundary:null };
   }
+  const isDay = getDaylightState(date, snapshot);
+  const sunset = parseDisplayClockMinutes(snapshot.sunset);
+  const pastSunset = sunset !== null && minute >= sunset;
+  // Unknown is not daylight. A partial sunset can rule out daylight, not prove it.
+  if (context.daylight === 'required' && isDay === null && !pastSunset) {
+    return { eligible:false, reason:'daylight-unverified', phase:'unavailable', nextBoundary:null };
+  }
   const rhythm = normalizeRhythmConfig(habit?.rhythm);
   const aqi = Number.isFinite(snapshot.aqi) && snapshot.aqi >= 0 ? snapshot.aqi : null;
   const airReason = aqi !== null && aqi > 100 && aqi <= 150
@@ -6811,10 +6930,8 @@ function getHabitRecommendationFit(habit, date, data, preferenceWindow = null) {
       (context.transparent === true && (context.purpose === 'exposure' || rhythm?.type === 'aqi-below') || rhythm?.type === 'aqi-below' && supportsAirReason)) {
     return { eligible:false, reason:airReason, phase:'unavailable', nextBoundary:null, aqi };
   }
-  const isDay = getDaylightState(date, snapshot);
-  const sunset = parseDisplayClockMinutes(snapshot.sunset);
   // A partial forecast can still say it is daytime after a known sunset.
-  if (context.daylight === 'required' && (isDay === false || sunset !== null && minute >= sunset)) {
+  if (context.daylight === 'required' && (isDay === false || pastSunset)) {
     return { eligible:false, reason:'dark', phase:'unavailable', nextBoundary:futureSunrise };
   }
   const duration = Number.isInteger(context.duration) && context.duration > 0 ? context.duration : null;
@@ -6901,6 +7018,9 @@ function authoredCueSelectionSourceDeadlines(habit, date, data, preferenceWindow
   const withoutWeather = { ...snapshot };
   ['uv','feel','isDay','sunrise','sunset','weatherObservedAt'].forEach(key => { delete withoutWeather[key]; });
   if (changesFit(withoutWeather)) addSource(snapshot.weatherObservedAt);
+  const withoutDaylight = { ...snapshot };
+  ['isDay','sunrise','sunset'].forEach(key => { delete withoutDaylight[key]; });
+  if (changesFit(withoutDaylight)) addSource(snapshot.daylightObservedAt ?? snapshot.weatherObservedAt);
   const withoutAqi = { ...snapshot };
   ['aqi','aqiObservedAt'].forEach(key => { delete withoutAqi[key]; });
   if (changesFit(withoutAqi)) addSource(snapshot.aqiObservedAt);
@@ -6931,9 +7051,13 @@ function getNextWaveRefreshDelay(habits, date, data, preferenceWindows = null) {
   const elapsedMs = ((minute * 60 + date.getSeconds()) * 1000) + date.getMilliseconds();
   const boundaries = [];
   const authoredDelays = [];
-  const snapshot = data && typeof data === 'object' ? data : {};
+  const snapshot = typeof getFreshEnvironmentalSnapshot === 'function' ? getFreshEnvironmentalSnapshot(data, date)
+    : data && typeof data === 'object' ? data : {};
   const sunrise = parseDisplayClockMinutes(snapshot.sunrise);
   const sunset = parseDisplayClockMinutes(snapshot.sunset);
+  const daylightAge = date.getTime() - (snapshot.daylightObservedAt ?? snapshot.weatherObservedAt);
+  const daylightExpiry = Number.isFinite(daylightAge) && daylightAge >= 0 && daylightAge <= FORECAST_COPY_MAX_AGE_MS
+    ? FORECAST_COPY_MAX_AGE_MS - daylightAge : null;
   (Array.isArray(habits) ? habits : []).forEach(habit => {
     if (habit.authoredCue === true && typeof getAuthoredHabitCueState === 'function') {
       const cue = getAuthoredHabitCueState(habit.rhythm, habit.authoredCueSetting, date, snapshot);
@@ -6955,6 +7079,9 @@ function getNextWaveRefreshDelay(habits, date, data, preferenceWindows = null) {
     if (context.authoredDuration === true && duration !== null) {
       const cutoffMs = ((Number.isInteger(context.end) ? context.end : 1440) - duration) * 60000;
       if (cutoffMs >= elapsedMs) authoredDelays.push(Math.max(50, cutoffMs - elapsedMs + 1));
+    }
+    if (context.daylight === 'required' && daylightExpiry !== null && isHabitScheduledOn(habit, date)) {
+      authoredDelays.push(daylightExpiry + 50);
     }
     if (context.daylight === 'required' && duration !== null && sunset !== null) {
       const durationBoundary = sunset - duration;
@@ -7035,8 +7162,11 @@ function isNextWaveProgressCueActive(progressCue, now = new Date()) {
     age >= 0 && age <= 60 * 60 * 1000;
 }
 
+const nextUpExplanation = new WeakMap();
+
 function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, completionCue = null, preferenceWindows = null, progressCue = null, selection = null) {
   const widgetTiming = typeof widgetRecommendationTiming === 'undefined' ? null : widgetRecommendationTiming;
+  const explanations = typeof nextUpExplanation === 'undefined' ? null : nextUpExplanation;
   habits = habits.map(habit => habit.context?.transparent === true ? habit :
     { ...habit, context:getEffectiveRecommendationContext(habit, preferenceWindows?.[habit.id]) });
   doneByDate = doneByDate || {};
@@ -7103,7 +7233,8 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     ? FORECAST_COPY_MAX_AGE_MS
     : 90 * 60 * 1000;
   const sourceDeadlines = [];
-  const hasObservedDaylight = Number.isFinite(snapshot.weatherObservedAt) &&
+  const daylightObservedAt = snapshot.daylightObservedAt ?? snapshot.weatherObservedAt;
+  const hasObservedDaylight = Number.isFinite(daylightObservedAt) &&
     (snapshot.isDay === true || snapshot.isDay === false || snapshot.isDay === 1 || snapshot.isDay === 0 ||
       parseDisplayClockMinutes(snapshot.sunrise) !== null || parseDisplayClockMinutes(snapshot.sunset) !== null);
   const daylightSourceHabits = hasObservedDaylight ? openHabits.filter(habit => {
@@ -7111,7 +7242,7 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     if (!context || context.recommend === false || context.daylight !== 'required') return false;
     return !Number.isInteger(context.end) || currentMinute < context.end;
   }) : [];
-  if (daylightSourceHabits.length) sourceDeadlines.push(snapshot.weatherObservedAt + sourceFreshnessWindow);
+  if (daylightSourceHabits.length) sourceDeadlines.push(daylightObservedAt + sourceFreshnessWindow);
   const hasObservedAqi = Number.isFinite(snapshot.aqiObservedAt) && Number.isFinite(snapshot.aqi) && snapshot.aqi >= 0;
   const aqiSourceHabits = hasObservedAqi ? openHabits.filter(habit => {
     const context = getEffectiveRecommendationContext(habit, preferenceWindows?.[habit.id]);
@@ -7128,7 +7259,7 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     if (selectedHabit?.authoredCue === true) {
       Object.defineProperty(suggestion, 'authoredCue', { value:true, enumerable:false });
       applicableSources.length = 0;
-      if (daylightSourceHabits.some(habit => habit.id !== selectedHabit.id)) applicableSources.push(snapshot.weatherObservedAt + sourceFreshnessWindow);
+      if (daylightSourceHabits.some(habit => habit.id !== selectedHabit.id)) applicableSources.push(daylightObservedAt + sourceFreshnessWindow);
       if (aqiSourceHabits.some(habit => habit.id !== selectedHabit.id)) applicableSources.push(snapshot.aqiObservedAt + sourceFreshnessWindow);
       if (typeof authoredCueSelectionSourceDeadlines === 'function') {
         applicableSources.push(...authoredCueSelectionSourceDeadlines(
@@ -7155,7 +7286,54 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     }
     return suggestion;
   };
-  const result = (habit, reason, eyebrow, detail, boundaryAt = boundaryForHabit(habit)) => {
+  // UI-only provenance from the winning branch, not the later display copy.
+  const tiedPicks = new Set();
+  const whyClock = minute => {
+    const hour = Math.floor(minute / 60) % 24;
+    return `${hour % 12 || 12}:${String(minute % 60).padStart(2,'0')} ${hour < 12 ? 'AM' : 'PM'}`;
+  };
+  const whyReason = (habit, reason, context) => {
+    switch (reason) {
+      case 'window-closing': {
+        const { end, duration } = context || {};
+        if (!Number.isInteger(end)) return 'The time to do this habit is running out.';
+        if (context.authoredDuration === true && Number.isInteger(duration) && duration > 0) {
+          return `Start by ${whyClock(end - duration)} to allow ${duration} ${duration === 1 ? 'minute' : 'minutes'} before the ${whyClock(end)} deadline.`;
+        }
+        return `This habit’s window closes at ${whyClock(end)}.`;
+      }
+      case 'daylight-closing': {
+        const sunset = parseDisplayClockMinutes(snapshot.sunset);
+        const duration = context?.duration;
+        return Number.isInteger(sunset) && Number.isInteger(duration) && duration > 0
+          ? `Start before ${whyClock(sunset - duration)} to allow ${duration} ${duration === 1 ? 'minute' : 'minutes'} before sunset.`
+          : 'The remaining daylight is getting short.';
+      }
+      case 'ideal-now': return 'This is within the habit’s preferred time.';
+      case 'still-fits': return 'The preferred time has passed, but this still fits today.';
+      case 'late-form': return 'This habit can still fit later in the day.';
+      case 'available-now': return Number.isInteger(context?.idealStart) && currentMinute < context.idealStart
+        ? 'The preferred time is later, but this habit is available now.' : 'It’s scheduled for today and still open.';
+      case 'aqi-adapt': return 'Air quality triggered this habit’s indoor alternative.';
+      case 'after-dark-adapt': return 'It’s dark now, so the indoor alternative fits better.';
+      case 'low-light-adapt': return 'There isn’t enough daylight left, so the indoor alternative fits better.';
+      case 'sunrise-light': return 'This habit’s sunrise cue is active.';
+      case 'sunset-rhythm': return snapshot.sunset ? 'This habit’s sunset cue is active.' : 'This habit’s evening cue is active.';
+      case 'uv-protect': return 'The UV reading reached this habit’s cue level.';
+      case 'aqi-opportunity': return 'Air quality is within this habit’s cue limit.';
+      case 'heat-hydrate':
+      case 'cue-active': {
+        const rhythm = normalizeRhythmConfig(habit.rhythm);
+        if (Number.isFinite(snapshot.feel) && ['temp-above','temp-below'].includes(rhythm?.type)) {
+          const direction = rhythm.type === 'temp-above' ? 'above' : 'below';
+          return `Feels like ${snapshot.feel}°F, ${direction} this habit’s ${rhythm.threshold}°F cue.`;
+        }
+        return 'A condition matched this habit’s suggestion cue.';
+      }
+      default: return null;
+    }
+  };
+  const result = (habit, reason, eyebrow, detail, boundaryAt = boundaryForHabit(habit), winningReason = null) => {
     const suggestion = withPostFitMetadata({
       habitId:habit.id,
       category:habit.cat,
@@ -7168,6 +7346,11 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
       action:'View habit',
     }, boundaryAt, reason !== 'window-closing' && reason !== 'daylight-closing');
     const context = getEffectiveRecommendationContext(habit, preferenceWindows?.[habit.id]);
+    if (explanations) {
+      const why = winningReason || whyReason(habit, reason, context);
+      if (why) explanations.set(suggestion, tiedPicks.has(habit.id)
+        ? `${why} Other habits fit equally well. Favorable gives them turns.` : why);
+    }
     // Only retain an ordinary, independently eligible habit. Even generic
     // outdoor/solar copy can hide safety or authored cue dependencies.
     if (widgetTiming && ['ideal-now', 'still-fits', 'late-form', 'available-now'].includes(reason) &&
@@ -7186,8 +7369,12 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     return suggestion;
   };
   const eligibleHabits = openHabits.filter(habit => fitById.get(habit.id).eligible);
-  const pickPeers = peers => peers.length > 1 && selection
-    ? selection.choose(peers) : peers[0] || null;
+  const pickPeers = peers => {
+    if (peers.length < 2 || !selection) return peers[0] || null;
+    const picked = selection.choose(peers);
+    if (picked) tiedPicks.add(picked.id);
+    return picked;
+  };
   const bestBy = (peers, rank) => {
     const ranks = peers.map(rank);
     const best = Math.min(...ranks);
@@ -7217,7 +7404,7 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
               currentMinute + date.getSeconds() / 60 + date.getMilliseconds() / 60000 + cueContext.duration >
                 (Number.isInteger(cueContext.end) ? cueContext.end : 1440)) return false;
           const cueConfig = habit.context?.completionCue || {};
-          return habit.context?.transparent === true || cueConfig.requiresEligibility
+          return habit.context?.transparent === true || cueConfig.requiresEligibility || cueContext?.daylight === 'required'
             ? eligibleHabits.includes(habit) : true;
         })
       : [];
@@ -7230,8 +7417,13 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     const detail = completionCueHabit.context?.transparent !== true && typeof cueConfig.detail === 'string'
       ? cueConfig.detail.replace('{source}', sourceLabel)
       : `${sourceLabel} is done. A good moment for ${completionCueHabit.text}.`;
+    const completed = new Date(completionCue.completedAt);
+    const when = whyClock(completed.getHours() * 60 + completed.getMinutes());
+    const linkedLabel = habits.find(h => h.id === completionCue.habitId)?.text || completionCue.sourceLabel;
+    const winningReason = linkedLabel ? `“${linkedLabel}” was completed at ${when} and is linked to this habit.`
+      : `A related habit was completed at ${when}.`;
     return result(completionCueHabit, 'completion-cue', eyebrow, detail,
-      Number(completionCue.completedAt) + 15 * 60 * 1000);
+      Number(completionCue.completedAt) + 15 * 60 * 1000, winningReason);
   };
   const adaptiveCandidates = openHabits.map(habit => ({
     habit,
@@ -7283,8 +7475,11 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
 
   const quietResult = () => {
     const noun = openHabits.length === 1 ? 'habit' : 'habits';
+    const detail = openHabits.some(habit => fitById.get(habit.id)?.reason === 'daylight-unverified')
+      ? 'Daylight couldn’t be verified. You can still log your habits.'
+      : `You still have ${openHabits.length} ${noun} open today.`;
     return withPostFitMetadata(
-      { habitId:null, category:null, icon:'○', reason:'not-timely', eyebrow:'A quiet moment', title:'Nothing stands out right now.', detail:`You still have ${openHabits.length} ${noun} open today.`, action:null },
+      { habitId:null, category:null, icon:'○', reason:'not-timely', eyebrow:'A quiet moment', title:'Nothing stands out right now.', detail, action:null },
       globalHabitBoundary,
     );
   };
@@ -7295,11 +7490,13 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
 
   const hour = date.getHours();
   const minute = hour * 60 + date.getMinutes();
-  const forecastResult = habit => {
+  const forecastResult = (habit, baseResult) => {
     if (!habit || !['exposure','protection'].includes(habit.context?.purpose) || typeof getForecastAwareOutdoorSuggestion !== 'function') return null;
     const suggestion = getForecastAwareOutdoorSuggestion(habit,date,snapshot,preferenceWindows?.[habit.id]);
     if(!suggestion)return null;
     const visible=result(habit,suggestion.reason,suggestion.eyebrow,suggestion.detail);
+    const why = explanations?.get(baseResult);
+    if (why) explanations.set(visible, why);
     const evidence = suggestion.forecastEvidence;
     if (evidence) {
       // A validated source can still describe an elapsed interval. A comparison
@@ -7313,7 +7510,7 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     }
     return visible;
   };
-  const withForecastCopy = (baseResult, habit) => baseResult.reason === 'uv-protect' ? baseResult : forecastResult(habit) || baseResult;
+  const withForecastCopy = (baseResult, habit) => baseResult.reason === 'uv-protect' ? baseResult : forecastResult(habit, baseResult) || baseResult;
   const cuePriority = habit => habit.context?.purpose === 'protection' ? 0 :
     ({sunrise:1,'aqi-below':2,'temp-above':3,'temp-below':3,sunset:4}[habit.rhythm?.type] ?? 5);
   const favored = [];
@@ -7495,6 +7692,26 @@ function trackNextUpDisplay(now, selection, suggestion, title, action, home) {
   else observe();
 }
 
+function renderNextUpExplanation(suggestion) {
+  const button = document.getElementById('nextUpWhyButton');
+  const panel = document.getElementById('nextUpWhyPanel');
+  const why = nextUpExplanation.get(suggestion);
+  const available = Boolean(suggestion.habitId && why);
+  const expanded = available && button.dataset.habitId === suggestion.habitId && button.getAttribute('aria-expanded') === 'true';
+  if (!available && (document.activeElement === button || panel.contains(document.activeElement))) {
+    document.getElementById('nextWaveCard').focus({ preventScroll:true });
+  } else if (!expanded && panel.contains(document.activeElement)) {
+    button.focus({ preventScroll:true });
+  }
+  button.dataset.habitId = available ? suggestion.habitId : '';
+  button.hidden = !available;
+  button.setAttribute('aria-expanded', String(expanded));
+  panel.hidden = !expanded;
+  const text = available ? why : '';
+  const explanation = document.getElementById('nextUpWhyText');
+  if (explanation.textContent !== text) explanation.textContent = text;
+}
+
 function renderNextWave(now = new Date()) {
   const preferenceWindows = getPreferenceWindowsMap(HABITS);
   const selection = createNextUpSelection(now);
@@ -7518,6 +7735,8 @@ function renderNextWave(now = new Date()) {
   action.hidden = !suggestion.action;
   action.textContent = suggestion.action || '';
   action.dataset.habitId = suggestion.habitId || '';
+  renderNextUpExplanation(suggestion);
+  renderNextUpTracking(suggestion, now);
   const home = document.getElementById('homeView');
   const homeVisible = !home.hidden;
   trackNextUpDisplay(now, selection, suggestion, title, action, home);
@@ -7529,6 +7748,96 @@ function renderNextWave(now = new Date()) {
   }
   publishWidgetSnapshot(now, suggestion);
   scheduleNextWaveContextRefresh(now);
+}
+
+let nextUpUndo = null;
+let nextUpPressedHabitId = null;
+let nextUpSpaceHabitId = null;
+let nextUpStorageConflict = false;
+let backupStorageConflict = false;
+
+function canWriteNextUpTracking() {
+  try {
+    return !nextUpStorageConflict && localStorage.getItem(IMPORT_JOURNAL_KEY) === null &&
+      localStorage.getItem(STORAGE_KEY) === JSON.stringify(state);
+  } catch { return false; }
+}
+
+function getCurrentTrackingWriteBase() {
+  try {
+    if (nextUpStorageConflict || localStorage.getItem(IMPORT_JOURNAL_KEY) !== null) return null;
+    const savedState = localStorage.getItem(STORAGE_KEY);
+    const savedHistory = localStorage.getItem(INSIGHT_STORAGE_KEY);
+    if (savedState !== JSON.stringify(state)) return null;
+    const habits = ALL_HABITS.length ? ALL_HABITS : DEFAULT_HABITS;
+    const normalize = value => normalizeInsightHistoryAgainstState(normalizeInsightHistory(value, habits, false), state, false);
+    if (JSON.stringify(normalize(savedHistory === null ? null : JSON.parse(savedHistory))) !== JSON.stringify(normalize(insightHistory))) return null;
+    return new Map([[STORAGE_KEY, savedState], [INSIGHT_STORAGE_KEY, savedHistory]]);
+  } catch { return null; }
+}
+
+function getNextUpUndo(now) {
+  const entry = nextUpUndo;
+  return entry && !nextUpStorageConflict && entry.savedState === state && entry.clock === getLocalClockSignature(now) &&
+    state.done?.[dateKey(now)]?.[entry.id] === true &&
+    insightHistory.days?.[dateKey(now)]?.completions?.[entry.id] === entry.completedAt ? entry : null;
+}
+
+function renderNextUpTracking(suggestion, now) {
+  const mark = document.getElementById('nextWaveComplete');
+  const undo = document.getElementById('nextUpUndo');
+  const feedback = document.getElementById('nextUpCompletion');
+  const status = document.getElementById('nextUpCompletionStatus');
+  const before = document.activeElement;
+  const entry = nextUpUndo = getNextUpUndo(now);
+  const habit = suggestion?.action && !nextUpStorageConflict ? HABITS.find(h => h.id === suggestion.habitId) : null;
+  const canMark = Boolean(habit && normalizeMeasurementConfig(habit).type === 'check');
+  const oldMarkedId = mark.dataset.habitId;
+  mark.hidden = !canMark;
+  mark.dataset.habitId = canMark ? habit.id : '';
+  if (oldMarkedId !== mark.dataset.habitId) nextUpSpaceHabitId = null;
+  mark.setAttribute('aria-label', canMark ? `Mark done: ${habit.text}` : 'Mark done');
+  feedback.hidden = undo.hidden = !entry;
+  undo.setAttribute('aria-label', entry ? `Undo completion: ${entry.label}` : 'Undo');
+  const message = entry ? `Completed: ${entry.label}` : '';
+  if (status.textContent !== message) status.textContent = message;
+  if ((before === mark && oldMarkedId !== mark.dataset.habitId) || (before === undo && !entry)) {
+    const next = entry ? undo : canMark ? mark : document.getElementById('nextWaveCard');
+    next.focus({ preventScroll:true });
+    next.scrollIntoView({block:'nearest'});
+  }
+}
+
+function completeNextUpHabit(event) {
+  const mark = event.currentTarget;
+  const id = mark.dataset.habitId;
+  if (mark.hidden || !id || event.detail > 1 || (event.detail > 0 && id !== nextUpPressedHabitId)) return;
+  const now = new Date();
+  if (!ensureCurrentRenderedDate(now)) return;
+  if (!canWriteNextUpTracking()) {
+    showToast('Saved data changed. Reopen Favorable before marking this habit.');
+    return;
+  }
+  // Revalidate the painted habit, not whatever new suggestion might replace it.
+  const current = getNextWaveSuggestion(HABITS, state.done, state.progress, now, rhythmWeatherData,
+    recentCompletionCue, getPreferenceWindowsMap(HABITS), recentNextWaveProgressCue, createNextUpSelection(now));
+  if (current.habitId !== id || !current.action) {
+    renderNextWave(now);
+    return;
+  }
+  applyCheckOnceHabit(id, true, now, { offerUndo:true });
+}
+
+function undoNextUpHabit() {
+  const now = new Date();
+  if (!ensureCurrentRenderedDate(now)) return;
+  const entry = getNextUpUndo(now);
+  if (!entry) return;
+  if (!canWriteNextUpTracking()) {
+    showToast('Saved data changed. Use the habit list after reopening Favorable.');
+    return;
+  }
+  applyCheckOnceHabit(entry.id, false, now, { undo:entry });
 }
 
 function focusNextWaveHabit() {
@@ -7554,6 +7863,54 @@ function focusNextWaveHabit() {
     target.classList.add('next-wave-focus');
     setTimeout(() => target.classList.remove('next-wave-focus'), 1400);
   });
+}
+
+let pendingWidgetDiscardLink = null;
+function applyWidgetHabitLink(link, now = new Date()) {
+  if (document.getElementById('habitDiscardDialog').open) {
+    pendingWidgetDiscardLink = link;
+    return;
+  }
+  const id = link?.habitId;
+  const expiry = link?.expiresAt;
+  if (typeof id !== 'string' || link.dayKey !== dateKey(now) || !Number.isSafeInteger(expiry) || expiry * 1000 <= +now || expiry * 1000 > +now + 26 * 3_600_000 || !ensureCurrentRenderedDate(now)) {
+    return navigatePrimaryView('home');
+  }
+  const habit = getScheduledHabits(HABITS, now).find(item => item.id === id);
+  const day = dateKey(now);
+  if (!habit || isHabitProgressComplete(habit, getHabitProgress(state.done[day] || {}, state.progress?.[day] || {}, habit))) {
+    return navigatePrimaryView('home');
+  }
+  navigatePrimaryView('home', () => revealWidgetHabit(id, expiry, link.dayKey));
+}
+
+function revealWidgetHabit(id, expiry, linkDay) {
+  const now = new Date();
+  if (linkDay !== dateKey(now) || expiry * 1000 <= +now || !ensureCurrentRenderedDate(now)) return;
+  const habit = getScheduledHabits(HABITS, now).find(item => item.id === id);
+  const day = dateKey(now);
+  if (!habit || isHabitProgressComplete(habit, getHabitProgress(state.done[day] || {}, state.progress?.[day] || {}, habit))) return;
+  currentCat = habit.cat;
+  document.querySelectorAll('.cat-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.cat === currentCat));
+  revealActiveCategoryTab();
+  renderHabits(now);
+  requestAnimationFrame(() => {
+    const target = [...document.querySelectorAll('#habitList .habit[data-id]')].find(row => row.dataset.id === id);
+    if (!target || currentActiveView !== 'home') return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll:true });
+    target.scrollIntoView({ behavior:'instant', block:'center' });
+    target.classList.add('next-wave-focus');
+    setTimeout(() => target.classList.remove('next-wave-focus'), 1400);
+  });
+}
+
+async function receiveWidgetHabitLink() {
+  if (document.documentElement.dataset.favorableBoot !== 'tracker') return;
+  try {
+    const pending = await window.WavelengthNative?.widgets?.takeHabitLink?.();
+    if (pending?.link) applyWidgetHabitLink(pending.link);
+  } catch { /* An unavailable native bridge doesn't affect ordinary navigation. */ }
 }
 
 let rhythmWeatherData = null;
@@ -7595,14 +7952,18 @@ function setRecentCompletionCue(habitId, now = new Date()) {
     }
     return false;
   }
+  installRecentCompletionCue({ habitId, dateKey:dateKey(now), completedAt:now.getTime() }, now);
+  return true;
+}
+
+function installRecentCompletionCue(cue, now) {
   clearRecentCompletionCue();
-  recentCompletionCue = { habitId, dateKey:dateKey(now), completedAt:now.getTime() };
+  recentCompletionCue = cue;
   completionCueTimer = setTimeout(() => {
     recentCompletionCue = null;
     completionCueTimer = null;
     renderNextWave(new Date());
-  }, COMPLETION_CUE_WINDOW_MS + 50);
-  return true;
+  }, Math.max(0, cue.completedAt + COMPLETION_CUE_WINDOW_MS - now.getTime()) + 50);
 }
 
 function shouldRefreshEnvironmentalData(data, now, readyGeneration, generation) {
@@ -7628,8 +7989,9 @@ function renderInsights(now = new Date()) {
   const activeDateKey = dateKey(now);
   const activeLocalClockSignature = getLocalClockSignature(now);
   rhythmWeatherReadyGeneration = -1;
-  rhythmWeatherController = new AbortController();
-  const timeoutId = setTimeout(() => rhythmWeatherController.abort(), ENVIRONMENT_REQUEST_TIMEOUT_MS);
+  const controller = rhythmWeatherController = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), ENVIRONMENT_REQUEST_TIMEOUT_MS);
+  const consentIsCurrent = () => typeof readStarterWeather !== 'function' || readStarterWeather() === 'on';
   refreshRhythmAnchorLabels(now);
   renderNextWave(now);
 
@@ -7637,11 +7999,11 @@ function renderInsights(now = new Date()) {
     try {
       const loc = await getLocation();
       if (generation !== rhythmWeatherGeneration || activeDateKey !== dateKey(new Date()) || activeLocalClockSignature !== getLocalClockSignature(new Date()) ||
-          (typeof readStarterWeather === 'function' && readStarterWeather() === 'off')) return;
+          !consentIsCurrent() || controller.signal.aborted) return;
       if (!loc) throw new Error('Location unavailable');
       let weatherReceivedAt = null;
       const requestJson = async (url, onReceived) => {
-        const response = await fetch(url, { signal:rhythmWeatherController.signal });
+        const response = await fetch(url, { signal:controller.signal });
         if (!response.ok) throw new Error('Environmental request failed');
         const data = await response.json();
         if (onReceived) onReceived(Date.now());
@@ -7650,7 +8012,7 @@ function renderInsights(now = new Date()) {
       const forecastRequest = requestJson(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=apparent_temperature,uv_index,is_day&daily=sunrise,sunset&hourly=apparent_temperature,uv_index,is_day,precipitation_probability&forecast_days=2&timezone=auto&temperature_unit=fahrenheit`, receivedAt => { weatherReceivedAt = receivedAt; });
       const aqiRequest = requestJson(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat}&longitude=${loc.lon}&current=us_aqi&hourly=us_aqi&forecast_days=2&timezone=auto`);
       const [forecastResult, aqiResult] = await Promise.allSettled([forecastRequest, aqiRequest]);
-      if (generation !== rhythmWeatherGeneration || activeDateKey !== dateKey(new Date()) || activeLocalClockSignature !== getLocalClockSignature(new Date())) return;
+      if (generation !== rhythmWeatherGeneration || !consentIsCurrent() || activeDateKey !== dateKey(new Date()) || activeLocalClockSignature !== getLocalClockSignature(new Date())) return;
 
       const settledAt = Date.now();
       const weatherData = forecastResult.status === 'fulfilled' ? forecastResult.value : null;
@@ -7674,6 +8036,16 @@ function renderInsights(now = new Date()) {
             rhythmUpdate.authoredCueSources = authoredUpdate.authoredCueSources || {};
           }
           rhythmUpdate.weatherObservedAt = Date.now();
+          const daylightFields = ['isDay','sunrise','sunset'].filter(field => Object.hasOwn(rhythmUpdate, field));
+          // Keep legacy and authored weather values intact, but never use the
+          // temperature stamp (or a mixed set of solar values) to prove daylight.
+          if (daylightFields.length) {
+            rhythmUpdate.daylightObservedAt = weatherReceivedAt ?? rhythmUpdate.weatherObservedAt;
+            rhythmUpdate.daylightFields = daylightFields;
+          } else if (!Object.hasOwn(rhythmWeatherData || {}, 'daylightObservedAt')) {
+            rhythmUpdate.daylightObservedAt = rhythmWeatherData?.weatherObservedAt ?? null;
+            rhythmUpdate.daylightFields = ['isDay','sunrise','sunset'].filter(field => Object.hasOwn(rhythmWeatherData || {}, field));
+          }
           updateRhythmAnchors(rhythmUpdate, now);
         }
       }
@@ -7707,14 +8079,17 @@ function renderInsights(now = new Date()) {
       rhythmWeatherData = mergeRhythmWeatherData(rhythmWeatherData, { refreshFailedAt:Date.now() });
     } finally {
       clearTimeout(timeoutId);
-      if (generation === rhythmWeatherGeneration) {
-        refreshRhythmAnchorLabels(new Date());
-        renderNextWave(new Date());
-      }
       if (rhythmWeatherRefreshPromise === refreshPromise) rhythmWeatherRefreshPromise = null;
+      if (generation === rhythmWeatherGeneration) {
+        const refreshNow = new Date();
+        refreshRhythmAnchorLabels(refreshNow);
+        renderNextWave(refreshNow);
+        if (typeof renderAdaptiveInsights === 'function') renderAdaptiveInsights(refreshNow);
+      }
     }
   })();
   rhythmWeatherRefreshPromise = refreshPromise;
+  if (typeof renderAdaptiveInsights === 'function') renderAdaptiveInsights(now);
   return rhythmWeatherRefreshPromise;
 }
 
@@ -8901,6 +9276,21 @@ function saveInsightHistory(now = new Date()) {
   localStorage.setItem(INSIGHT_STORAGE_KEY, JSON.stringify(insightHistory));
 }
 
+let conditionStatusTimer = null;
+
+function getConditionCollectionStatus(now) {
+  if (readStarterWeather() !== 'on') return { mode:'off' };
+  const snapshot = getFreshEnvironmentalSnapshot(rhythmWeatherData, now);
+  const sources = [];
+  if (Number.isFinite(snapshot.weatherObservedAt) && (Number.isFinite(snapshot.feel) ||
+      Number.isFinite(snapshot.uv) || parseDisplayClockMinutes(snapshot.sunrise) !== null || parseDisplayClockMinutes(snapshot.sunset) !== null)) {
+    sources.push(snapshot.weatherObservedAt);
+  }
+  if (Number.isFinite(snapshot.aqiObservedAt) && Number.isFinite(snapshot.aqi)) sources.push(snapshot.aqiObservedAt);
+  if (sources.length) return { mode:'collecting', until:Math.max(...sources) + FORECAST_COPY_MAX_AGE_MS };
+  return { mode:rhythmWeatherRefreshPromise ? 'checking' : 'unavailable' };
+}
+
 function renderAdaptiveInsights(now = new Date()) {
   const conditionSection = document.getElementById('conditionInsightSection');
   const adaptiveSection = document.getElementById('adaptiveDaySection');
@@ -8929,6 +9319,28 @@ function renderAdaptiveInsights(now = new Date()) {
   const heading = document.getElementById('insightLearningHeading');
   const body = document.getElementById('insightLearningBody');
   const progress = document.getElementById('insightLearningProgress');
+  const collection = getConditionCollectionStatus(now);
+  learning.dataset.conditions = collection.mode;
+  if (conditionStatusTimer !== null) clearTimeout(conditionStatusTimer);
+  conditionStatusTimer = null;
+  if (collection.until && document.getElementById('insightsView')?.hidden === false) {
+    conditionStatusTimer = setTimeout(() => renderAdaptiveInsights(new Date()), Math.max(50, collection.until - now.getTime() + 50));
+  }
+
+  if (collection.mode !== 'collecting') {
+    const messages = {
+      off:['Local conditions are off', 'Your progress and past insights are still available. Turn on Local conditions in Settings to collect new condition insights.'],
+      checking:['Checking local conditions', 'Your progress and past insights are still available while we check for new readings.'],
+      unavailable:['Local conditions unavailable', 'No fresh readings are available. Check location permission or your connection. Your progress and past insights are still available.'],
+    };
+    learning.hidden = false;
+    [heading.textContent, body.textContent] = messages[collection.mode];
+    progress.textContent = '';
+    progress.hidden = true;
+    return;
+  }
+
+  progress.hidden = false;
   const formingDays = getConditionInsightProgress(insightHistory, 10, now);
 
   if (selected || wavesRidden) {
@@ -8938,16 +9350,16 @@ function renderAdaptiveInsights(now = new Date()) {
     } else {
       learning.hidden = false;
       heading.textContent = 'More insights forming';
-      body.textContent = 'Favorable is learning how your habits respond to weather, air quality, and light. New patterns appear as conditions repeat in your history.';
+      body.textContent = 'Local conditions are available. New patterns appear as matching days build up in your history.';
       progress.textContent = formingDays > 0
         ? `${formingDays} of 10 matching days toward another pattern`
         : 'More patterns will appear as matching conditions repeat';
     }
   } else {
-    // No insights yet — show the learning state with a live progress count.
+    // A current reading is available; progress still counts only eligible history.
     learning.hidden = false;
-    heading.textContent = 'Learning your rhythm';
-    body.textContent = 'Favorable is learning how your habits respond to weather, air quality, and light. After 10 days with the same condition, a pattern begins to appear.';
+    heading.textContent = 'Collecting condition insights';
+    body.textContent = 'Local conditions are available. A pattern can appear after 10 matching past days.';
     progress.textContent = `${formingDays} of 10 matching days toward your first pattern`;
   }
 }
@@ -8981,8 +9393,8 @@ function getNextWaveNotificationRequests(settings, habits, doneByDate, progressB
     if (offset === 0 && stats.doneCount === stats.scheduledCount) continue;
     requests.push({
       id:100000000 + Number(dateKey(date).replaceAll('-', '')),
-      title:'Your Next Up suggestion is ready',
-      body:'Open Favorable for one useful next step.',
+      title:'Time for a quick check-in',
+      body:'Open Favorable to check in on your habits.',
       schedule:{ on:{ year:date.getFullYear(), month:date.getMonth() + 1, day:date.getDate(), hour, minute, second:0 }, repeats:false },
       extra:{ route:'home' },
     });
@@ -10018,8 +10430,7 @@ function openManageCategoryPage(categoryId, origin = 'categories') {
   showManagementView('manageCategoryView');
 }
 
-function openHabitEditorPage(habitId) {
-  const origin = currentActiveView === 'settings' ? 'home' : 'manage';
+function openHabitEditorPage(habitId, origin = currentActiveView === 'settings' ? 'home' : 'manage') {
   const habit = HABITS.find(value => value.id === habitId);
   if (!habit) return;
   editingHabitId = habitId;
@@ -10116,9 +10527,15 @@ function showHabitDiscardDialog(discard) {
   if (dialog.open) return false;
   const focus = document.activeElement;
   const finish = leave => {
+    const widgetLink = pendingWidgetDiscardLink;
+    pendingWidgetDiscardLink = null;
     dialog.oncancel = null;
     dialog.close();
-    if (leave) { habitEditorDirty = false; discard(); }
+    if (leave) {
+      habitEditorDirty = false;
+      if (widgetLink) applyWidgetHabitLink(widgetLink);
+      else discard();
+    }
     else if (focus?.isConnected) focus.focus({ preventScroll:true });
   };
   document.getElementById('habitDiscardKeep').onclick = () => finish(false);
@@ -10620,11 +11037,22 @@ function restoreArchivedCategory(categoryId) {
   return true;
 }
 
+function getIsoWeek(now) {
+  // Convert the local calendar date to a UTC date-only value. Using elapsed
+  // local milliseconds would let time of day or a DST change move the week.
+  const thursday = new Date(0);
+  thursday.setUTCFullYear(now.getFullYear(), now.getMonth(), now.getDate());
+  thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7));
+  const year = thursday.getUTCFullYear();
+  const january = new Date(0);
+  january.setUTCFullYear(year, 0, 1);
+  return { year, week:Math.floor((thursday - january) / (7 * 86400000)) + 1 };
+}
+
 function updateDateDisplay(now = new Date()) {
   document.getElementById('dateDay').textContent = todayStr(now);
-  const start = new Date(now.getFullYear(), 0, 1);
-  const weekNum = Math.ceil((((now - start) / 86400000) + start.getDay() + 1) / 7);
-  document.getElementById('dateLabel').textContent = `Week ${weekNum} · ${now.getFullYear()}`;
+  const { week, year } = getIsoWeek(now);
+  document.getElementById('dateLabel').textContent = `Week ${week} · ${year}`;
 }
 
 let lastLocalClockSignature = null;
@@ -10718,6 +11146,8 @@ let renderingCommittedHabitEditorSnapshot = false;
 function renderHabits(now = new Date()) {
   lastRenderedDateKey = dateKey(now);
   const list = document.getElementById('habitList');
+  const focusedToggle = document.activeElement?.closest('.habit-toggle');
+  const focusedHabitId = focusedToggle && list.contains(focusedToggle) ? focusedToggle.dataset.habitId : null;
 
   const todayStats = getDailyHabitStats(state.done || {}, HABITS, now, 5, state.progress || {});
   const todayDone = state.done[dateKey(now)] || {};
@@ -10735,6 +11165,9 @@ function renderHabits(now = new Date()) {
   const preferenceWindows = getPreferenceWindowsMap(HABITS);
 
   document.getElementById('doneCount').textContent = `${todayStats.doneCount}/${todayStats.scheduledCount}`;
+  document.getElementById('homeDailyScope').hidden = currentCat === 'all';
+  document.getElementById('homeDailyTotal').setAttribute('aria-label',
+    `All today: ${todayStats.doneCount} of ${todayStats.scheduledCount} ${todayStats.scheduledCount === 1 ? 'habit' : 'habits'} complete`);
 
 
   const renderHabitCards = habits => habits.map(h => {
@@ -10758,15 +11191,15 @@ function renderHabits(now = new Date()) {
         <div class="progress-edge" role="progressbar" aria-label="Progress for ${escapeHtml(h.text)}" aria-valuemin="0" aria-valuemax="${measurement.target}" aria-valuenow="${Math.min(progress, measurement.target)}">
           <div class="progress-fill" style="width:${measurementDisplay.pct}%"></div>
         </div>` : '';
+    const checkmark = `<svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5 L4.5 9 L10 3"/></svg>`;
+    const habitLabel = h.targetLabel ? `${h.text}, ${h.targetLabel}` : h.text;
+    const check = measurementDisplay ? `<div class="checkbox" aria-hidden="true">${checkmark}</div>`
+      : `<button type="button" class="checkbox habit-toggle" data-habit-id="${escapeHtml(h.id)}" role="checkbox" aria-checked="${isDone}" aria-label="${escapeHtml(habitLabel)}">${checkmark}</button>`;
 
     return `
       <div class="habit ${measurementDisplay ? 'measured' : ''} ${isDone ? 'done' : ''}" data-id="${escapeHtml(h.id)}" data-cat="${escapeHtml(h.cat)}">
         <div class="habit-icon">${escapeHtml(h.icon)}</div>
-        <div class="checkbox">
-          <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 6.5 L4.5 9 L10 3"/>
-          </svg>
-        </div>
+        ${check}
         <div class="habit-body">
           <div class="habit-text"><span class="habit-name">${escapeHtml(h.text)}</span>${h.targetLabel ? `<span class="habit-target" aria-label="Target ${escapeHtml(h.targetLabel)}">${escapeHtml(h.targetLabel)}</span>` : ''}</div>
           <div class="habit-note">${escapeHtml(h.note)}</div>
@@ -10819,6 +11252,13 @@ function renderHabits(now = new Date()) {
     });
   });
 
+  if (focusedHabitId) {
+    const replacement = [...list.querySelectorAll('.habit-toggle')].find(button => button.dataset.habitId === focusedHabitId);
+    if (replacement) {
+      replacement.focus({ preventScroll:true });
+      replacement.scrollIntoView({ block:'nearest' });
+    }
+  }
 
   updateStreak(now);
   updateWeekly(now);
@@ -11057,6 +11497,7 @@ function adjustMeasuredHabit(id, direction) {
   const wasComplete = !!(state.done[key] && state.done[key][id]);
   const change = updateMeasuredHabitState(state.done, state.progress, HABITS, now, id, direction);
   if (!change || !change.changed) return;
+  nextUpUndo = null;
   const progressCue = createNextWaveProgressCue(nextWaveFocusCue, id, direction, change.complete, now);
   if (nextWaveFocusCue?.habitId === id) nextWaveFocusCue = null;
   const pauses=(recentNextWaveProgressCue?.pauses || (recentNextWaveProgressCue ? [recentNextWaveProgressCue] : [])).filter(cue=>cue.habitId!==id && isNextWaveProgressCueActive(cue,now));
@@ -11087,33 +11528,78 @@ function adjustMeasuredHabit(id, direction) {
   }
 }
 
+let renderingCommittedCheckOnce = false;
+
+function applyCheckOnceHabit(id, complete, now, options = {}) {
+  const todayKey = dateKey(now);
+  const habit = getScheduledHabits(HABITS, now).find(h => h.id === id);
+  const current = state.done[todayKey] || {};
+  if (!habit || normalizeMeasurementConfig(habit).type !== 'check' || (current[id] === true) === complete) return false;
+  const writeBase = getCurrentTrackingWriteBase();
+  if (!writeBase) {
+    showToast('Saved data changed. Reload Favorable before saving.');
+    return false;
+  }
+  const today = { ...current };
+  if (complete) today[id] = true;
+  else delete today[id];
+
+  const nextState = { ...state, done:{ ...state.done, [todayKey]:today } };
+  const history = JSON.parse(JSON.stringify(insightHistory));
+  recordInsightCompletion(history, id, now, complete);
+  pruneInsightHistory(history, now, 400);
+  const nextHistory = normalizeInsightHistory(history, ALL_HABITS, false);
+  normalizeInsightHistoryAgainstState(nextHistory, nextState, false);
+  nextState.streak = calculateCurrentStreak(nextState.done, ALL_HABITS, now, 5, nextState.progress || {}, habitCatalogState);
+  const longest = calculateLongestScheduledStreak(nextState.done, ALL_HABITS, now, 5, nextState.progress || {}, habitCatalogState);
+  nextState.longestStreak = resolveLongestStreak(longest, nextState.streak);
+  try {
+    commitStorageSnapshot(localStorage, {
+      [STORAGE_KEY]:JSON.stringify(nextState),
+      [INSIGHT_STORAGE_KEY]:JSON.stringify(nextHistory),
+    }, true, writeBase);
+  } catch (error) {
+    showToast(/^Saved data (needs recovery|changed)/.test(error?.message) ? error.message : 'Couldn’t save that change. Try again.');
+    return false;
+  }
+
+  const previousCue = recentCompletionCue;
+  state = nextState;
+  insightHistory = nextHistory;
+  nextUpUndo = null;
+  if (complete) setRecentCompletionCue(id, now);
+  else {
+    clearRecentCompletionCue(id);
+    const oldCue = options.undo?.previousCue;
+    const cueAge = oldCue ? now.getTime() - oldCue.completedAt : Infinity;
+    if (oldCue && previousCue === options.undo.resultingCue && oldCue.dateKey === todayKey &&
+        cueAge >= 0 && cueAge <= COMPLETION_CUE_WINDOW_MS && today[oldCue.habitId] === true && recentCompletionCue !== oldCue) {
+      installRecentCompletionCue(oldCue, now);
+    }
+  }
+  if (options.offerUndo) nextUpUndo = {
+    id, label:habit.text, savedState:state, clock:getLocalClockSignature(now), completedAt:now.getTime(),
+    previousCue, resultingCue:recentCompletionCue,
+  };
+  queueNativeNotificationSync();
+  renderingCommittedCheckOnce = true;
+  try { renderHabits(now); }
+  finally { renderingCommittedCheckOnce = false; }
+  return true;
+}
+
 function toggleHabit(id) {
   const now = new Date();
   if (!ensureCurrentRenderedDate(now)) return;
   const todayKey = dateKey(now);
-  if (!state.done[todayKey]) state.done[todayKey] = {};
-  const today = state.done[todayKey];
-
-  if (today[id]) {
-    delete today[id];
-    clearRecentCompletionCue(id);
-    recordInsightCompletion(insightHistory, id, now, false);
-    saveState();
-    saveInsightHistory(now);
-    renderHabits(now);
+  const complete = state.done[todayKey]?.[id] !== true;
+  if (!applyCheckOnceHabit(id, complete, now)) return;
+  if (!complete) {
     showToast('Unmarked — that\'s okay. Fresh starts welcome.');
     return;
   }
-
-  today[id] = true;
-  setRecentCompletionCue(id, now);
-  recordInsightCompletion(insightHistory, id, now, true);
   const stats = getDailyHabitStats(state.done || {}, HABITS, now, 5, state.progress || {});
   const { doneCount, scheduledCount, target } = stats;
-
-  saveState();
-  saveInsightHistory(now);
-  renderHabits(now);
 
   if (scheduledCount > 0 && doneCount === scheduledCount) {
     showToast('🎉 ALL DONE! You crushed it today!');
@@ -11267,7 +11753,7 @@ function updateStreak(now = new Date()) {
   document.getElementById('streakSub').textContent =
     getStreakStatusCopy(streak, todayStats.doneCount, todayStats.target) + ' ' + getDailyStreakTargetCopy(todayStats);
 
-  if (!renderingCommittedHabitEditorSnapshot) {
+  if (!renderingCommittedHabitEditorSnapshot && !renderingCommittedCheckOnce) {
     state.longestStreak = resolveLongestStreak(historicalBest, streak);
     state.streak = streak;
     saveState();
@@ -11582,6 +12068,8 @@ function updateCustomPreferredTimeRow(row) {
     help.textContent = 'Saved window: ' + Object.entries(labels)
       .filter(([key]) => Number.isInteger(window[key]))
       .map(([key,label]) => `${label} ${formatMinute(window[key])}`).join('; ') + '. Kept unchanged unless you choose a different preferred time.';
+  } else if (mode.value.startsWith('relative-start-')) {
+    help.textContent = 'Suggestions start at this offset from your Daily schedule and stop at Finish by, if set.';
   } else {
     help.textContent = ({ any:'No preferred time.', morning:'06:00–12:00.', afternoon:'12:00–18:00.',
       evening:'18:00–24:00.', specific:'Preferred start, 15 minutes either side.',
@@ -11878,6 +12366,7 @@ function projectRecommendationCatalog(habits, configuration, customNextWave) {
     if(configuration?.invalid)policy.included=false;
     // Anchors cannot be opted into suggestions by a forged document.
     if(['wake','sleep'].includes(h.id)){policy.anchor=true;policy.included=false;}
+    const context = compileRecommendationPolicy({...policy,alternative:null},clocks,h.context?.duration);
     // Modern finish-by copy follows the policy, not retained legacy clock params.
     // Keep anchor targets and independent measurement/duration labels intact.
     let targetLabel=h.targetLabel || '';
@@ -11885,16 +12374,14 @@ function projectRecommendationCatalog(habits, configuration, customNextWave) {
       targetLabel=targetLabel.replace(/(?:^| · )by \d{1,2}:\d{2} (?:AM|PM)$/, '');
       const finish=policy.constraints.finishBy;
       if(finish!==null){
-        const minute=Math.max(0,Math.min(1440,'clock' in finish?finish.clock:clocks[finish.anchor]+finish.offset)) % 1440;
+        const minute=context.end % 1440;
         const clock=`${String(Math.floor(minute/60)).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`;
         targetLabel=[targetLabel,`by ${formatSystemClockTime(clock)}`].filter(Boolean).join(' · ');
       }
     }
     // Retire live fallback behavior without rewriting imported policy/history or
     // changing the omitted compiler API used to interpret legacy evidence.
-    const context = compileRecommendationPolicy({...policy,alternative:null},clocks,h.context?.duration);
-    // Stock Dinner has an editable preference and finish-by deadline, not an
-    // implicit opening. Explicitly saved legacy window boundaries still compile above.
+    // Explicitly saved legacy window boundaries still compile above.
     return {...h,targetLabel,recommendationPolicy:policy,recommendationHistory:entry?.history || [],rhythm:policy.rhythm,
       authoredCue:policy.cueEffect==='advisory'&&!!policy.rhythm,authoredCueSetting:policy.setting,context};
   });
@@ -11903,6 +12390,7 @@ function updateRecommendationRuleFields(row) {
   const show = (selector, visible) => { row.querySelector(selector).closest('label').hidden = !visible; };
   const relative = row.querySelector('.eh-custom-preferred-time')?.value.startsWith('relative-') === true;
   row.querySelector('.eh-relative-preferred-fields').hidden = !relative;
+  show('.eh-relative-span', !row.querySelector('.eh-custom-preferred-time')?.value.startsWith('relative-start-'));
   const direction = row.querySelector('.eh-relative-direction').value;
   row.querySelector('.eh-relative-offset-label').textContent = direction === 'before' ? 'How long before? (minutes)' : 'How long after? (minutes)';
   const finish = row.querySelector('.eh-finish-mode').value;
@@ -11934,7 +12422,7 @@ function renderRecommendationFields(habit, policy) {
   const option=(value,label,current)=>`<option value="${value}" ${value===current?'selected':''}>${label}</option>`;
   return `<fieldset class="eh-rule-fields"><legend>Suggestion rules</legend>
     <label class="eh-checkbox-row"><input type="checkbox" class="eh-daylight-required" ${policy.constraints.daylight?'checked':''}> Only suggest during daylight</label>
-    <p class="eh-helper">Leave enough daylight to finish the planned duration.</p>
+    <p class="eh-helper">Suggestions need fresh daylight information and leave time to finish when sunset is known. You can always log this habit yourself.</p>
     <label>Finish by<select class="eh-finish-mode">${option('none','No deadline',f===null?'none':'')}${option('clock','A time',f&&'clock'in f?'clock':'')}${option('wake','Wake time',f?.anchor)}${option('bedtime','Bedtime',f?.anchor)}</select></label>
     <label>Finish by local time<input type="time" class="eh-finish-clock" value="${f&&'clock'in f?`${String(Math.floor(f.clock/60)).padStart(2,'0')}:${String(f.clock%60).padStart(2,'0')}`:''}">${f?.clock === 1440 ? '<span class="eh-helper">Saved deadline: end of day (24:00). Kept unless you choose a different deadline.</span>' : ''}</label>
     <details class="eh-finish-adjust"><summary>Adjust timing${f?.offset ? ` · ${Math.abs(f.offset)} minutes ${f.offset < 0 ? 'before' : 'after'}` : ''}</summary><label>Before or after<select class="eh-finish-direction">${option('before','Before',(f?.offset??0) < 0 ? 'before' : 'after')}${option('after','After',(f?.offset??0) < 0 ? 'before' : 'after')}</select></label><label>Adjustment (minutes)<input type="number" class="eh-finish-offset" value="${Math.abs(f?.offset??0)}" min="0" max="1440" step="1"></label></details>
@@ -11953,7 +12441,7 @@ function recommendationDraftFromEditor(habitId) {
   const value=selector=>row.querySelector(selector).value;
   let preference=original.preference;
   const mode=row.querySelector('.eh-custom-preferred-time');
-  if(mode && (mode.value!==mode.habitInitialMode || value('.eh-custom-specific-time')!==mode.habitInitialTime)){
+  if(mode && !mode.value.startsWith('relative-') && (mode.value!==mode.habitInitialMode || value('.eh-custom-specific-time')!==mode.habitInitialTime)){
     const window=getCustomPreferredTimeDraftFromEditor();
     preference=mode.value==='specific'
       ? {mode:'around',minute:parseSystemClockTime(value('.eh-custom-specific-time'))}
@@ -11968,10 +12456,11 @@ function recommendationDraftFromEditor(habitId) {
     return Number(raw) * (value(direction) === 'before' ? -1 : 1);
   };
   if(mode?.value.startsWith('relative-')) {
-    if (!/^\d+$/.test(value('.eh-relative-span')) || Number(value('.eh-relative-span')) < 1 || Number(value('.eh-relative-span')) > 1440) {
+    const startOnly = mode.value.startsWith('relative-start-');
+    if (!startOnly && (!/^\d+$/.test(value('.eh-relative-span')) || Number(value('.eh-relative-span')) < 1 || Number(value('.eh-relative-span')) > 1440)) {
       const error = new Error('Use a preferred start window from 1 to 1440 whole minutes.'); error.field = 'relativeSpan'; throw error;
     }
-    preference={mode:'relative',anchor:mode.value.slice(9),offset:offset('.eh-relative-offset','.eh-relative-direction'),span:Number(value('.eh-relative-span'))};
+    preference={mode:'relative',anchor:mode.value.slice(startOnly ? 15 : 9),offset:offset('.eh-relative-offset','.eh-relative-direction'),...(!startOnly ? {span:Number(value('.eh-relative-span'))} : {})};
   }
   const finish=value('.eh-finish-mode');
   const finishControls = ['.eh-finish-mode','.eh-finish-clock','.eh-finish-offset','.eh-finish-direction'].map(value);
@@ -12080,7 +12569,7 @@ function renderHabitEditorForm(habitId) {
             ${dinnerReview ? `<div class="eh-field-review"><p>Saved legacy finish-by deadline: ${escapeHtml(h.params?.targetTime || '19:00')}. Keeping it preserves its deadline and urgency, including any Saved window.</p><button type="button" class="reset-btn" data-field-resolution="keep-deadline">Keep deadline</button><button type="button" class="reset-btn" data-field-resolution="replace-deadline">Replace with Preferred time</button><button type="button" class="reset-btn" data-field-resolution="clear-deadline">Clear deadline</button></div>` : ''}
 
           ${customTime ? `<div class="eh-custom-time-group" ${dinnerReview ? 'hidden' : ''}>
-            <label class="eh-form-field eh-custom-time-label"><span>Preferred time</span><select class="eh-custom-preferred-time" ${preferenceEditable ? '' : 'disabled'}>${[['any','Any time'],['morning','Morning'],['afternoon','Afternoon'],['evening','Evening'],['specific','Around a time'],['relative-wake','Relative to wake time'],['relative-bedtime','Relative to bedtime'],...(customTime.mode === 'saved' ? [['saved','Saved window']] : [])].map(([value, label]) => `<option value="${value}" ${(customTime.mode === 'relative' ? `relative-${policy.preference.anchor}` : customTime.mode) === value ? 'selected' : ''}>${!preferenceEditable && value === 'any' ? 'Not available' : label}</option>`).join('')}</select></label>
+            <label class="eh-form-field eh-custom-time-label"><span>Preferred time</span><select class="eh-custom-preferred-time" ${preferenceEditable ? '' : 'disabled'}>${[['any','Any time'],['morning','Morning'],['afternoon','Afternoon'],['evening','Evening'],['specific','Around a time'],['relative-wake','Relative to wake time'],['relative-bedtime','Relative to bedtime'],...(h.id === 'dinner' || customTime.mode.startsWith('relative-start-') ? [['relative-start-bedtime','Start suggesting relative to bedtime'],...(customTime.mode === 'relative-start-wake' ? [['relative-start-wake','Start suggesting relative to wake time']] : [])] : []),...(customTime.mode === 'saved' ? [['saved','Saved window']] : [])].map(([value, label]) => `<option value="${value}" ${(customTime.mode === 'relative' ? `relative-${policy.preference.anchor}` : customTime.mode) === value ? 'selected' : ''}>${!preferenceEditable && value === 'any' ? 'Not available' : label}</option>`).join('')}</select></label>
             <label class="eh-form-field eh-custom-time-row" ${customTime.mode === 'specific' ? '' : 'hidden'}><span>Around a time</span><input type="time" class="eh-custom-specific-time" value="${escapeHtml(customTime.time)}" ${customTime.mode === 'specific' && preferenceEditable ? '' : 'disabled'}></label>
             <p class="eh-helper eh-custom-time-help"></p>
           </div>` : ''}
@@ -12934,12 +13423,15 @@ function createBackupPayload() {
   };
 }
 
-async function exportBackup() {
+async function exportBackup(notify = showToast) {
   let json;
   try {
+    if (backupStorageConflict || !getCurrentTrackingWriteBase()) {
+      throw new Error('Reload Favorable to include the latest saved data.');
+    }
     json = JSON.stringify(createBackupPayload(), null, 2);
   } catch (err) {
-    showToast(`Export failed: ${err.message || 'invalid data'}`);
+    notify(`Export failed: ${err.message || 'invalid data'}`);
     return;
   }
   const filename = `favorable-backup-${dateKey(new Date())}.json`;
@@ -12948,7 +13440,7 @@ async function exportBackup() {
   try {
     if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
       await navigator.share({ title: 'Favorable backup', text: 'Favorable habit data backup', files: [file] });
-      showToast('✓ Backup shared');
+      notify('✓ Backup shared');
       return;
     }
   } catch (err) {
@@ -12963,10 +13455,55 @@ async function exportBackup() {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast('✓ Backup downloaded');
+  notify('✓ Backup downloaded');
 }
 
-async function importBackupFile(file) {
+function confirmBackupRestore(payload, importedHabits, importedState, destinationIsCurrent) {
+  const dialog = document.getElementById('backupRestoreDialog');
+  const cancel = document.getElementById('backupRestoreCancel');
+  const replace = document.getElementById('backupRestoreConfirm');
+  const save = document.getElementById('backupRestoreExport');
+  const exportStatus = document.getElementById('backupRestoreExportStatus');
+  exportStatus.hidden = true;
+  exportStatus.textContent = '';
+  replace.disabled = false;
+  save.disabled = false;
+  const exported = typeof payload.exportedAt === 'string' ? new Date(payload.exportedAt) : null;
+  const exportedLabel = exported && Number.isFinite(exported.getTime())
+    ? `Exported ${exported.toLocaleString()}.` : 'Export date unavailable.';
+  const loggedDays = new Set([importedState.done, importedState.progress].flatMap(days =>
+    Object.entries(days || {}).filter(([, entries]) => Object.keys(entries).length > 0).map(([date]) => date)
+  )).size;
+  document.getElementById('backupRestoreSummary').textContent = `${exportedLabel} ${importedHabits.length} active ${importedHabits.length === 1 ? 'habit' : 'habits'}, ${loggedDays} ${loggedDays === 1 ? 'day' : 'days'} with logged activity.`;
+  dialog.returnValue = 'cancel';
+  dialog.showModal();
+  return new Promise(resolve => {
+    cancel.onclick = () => dialog.close('cancel');
+    replace.onclick = () => dialog.close('replace');
+    save.onclick = async () => {
+      if (!destinationIsCurrent()) { dialog.close('changed'); return; }
+      if (backupStorageConflict || !getCurrentTrackingWriteBase()) {
+        exportStatus.hidden = false;
+        exportStatus.textContent = 'Reload Favorable to include the latest saved data before exporting or replacing.';
+        save.disabled = replace.disabled = true;
+        cancel.focus();
+        return;
+      }
+      save.disabled = true;
+      replace.disabled = true;
+      try { await exportBackup(message => { exportStatus.hidden = false; exportStatus.textContent = message; }); }
+      finally { save.disabled = false; replace.disabled = false; }
+    };
+    dialog.addEventListener('close', () => {
+      cancel.onclick = replace.onclick = save.onclick = null;
+      resolve(dialog.returnValue);
+    }, { once:true });
+  });
+}
+
+// File-picker callers supply the interactive review; the validated transaction
+// also has a non-UI entry for the compatibility and recovery harnesses.
+async function importBackupFile(file, review = null) {
   if (!file) return;
   try {
     const payload = JSON.parse(await file.text());
@@ -13051,6 +13588,17 @@ async function importBackupFile(file) {
       [HABIT_CATALOG_KEY]:JSON.stringify(importedHabitCatalog),
       [CUSTOM_NEXT_WAVE_KEY]:JSON.stringify(importedCustomNextWave),
     };
+    if (review) {
+      const previous = Object.keys(importedSnapshot).map(key => [key, localStorage.getItem(key)]);
+      if (localStorage.getItem(IMPORT_JOURNAL_KEY) !== null) throw new Error('Saved data needs recovery. Reopen Favorable before restoring.');
+      const destinationIsCurrent = () => dateKey(new Date()) === dateKey(importDate) &&
+        localStorage.getItem(IMPORT_JOURNAL_KEY) === null && previous.every(([key, value]) => localStorage.getItem(key) === value);
+      const action = await review(payload, importedHabits, importedState, destinationIsCurrent);
+      if (action === 'changed' || (action === 'replace' && !destinationIsCurrent())) {
+        throw new Error('Your data changed during preview. Review the backup again before replacing.');
+      }
+      if (action !== 'replace') return;
+    }
     commitStorageSnapshot(localStorage, importedSnapshot);
 
     firstName = importedFirstName;
@@ -13174,17 +13722,17 @@ function setActiveView(view, scroll = true) {
 }
 
 // Dock exits are explicit history entries, not an asynchronous traversal of a nested stack.
-function navigatePrimaryView(view) {
+function navigatePrimaryView(view, after = null) {
   if (!['home','insights','settings'].includes(view)) return;
   const managing = document.documentElement.dataset.managementOpen === 'true';
   if (managing && !document.getElementById('habitEditorView').hidden && habitEditorDirty) {
-    showHabitDiscardDialog(() => navigatePrimaryView(view));
+    showHabitDiscardDialog(() => navigatePrimaryView(view, after));
     return;
   }
   if (managing && !document.getElementById('categoryEditorView').hidden && categoryEditorDirty) {
     if (!window.confirm('Discard unsaved changes?')) return;
   }
-  if (!managing && view === currentActiveView) return;
+  if (!managing && view === currentActiveView) return after?.();
   if (managing) closeManagementFlow(true);
   else {
     viewScrollPositions[currentActiveView] = window.scrollY;
@@ -13198,6 +13746,7 @@ function navigatePrimaryView(view) {
   setActiveView(view, false);
   requestAnimationFrame(() => window.scrollTo({ top:viewScrollPositions[view], behavior:'auto' }));
   document.getElementById(`nav${view[0].toUpperCase()}${view.slice(1)}`).focus({ preventScroll:true });
+  after?.();
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -13279,6 +13828,51 @@ function init() {
   });
   document.getElementById('categoryEditorBack').addEventListener('click', requestLeaveCategoryEditor);
   document.getElementById('nextWaveAction').addEventListener('click', focusNextWaveHabit);
+  const nextUpMark = document.getElementById('nextWaveComplete');
+  const nextUpUndoButton = document.getElementById('nextUpUndo');
+  nextUpMark.addEventListener('pointerdown', () => { nextUpPressedHabitId = nextUpMark.dataset.habitId; });
+  nextUpMark.addEventListener('pointercancel', () => { nextUpPressedHabitId = null; });
+  nextUpMark.addEventListener('keydown', event => {
+    if (event.key !== ' ') return;
+    event.preventDefault();
+    if (!event.repeat) nextUpSpaceHabitId = nextUpMark.dataset.habitId || null;
+  });
+  nextUpMark.addEventListener('keyup', event => {
+    if (event.key !== ' ') return;
+    event.preventDefault();
+    const pressed = nextUpSpaceHabitId;
+    nextUpSpaceHabitId = null;
+    if (pressed && pressed === nextUpMark.dataset.habitId) completeNextUpHabit(event);
+  });
+  nextUpMark.addEventListener('blur', () => { nextUpSpaceHabitId = null; });
+  nextUpMark.addEventListener('click', completeNextUpHabit);
+  nextUpUndoButton.addEventListener('click', undoNextUpHabit);
+  for (const button of [nextUpMark, nextUpUndoButton]) button.addEventListener('keydown', event => {
+    if (event.repeat && ['Enter', ' '].includes(event.key)) event.preventDefault();
+  });
+  window.addEventListener('storage', event => {
+    if (event.storageArea !== localStorage || event.oldValue === event.newValue && event.key !== null) return;
+    if (event.key === null || [STORAGE_KEY, INSIGHT_STORAGE_KEY, IMPORT_JOURNAL_KEY, HABIT_CATALOG_KEY,
+      CUSTOM_HABITS_KEY, CUSTOM_NEXT_WAVE_KEY, RECOMMENDATION_CONFIG_KEY, ORDER_KEY, FIRST_NAME_STORAGE_KEY,
+      CATEGORY_STATE_KEY].includes(event.key)) backupStorageConflict = true;
+    if (event.key !== null && ![STORAGE_KEY, INSIGHT_STORAGE_KEY, IMPORT_JOURNAL_KEY, HABIT_CATALOG_KEY,
+      CUSTOM_HABITS_KEY, CUSTOM_NEXT_WAVE_KEY, RECOMMENDATION_CONFIG_KEY].includes(event.key)) return;
+    nextUpStorageConflict = true;
+    renderNextUpTracking(null, new Date());
+  });
+  const whyButton = document.getElementById('nextUpWhyButton');
+  whyButton.addEventListener('click', () => {
+    const expanded = whyButton.getAttribute('aria-expanded') !== 'true';
+    whyButton.setAttribute('aria-expanded', String(expanded));
+    document.getElementById('nextUpWhyPanel').hidden = !expanded;
+  });
+  document.getElementById('nextUpWhyEdit').addEventListener('click', event => {
+    event.preventDefault();
+    const shown = whyButton.dataset.habitId;
+    if (!shown || whyButton.getAttribute('aria-expanded') !== 'true' || !ensureCurrentRenderedDate(new Date())) return;
+    renderNextWave();
+    if (whyButton.dataset.habitId === shown && whyButton.getAttribute('aria-expanded') === 'true') openHabitEditorPage(shown, 'home');
+  });
   document.getElementById('navHome').addEventListener('click', () => navigatePrimaryView('home'));
   document.getElementById('navInsights').addEventListener('click', () => navigatePrimaryView('insights'));
   document.getElementById('navSettings').addEventListener('click', () => navigatePrimaryView('settings'));
@@ -13302,6 +13896,7 @@ function init() {
   document.getElementById('resetBtn').addEventListener('click', () => {
     const resetDate = new Date();
     resetHabitDay(state, resetDate);
+    nextUpUndo = null;
     if (!ensureCurrentRenderedDate(resetDate)) { /* refresh already happened */ }
     clearInsightDate(insightHistory, resetDate);
     saveState();
@@ -13315,11 +13910,17 @@ function init() {
   document.getElementById('manageBtn').addEventListener('click', () => openManageCategoryPage(currentCat, 'home'));
 
   // Backup and restore across devices
-  document.getElementById('exportBtn').addEventListener('click', exportBackup);
-  document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
-  document.getElementById('importFile').addEventListener('change', e => {
-    importBackupFile(e.target.files && e.target.files[0]);
-    e.target.value = '';
+  document.getElementById('exportBtn').addEventListener('click', () => exportBackup());
+  const importButton = document.getElementById('importBtn');
+  const importInput = document.getElementById('importFile');
+  importButton.addEventListener('click', () => importInput.click());
+  importInput.addEventListener('change', async () => {
+    const file = importInput.files?.[0];
+    importInput.value = '';
+    if (!file || importButton.disabled) return;
+    importButton.disabled = true;
+    try { await importBackupFile(file, confirmBackupRestore); }
+    finally { importButton.disabled = false; importButton.focus({ preventScroll:true }); }
   });
 
   setupOfflineStatus();
@@ -13585,29 +14186,60 @@ function clearStarterWeatherData() {
   if (document.documentElement.dataset.favorableBoot === 'tracker') {
     refreshRhythmAnchorLabels();
     renderNextWave();
+    renderAdaptiveInsights();
   }
 }
 
 function configureStarterWeatherSettings() {
+  // No profile should retain the old on-disk coordinate cache.
+  try { if (localStorage.getItem(LOC_CACHE_KEY) !== null) localStorage.removeItem(LOC_CACHE_KEY); } catch {}
   const settings = document.getElementById('starterWeatherSettings');
   settings.hidden = false;
   document.getElementById('starterWeatherToggle').onclick = () => changeStarterWeather(readStarterWeather() !== 'on');
   updateStarterWeatherControls();
+  window.addEventListener('storage', event => {
+    if (event.storageArea !== localStorage || (event.key !== STARTER_WEATHER_KEY && event.key !== null)) return;
+    invalidateStarterWeather();
+    updateStarterWeatherControls();
+    if (readStarterWeather() === 'on') renderInsights();
+  });
+}
+
+let stopObservingStarterWeatherPermission = null;
+
+function invalidateStarterWeather() {
+  starterWeatherRevision++;
+  rhythmWeatherGeneration++;
+  rhythmWeatherController?.abort();
+  rhythmWeatherRefreshPromise = null;
+  stopObservingStarterWeatherPermission?.();
+  stopObservingStarterWeatherPermission = null;
+  clearStarterWeatherData();
+}
+
+function observeStarterWeatherPermission(permission) {
+  stopObservingStarterWeatherPermission?.();
+  const onChange = () => {
+    if (permission.state === 'granted') return;
+    invalidateStarterWeather();
+    updateStarterWeatherControls('Location permission is unavailable. Your habits are unchanged.');
+  };
+  permission.addEventListener?.('change', onChange);
+  stopObservingStarterWeatherPermission = () => permission.removeEventListener?.('change', onChange);
 }
 
 function updateStarterWeatherControls(message = '') {
   const preference = readStarterWeather();
   const enabled = preference === 'on';
   document.getElementById('starterWeatherToggle').textContent = enabled ? 'Turn off local conditions' : 'Use local conditions';
-  document.getElementById('starterWeatherStatus').textContent = message || (enabled ? 'Enabled when device permission is available.' :
-    preference === null ? 'Uses existing location permission, if available.' : 'Off');
+  document.getElementById('starterWeatherStatus').textContent = message || (enabled ? 'Enabled when device permission is available.' : 'Off');
 }
 
 function showStarterWeatherOffer() {
   const offer = document.createElement('section');
   offer.id = 'starterWeatherOffer';
   offer.setAttribute('aria-label','Optional local conditions');
-  offer.innerHTML = `<p>To check local weather and daylight, Favorable sends coordinates to its weather and air-quality provider. You can turn on local conditions later in Settings.</p>
+  offer.innerHTML = `<p>To check local conditions, Favorable can send coordinates to Open-Meteo for weather and air quality. You can turn this on later in Settings.</p>
     ${starterButton('starterWeatherEnable','Use local conditions',true)} ${starterButton('starterWeatherLater','Not now')}
     <p id="starterWeatherOfferStatus" role="status"></p>`;
   document.getElementById('nextWaveCard').closest('.insights').after(offer);
@@ -13630,9 +14262,7 @@ async function changeStarterWeather(enable) {
   if (!enable) {
     try { localStorage.setItem(STARTER_WEATHER_KEY,'off'); }
     catch { return report('Could not save the change. Try again.'); }
-    rhythmWeatherGeneration++;
-    rhythmWeatherController?.abort();
-    clearStarterWeatherData();
+    invalidateStarterWeather();
     return report('Off. Your habits are unchanged.');
   }
   const buttons = ['starterWeatherToggle','starterWeatherEnable'].map(id => document.getElementById(id)).filter(Boolean);
@@ -13949,8 +14579,12 @@ function showFavorableHold(title, detail = 'No setup changes were made.') {
 function loadFavorableTracker() {
   loadTrackerAtBoot();
   document.documentElement.dataset.favorableBoot = 'tracker';
+  // An established tracker is positive evidence even if its widget snapshot cannot be published.
+  Promise.resolve().then(() => window.WavelengthNative?.startupEvidence?.recordTracker?.()).catch(() => {});
   init();
   configureStarterWeatherSettings();
+  window.addEventListener('favorableWidgetHabitLink', receiveWidgetHabitLink);
+  receiveWidgetHabitLink();
 }
 
 function protectLegacyNextUpBoot() {
@@ -13959,7 +14593,7 @@ function protectLegacyNextUpBoot() {
   protectedNextUpBootDay = dateKey(new Date());
   const inputs = ['click','keydown','wheel','touchmove'];
   const resume = event => {
-    if (!event.isTrusted) return;
+    if (!event.isTrusted || event.target?.closest?.('#nextUpWhyButton, #nextUpWhyPanel')) return;
     protectedNextUpBootDay = null;
     for (const type of inputs) document.removeEventListener(type, resume, true);
     const observe = resumeNextUpExposure;
@@ -13967,6 +14601,21 @@ function protectLegacyNextUpBoot() {
     observe?.();
   };
   for (const type of inputs) document.addEventListener(type, resume, { capture:true, passive:true });
+}
+
+async function readNativeStartupEvidence() {
+  let timer;
+  try {
+    const reply = await Promise.race([
+      new Promise(resolve => { timer = setTimeout(resolve, 1500); }),
+      Promise.resolve().then(() => window.WavelengthNative?.startupEvidence?.check?.()),
+    ]);
+    return reply?.status === 'absent';
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function startFavorable() {
@@ -13990,9 +14639,9 @@ async function startFavorable() {
   }
   const native = location.protocol === 'capacitor:' || window.WavelengthNative?.isNative || window.Capacitor?.isNativePlatform?.();
   if (native) {
-    let admitted = false;
-    try { admitted = await window.WavelengthNative?.startupEvidence?.allowsDisposableOnboarding?.() === true; } catch {}
-    if (!admitted) return showFavorableHold('Onboarding isn’t available in this native candidate');
+    if (!await readNativeStartupEvidence()) {
+      return showFavorableHold('Saved data needs review', 'Favorable couldn’t verify that it’s safe to start setup. Reopen the app to try again. Do not clear your data.');
+    }
     if (readFavorableStorageMode() !== storageMode) return showFavorableHold('Saved data changed');
   }
   try {
