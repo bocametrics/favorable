@@ -203,6 +203,7 @@ const server = createServer((req,res) => {
         await page.evaluate(()=>{quickClock -= 24*60*60000; reconcileLocalClock();});
         await seed();
         await page.locator(mark).click();
+        assert.equal((await view()).shown,true,'Undo is visible before the peer changes storage');
         const peer = await context.newPage();
         await peer.goto(new URL('/peer',url).href);
         const trackerKey = await page.evaluate(()=>STORAGE_KEY);
@@ -217,12 +218,15 @@ const server = createServer((req,res) => {
           localStorage.setItem(insightKey, JSON.stringify(history));
           return serialized;
         },{key:trackerKey,insightKey});
-        await page.waitForFunction(() => document.getElementById('nextUpUndo').hidden);
+        // Keep the real cross-tab event and visible-state assertion, but don't
+        // wait for animation frames in a backgrounded Chromium tab.
+        await page.bringToFront();
+        await page.waitForFunction(() => nextUpStorageConflict && document.getElementById('nextUpUndo').hidden,
+          {polling:100});
         await page.evaluate(()=>document.getElementById('nextUpUndo').click());
         assert.equal(await page.evaluate(key=>localStorage.getItem(key),trackerKey),peerState,'a second-tab write invalidates the old Undo without overwriting that tab');
         const peerHistory = await peer.evaluate(key=>localStorage.getItem(key),insightKey);
         await peer.close();
-        await page.bringToFront();
         await page.locator('.habit-toggle[data-habit-id="breakfast"]').click();
         assert.equal(await page.evaluate(key=>localStorage.getItem(key),trackerKey),peerState,'habit-list checkoff must not overwrite the peer tracker record');
         assert.equal(await page.evaluate(key=>localStorage.getItem(key),insightKey),peerHistory,'habit-list checkoff must not overwrite peer Insights evidence');

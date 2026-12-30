@@ -37,6 +37,7 @@ const day = '2026-12-06';
     await page.waitForSelector('html[data-favorable-boot="tracker"] #nextWaveCard',{visible:true});
     const originalStorage = await page.evaluate(() => ({...localStorage}));
     await page.evaluate(() => openHabitEditorPage('dinner'));
+    await page.locator('#habitEditorBody [data-editor-disclosure="preferred"] > summary').click();
     await page.waitForSelector('#habitEditorBody .eh-relative-offset',{visible:true});
     const editorDinner = await page.evaluate(() => {
       const row = document.querySelector('#habitEditorBody .edit-habit');
@@ -183,7 +184,7 @@ const day = '2026-12-06';
       const configured = project('07:00',{}, {schemaVersion:1,settings:[{habitId:'breakfast',policy:{...early.recommendationPolicy,
         preference:{mode:'any'}, constraints:{daylight:false,finishBy:null}},history:[]}]});
       const editor = document.createElement('div');
-      editor.innerHTML = renderRecommendationFields(late,late.recommendationPolicy);
+      editor.innerHTML = renderRecommendationFields(late,late.recommendationPolicy).finish;
       return { early:early.recommendationPolicy, lateEnd:late.context.end, target:late.targetLabel,
         legacy:legacy.recommendationPolicy, configured:configured.recommendationPolicy,
         editor:{mode:editor.querySelector('.eh-finish-mode').value, offset:editor.querySelector('.eh-finish-offset').value,

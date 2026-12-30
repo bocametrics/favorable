@@ -661,7 +661,7 @@ for (const [label, htmlPath] of builds) {
   assert.match(html, /class=["']eh-measurement["']/, `${label}: Manage rows need a measurement type selector`);
   assert.doesNotMatch(html, /<span class=["']habit-badge["']>/, `${label}: daily cards must not display unused weight metadata`);
   assert.doesNotMatch(html, /class=["']eh-weight["']/, `${label}: Manage no longer exposes the obsolete weight selector`);
-  assert.match(html, /class="eh-identity-row eh-system-title"[\s\S]*?<span class="eh-system-name"><textarea class="eh-text" rows="1" readonly aria-label="Habit name">/, `${label}: system habits show the generated title in the shared visible read-only identity field`);
+  assert.match(html, /class="eh-identity-row eh-system-title"[\s\S]*?<span class="eh-system-name"><textarea class="eh-text" rows="1" \$\{editableSystemName \? [^\n]+? : 'readonly'\} aria-label="Habit name">/, `${label}: system habits show the name in the shared identity field with conditional editability`);
   assert.match(html, /value=["']check["'][^>]*>Check once</, `${label}: Manage supports check-once habits`);
   assert.match(html, /value=["']count["'][^>]*>Count</, `${label}: Manage supports count habits`);
   assert.match(html, /value=["']amount["'][^>]*>Amount</, `${label}: Manage supports amount habits`);
@@ -698,7 +698,7 @@ for (const [label, htmlPath] of builds) {
   assert.match(html, /class=["']eh-rhythm-note["']/, `${label}: Manage modal exposes an optional rhythm note field`);
   assert.match(html, /\.eh-rhythm-field\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/, `${label}: hidden rhythm threshold fields stay hidden despite the field display rule`);
   assert.match(html, /\.eh-rhythm-note\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/, `${label}: No anchor hides its inapplicable note field`);
-  assert.match(html, /function updateRhythmRow\(row\)[\s\S]*noteInput\.hidden = type === 'none'/, `${label}: changing the anchor toggles its note field`);
+  assert.match(html, /function updateRhythmRow\(row, restoreThreshold = false\)[\s\S]*noteInput\.hidden = type === 'none'/, `${label}: changing the anchor toggles its note field`);
   assert.match(html, /class=["']eh-rhythm-field eh-rhythm-threshold-field["'][\s\S]*?<input class=["']eh-rhythm-threshold["']/, `${label}: rhythm threshold wrapper and input use distinct selectors`);
   assert.match(html, /class=["']eh-rhythm-note["'][^>]*maxlength=["']60["']/, `${label}: rhythm notes are capped at one concise clause in Manage`);
   assert.match(html, /querySelectorAll\(['"]\.eh-rhythm-threshold, \.eh-rhythm-note['"]\)[\s\S]*addEventListener\(['"]input['"][\s\S]*classList\.remove\(['"]measurement-error['"]\)/, `${label}: correcting rhythm fields clears validation styling`);

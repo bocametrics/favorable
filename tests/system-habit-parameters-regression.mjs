@@ -243,8 +243,8 @@ for (const [label, htmlPath] of builds) {
   );
   assert.match(html, /const SYSTEM_HABIT_IDS = new Set\(DEFAULT_HABITS\.map\(h => h\.id\)\);/,
     `${label}: every shipped default has an explicit system identity independent of parameters`);
-  assert.match(html, /const isSystem = SYSTEM_HABIT_IDS\.has\(h\.id\);[\s\S]*?class="eh-identity-row eh-system-title"[\s\S]*?<span class="eh-system-name"><textarea class="eh-text" rows="1" readonly aria-label="Habit name">/,
-    `${label}: every system habit title uses the shared read-only identity field, not only parameterized habits`);
+  assert.match(html, /const isSystem = SYSTEM_HABIT_IDS\.has\(h\.id\);[\s\S]*?class="eh-identity-row eh-system-title"[\s\S]*?<span class="eh-system-name"><textarea class="eh-text" rows="1" \$\{editableSystemName \? [^\n]+? : 'readonly'\} aria-label="Habit name">/,
+    `${label}: every system habit title uses the shared identity field, not only parameterized habits`);
   assert.match(html, /class="eh-system-notice"[\s\S]*?Favorable habit[\s\S]*?Some fields are managed by Favorable and can’t be edited\./,
     `${label}: managed system restrictions are explained without tapping disabled controls`);
   const editor = extractFunction(html, 'renderHabitEditorForm');
@@ -256,10 +256,13 @@ for (const [label, htmlPath] of builds) {
   assert.doesNotMatch(threshold, /readonly|disabled/, `${label}: cue thresholds are editable`);
   assert.match(editor, /class="eh-rhythm-note"/, `${label}: cue messages remain visible`);
   assert.doesNotMatch(editor, /class="eh-rhythm-note"[^>]*(?:readonly|disabled)/, `${label}: common cue messages are editable`);
-  assert.match(editor, /<select class="eh-setting" \$\{h\.id === 'beach' \? 'disabled aria-describedby="habitLocationHelp"' : ''\}/, `${label}: only intrinsic outdoor location is readonly; peers remain editable`);
+  assert.match(editor, /const settingField = h\.id === 'beach'\s*\? `[^\n]*<strong class="eh-setting-value">[^\n]+\n\s*: `[^\n]*<select class="eh-setting">/, `${label}: only intrinsic outdoor location is plain saved text; peers remain editable`);
   assert.match(editor, /This Favorable habit is designed for outdoor activity/);
-  assert.match(html, /const existingOverrides = loadCustomHabits\(\) \|\| \{\};[\s\S]*?const hasGrandfatheredTitle = isSystem[\s\S]*?parseLegacySystemHabitTitle\(id, existingText\) === null;[\s\S]*?if \(!isSystem && text !== def\.text\) changes\.text = text;[\s\S]*?else if \(hasGrandfatheredTitle\) changes\.text = existingText;/,
+  const saveEditor = extractFunction(html, 'saveHabitEditorForm');
+  assert.match(saveEditor, /if \(Object\.hasOwn\(existing, 'text'\)\) changes\.text = existing\.text;/,
     `${label}: Manage saves retain every existing unrecognized system title, including unparameterized defaults`);
+  assert.match(saveEditor, /else changes\.displayName = name;/,
+    `${label}: authored display names do not write through the legacy title migration field`);
 
   const paramsById = {
     sleep:{ targetTime:'23:30' },
