@@ -255,8 +255,8 @@ for (const [label, htmlPath] of builds) {
     `${label}: Manage omits the redundant target preview DOM and CSS`);
   assert.match(html, /return `<label class="eh-param-field[\s\S]*?<span>\$\{escapeHtml\(label\)\}<\/span>\$\{control\}/,
     `${label}: Manage renders each adjustable parameter inside its explicit label`);
-  assert.match(html, /<textarea class="eh-text" rows="1" readonly aria-label="Habit name">\$\{escapeHtml\(h\.text\)\}<\/textarea>/,
-    `${label}: Manage exposes the actual stable identity as a read-only name value`);
+  assert.match(html, /<textarea class="eh-text" rows="1" \$\{editableSystemName \? [^\n]+? : 'readonly'\} aria-label="Habit name">\$\{escapeHtml\(h\.text\)\}<\/textarea>/,
+    `${label}: Manage exposes the actual stable identity as the name value`);
   assert.match(html, /\.habit-target\s*\{[\s\S]*?color:\s*var\(--text2\)/,
     `${label}: the target has a secondary visual treatment that does not rely on title text`);
   assert.match(html, /@media\s*\(max-width:\s*600px\)[\s\S]*?\.next-wave-target\s*\{[^}]*font-size:\s*0\.9375rem;[^}]*font-weight:\s*600;/,

@@ -67,7 +67,7 @@ async function shot(name){await settle();const selector={home:'#homeView',settin
  equal('native request branding (not OS delivery)',requests,[{title:'Time for a quick check-in',body:'Open Favorable to check in on your habits.',extra:{route:'home'}}]);
  await shot('settings');
  await page.evaluate(()=>{habitEditorDirty=false;openHabitEditorPage('beach');});await settle();
- equal('system notice Favorable',await page.$eval('.eh-system-notice',e=>e.textContent.replace(/\s+/g,' ').trim()),'Favorable habitSome fields are managed by Favorable and can’t be edited. You can choose the emoji.');
+ equal('system notice Favorable',await page.$eval('.eh-system-notice',e=>e.textContent.replace(/\s+/g,' ').trim()),'Favorable habitSome fields are managed by Favorable and can’t be edited. You can choose the name and emoji.');
  equal('suggestion inclusion label',await page.$eval('.eh-next-wave-toggle>span',e=>e.textContent.trim()),'Include in suggestions');
  equal('editor no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await shot('editor');
  await page.click('#habitEditorBack');

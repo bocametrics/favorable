@@ -118,7 +118,7 @@ async function suite(browser,origin,theme,scenario){
   await seed(scenario);
   if(scenario==='brush-default'){
    await check('active inherited Brush teeth is included and wins a relevant morning',async()=>{
-    const a=await state(); result.initial=a;
+    const a=await reloadAt('2026-12-18','07:15'); result.initial=a;
     assert.equal(a.habits.find(h=>h.id==='brush-teeth').policy.included,true);
     assert.equal(a.id,'brush-teeth');
    });

@@ -29,10 +29,10 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const cacheFrom = bytes => bytes.toString().match(/const CACHE_NAME = '([^']+)'/)[1];
 const cacheName = cacheFrom(files.get('sw.js'));
 // Public deployment whose bytes were verified at the Pages project URL.
-const previousRelease = '82df3683a20fe0a93880905b71c959576d461263';
+const previousRelease = '8d05148bcfa2335cb25bc57039da72864de79f2a';
 const previousHashes = {
-  'index.html':'74c4bcafe33603a82c27edfca4990669aa8ba9057f48436f5fa2326e593a205c',
-  'sw.js':'baf12e50d96ed73b4550833ebb17ba081c446002f87460a4001edb569341e857',
+  'index.html':'0dce6e1810f8d389329fe8719ce3faddef086a9d3b8cc9f22c3fe0551783b488',
+  'sw.js':'e965448d5e3e56ff6baf89f874ff05fb692424331c3bc87420769a3d787570aa',
 };
 const oldShell = process.env.FAVORABLE_PAGES_PREVIOUS;
 const legacyFiles = new Map(await Promise.all(Object.entries(previousHashes).map(async ([name, expected]) => {
@@ -84,7 +84,9 @@ try {
   assert.equal((await fetch(new URL('/index.html', projectURL))).status, 404, 'requires the Pages project subpath');
   browser = await launch({executablePath, headless:true, pipe:true, args:['--no-sandbox'], userDataDir:join(area, 'offline-profile'), defaultViewport: {width:390,height:844}});
   const legacyCache = cacheFrom(legacyFiles.get('sw.js'));
+  assert.equal(legacyCache, 'favorable-web-v59', 'the deployed baseline uses cache v59');
   assert.notEqual(legacyCache, cacheName);
+  assert.equal(cacheName, 'favorable-web-v60', 'the release worker installs cache v60');
   const siblingEntries = [
     ['sibling-pages-v1', '/sibling/data.json', 'other project data'],
     // Cache names need not correspond to URL paths on an origin. Overlapping
@@ -92,7 +94,10 @@ try {
     ['wavelength-mobile-v55-preview', `${pathPrefix}index.html`, 'not the Favorable app'],
     ['wavelength-mobile-v56', `/wavelength-mobile/index.html`, 'retired path cache stays untouched'],
     ['favorable-web-v56-preview', `${pathPrefix}icons/icon-192.png`, 'not the Favorable icon'],
+    ['favorable-web-v59-preview', `${pathPrefix}index.html`, 'not the retired Favorable cache'],
   ];
+  const retiredEntries = ['favorable-web-v56', 'favorable-web-v57', 'favorable-web-v58'].map(name =>
+    [name, `${pathPrefix}older-cache-fixture`, 'older Favorable data']);
   const activeEntry = [cacheName, `${pathPrefix}active-cache-fixture`, 'existing current cache data'];
   const siblingNames = siblingEntries.map(([name]) => name);
   const expectedEntry = ([name, path, body]) => [[new URL(path, projectURL).href, 203,
@@ -133,6 +138,11 @@ try {
         }));
       })), names);
       serveLegacy = upgrade;
+      if (upgrade) {
+        const worker = await fetch(new URL('sw.js', projectURL));
+        assert.equal(worker.status, 200);
+        assert.equal(hash(Buffer.from(await worker.arrayBuffer())), previousHashes['sw.js'], 'served prior worker bytes');
+      }
       const response = await page.goto(projectURL, {waitUntil:'networkidle0'});
       assert.equal(hash(await response.buffer()), upgrade ? previousHashes['index.html'] : sourceHash);
       await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
@@ -155,8 +165,14 @@ try {
         before = await storage();
         assert.ok(before.wavelength_wpb, 'prior shell persisted nonempty tracker state');
         assert.equal(Object.keys(before).length, 5, 'prior shell persisted the full five-key fixture');
+        await setOffline(true);
+        const priorOffline = await page.goto(new URL('?offline-before-upgrade=1', projectURL).href, {waitUntil:'networkidle0'});
+        assert.equal(priorOffline.fromServiceWorker(), true, 'installed v59 controls offline navigation');
+        assert.equal(hash(await priorOffline.buffer()), previousHashes['index.html'], 'installed v59 serves the exact prior shell offline');
+        assert.deepEqual(await storage(), before, 'prior offline load retained every fixture storage value');
+        await setOffline(false);
         // Seed after the previous worker has activated, before the candidate is served.
-        const entries = [...siblingEntries, activeEntry];
+        const entries = [...siblingEntries, ...retiredEntries, activeEntry];
         await page.evaluate(async entries => {
           for (const [name, path, body] of entries) {
             const cache = await caches.open(name);
@@ -176,7 +192,7 @@ try {
           navigator.serviceWorker.controller?.state === 'activated');
         const afterActivation = await cacheNames();
         assert.ok(!afterActivation.includes(legacyCache), `retired Pages cache ${legacyCache} cleared`);
-        assert.deepEqual(afterActivation, expectedCaches, 'activation removes the previous branded cache only');
+        assert.deepEqual(afterActivation, expectedCaches, 'activation removes only the exact retired Favorable caches');
         assert.deepEqual(await readEntries(siblingNames), siblingBefore, 'activation retained unrelated cache contents');
         const current = await page.reload({waitUntil:'networkidle0'});
         assert.equal(hash(await current.buffer()),sourceHash);

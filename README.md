@@ -2,7 +2,13 @@
 
 Favorable is an iPhone-first, installable habit tracker. **[Open Favorable](https://bocametrics.github.io/favorable/)**. This repository contains the app source and publishes the site directly. The tracked file `tests/fixtures/friday_app_2026-07-12.html` is a byte-identical compatibility mirror, not a separately maintained interface.
 
-### Favorable web release candidate (v56)
+### Favorable web release candidate (v60)
+
+The habit editor distinguishes editable settings from built-in settings and links Wake time and Bedtime to **Daily schedule**. Brush teeth stays optional. Its default suggestions fit within the first 90 minutes after scheduled wake. A recently completed related habit can prompt it later that day, but not before scheduled wake. You can log it anytime.
+
+The Pages test installs the exact previously deployed v59 shell, then checks that v60 works offline without changing the fixture’s saved data or other projects’ caches. This is a local browser check, not a live deployment. Native editor evidence is limited to one case on the exact prior editor candidate; the current Brush timing change has browser coverage only. The iOS app and widget are set to **1.0 (20)** in source; this does not establish a native build, installation, or public iOS release.
+
+### Earlier Favorable web release notes (v56)
 
 Next Up gives equally suitable habits fair turns, whether they came with the app or you created them. A habit is not ordinarily suggested before its preferred time; an active cue or a closing window can still bring it forward. Dinner uses the editable preference and finish-by time, while explicit saved timing and suggestion opt-outs are respected. Brush teeth stays optional; if you add it, it can be suggested unless you turn that off. This update keeps the existing Pages URL, data keys, and backup format.
 

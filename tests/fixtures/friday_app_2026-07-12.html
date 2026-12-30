@@ -3008,7 +3008,7 @@ function readFavorableStorageMode() {
     overflow-wrap: anywhere;
   }
   #habitEditorView .edit-habit { display: block; padding: 0; }
-  #habitEditorView .eh-fields { width: 100%; min-width: 0; display: grid; gap: 18px; }
+  #habitEditorView .eh-fields { width: 100%; min-width: 0; display: grid; gap: 12px; }
   #habitEditorView .eh-category-field,
   #habitEditorView .eh-name-field,
   #habitEditorView .eh-note-field,
@@ -3071,21 +3071,43 @@ function readFavorableStorageMode() {
   #habitEditorView .eh-rule-fields { display: grid; gap: 16px; margin: 0; min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; }
   #habitEditorView .eh-rule-fields legend { padding: 0 6px; font-size: 14px; font-weight: 500; color: var(--text2); }
   #habitEditorView .eh-rule-fields p { margin: 0; line-height: 1.45; }
-  #habitEditorView .eh-advanced { border-top: 1px solid var(--border); padding-top: 16px; }
-  #habitEditorView .eh-advanced > summary { color: var(--text); font-size: 16px; font-weight: 600; cursor: pointer; padding: 12px 0; min-height: 44px; box-sizing: border-box; }
-  #habitEditorView .eh-advanced[open] > summary { margin-bottom: 12px; }
-  #habitEditorView .eh-advanced .eh-rhythm-block { margin-top: 20px; }
+  #habitEditorView .eh-section { display: grid; gap: 10px; min-width: 0; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  #habitEditorView .eh-section h2 { margin: 0; color: var(--text); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+  #habitEditorView .eh-disclosure { min-width: 0; border-top: 1px solid var(--border); }
+  #habitEditorView .eh-disclosure > summary { min-height: 44px; padding: 10px 0; box-sizing: border-box; color: var(--text); cursor: pointer; line-height: 1.35; }
+  #habitEditorView .eh-disclosure-label { font-size: 0.875rem; font-weight: 500; }
+  #habitEditorView .eh-disclosure-value { display: block; padding-inline-start: 1em; color: var(--text2); font-size: 0.875rem; overflow-wrap: anywhere; white-space: pre-line; }
+  #habitEditorView .eh-disclosure-body { display: grid; gap: 10px; padding: 0 0 4px; min-width: 0; }
+  #habitEditorView .eh-disclosure:not([open]) > .eh-disclosure-body { display: none; }
+  #habitEditorView .eh-disclosure > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #habitEditorView .eh-section .eh-measurement-block,
+  #habitEditorView .eh-disclosure .eh-rule-fields,
+  #habitEditorView .eh-disclosure .eh-rhythm-block { padding: 0; margin: 0; border: 0; background: none; }
+  #habitEditorView .eh-cue-effect-field { display: grid; gap: 6px; }
+  #habitEditorView .eh-checkbox-row { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text2); cursor: pointer; }
+  #habitEditorView .eh-checkbox-row input[type="checkbox"] { appearance: auto; -webkit-appearance: checkbox; flex: 0 0 22px; width: 22px; height: 22px; min-height: 22px; margin: 0; padding: 0; accent-color: var(--accent); }
+  #habitEditorView .eh-days { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+  #habitEditorView .eh-day { min-height: 44px; }
+  #habitEditorView .eh-next-up-status { margin: 0; }
+  #habitEditorView .eh-error-link { display: block; min-height: 44px; padding: 6px 0; border: 0; background: transparent; color: var(--text); text-align: start; text-decoration: underline; font: inherit; cursor: pointer; }
+  #habitEditorView .eh-days > .eh-field-error { grid-column: 1 / -1; }
+  #habitEditorView .eh-editor-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; }
+  #habitEditorView :is(.eh-editor-shortcuts .modal-btn, .eh-clear-duration) { min-height: 44px; padding: 6px 12px; }
+  #habitEditorView .eh-editor-shortcuts .modal-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-border-strong); }
+  #habitEditorView .eh-cue-count { color: var(--text2); font-size: 0.75rem; white-space: nowrap; }
+  #habitEditorView .eh-measurement-block h2 { margin-bottom: 6px; }
+  #habitEditorView .eh-fields :is(.eh-measurement, .eh-rhythm, .eh-category) { width: 100%; min-width: 0; }
+  #habitEditorView .eh-fields :is(input:not([type="checkbox"]), select, textarea) { min-height: 44px; font-size: 1rem; }
+  #habitEditorView .eh-editor-shortcuts.eh-minute-goals { margin-top: 10px; }
   #habitEditorView :is(.eh-relative-preferred-fields, .eh-finish-adjust) { display: grid; gap: 16px; min-width: 0; }
   #habitEditorView :is(.eh-relative-preferred-fields, .eh-finish-adjust)[hidden] { display: none; }
   #habitEditorView :is(.eh-relative-preferred-fields, .eh-finish-adjust) label { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: var(--text2); font-size: 14px; font-weight: 500; }
   #habitEditorView :is(.eh-relative-preferred-fields, .eh-finish-adjust) :is(input,select) { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; font-size: 16px; font-weight: 400; }
-  #habitEditorView .eh-finish-adjust > summary { cursor: pointer; color: var(--text2); padding: 10px 0; min-height: 44px; box-sizing: border-box; }
   #habitEditorView .eh-rule-fields > .eh-checkbox-row,
   #habitEditorView .eh-related-options label { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text2); line-height: 1.4; }
   #habitEditorView .eh-rule-fields input[type="checkbox"] { appearance: auto; -webkit-appearance: checkbox; flex: 0 0 22px; width: 22px; height: 22px; min-height: 22px; margin: 0; padding: 0; accent-color: var(--accent); }
   #habitEditorView .eh-related-habits { min-width: 0; margin: 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--border); display: grid; gap: 10px; }
   #habitEditorView .eh-related-habits > p { font-size: 13px; color: var(--text2); }
-  #habitEditorView .eh-related-picker-toggle { min-height: 44px; align-content: center; font-size: 14px; font-weight: 500; color: var(--accent); cursor: pointer; }
   #habitEditorView .eh-related-options { display: grid; gap: 4px; padding-top: 6px; }
   #habitEditorView .eh-related-options label { padding: 4px 0; overflow-wrap: anywhere; }
   #habitEditorView .eh-rule-summary:empty { display: none; }
@@ -3471,11 +3493,13 @@ function readFavorableStorageMode() {
   <section class="management-view" id="habitEditorView" aria-labelledby="habitEditorHeading" hidden inert>
     <div class="management-header">
       <button class="management-back" id="habitEditorBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-      <h1 id="habitEditorHeading">Edit Habit</h1>
+      <h1 id="habitEditorHeading">Edit habit</h1>
     </div>
-    <div id="habitEditorBody"></div>
-    <p id="habitEditorValidationSummary" class="eh-validation-summary" role="status" hidden></p>
-    <button class="modal-btn primary habit-editor-save" id="habitEditorSave" type="button" aria-describedby="habitEditorValidationSummary">Save</button>
+    <form id="habitEditorForm" novalidate>
+      <div id="habitEditorBody"></div>
+      <div id="habitEditorValidationSummary" class="eh-validation-summary" hidden></div>
+      <button class="modal-btn primary habit-editor-save" id="habitEditorSave" type="submit" aria-describedby="habitEditorValidationSummary">Save changes</button>
+    </form>
     <button id="habitEditorArchive" class="modal-btn habit-editor-archive" type="button" hidden>Archive habit</button>
     <button class="reset-btn" id="habitEditorReset" type="button">Reset habit defaults</button>
   </section>
@@ -3689,7 +3713,7 @@ const RECOMMENDATION_CONFIG_KEY = 'wavelength_recommendation_config_v1';
 let recommendationState = null;
 function legacyRecommendationPolicy(habit, shipped = false, legacyEntry = null) {
   const context = habit.context || {};
-  const relative = { daylight:60, hydrate:120, meditate:30, breakfast:60 };
+  const relative = { daylight:60, hydrate:120, meditate:30, breakfast:60, 'brush-teeth':90 };
   const anchors = ['wake','sleep'].includes(habit.id);
   const defaultDinner = shipped && habit.id === 'dinner' && !habit.savedDinnerClock && !Object.hasOwn(habit,'preferenceWindow');
   let preference = { mode:'any' };
@@ -3712,7 +3736,7 @@ function legacyRecommendationPolicy(habit, shipped = false, legacyEntry = null) 
     rhythm:habit.rhythm ? JSON.parse(JSON.stringify(habit.rhythm)) : null,
     cueEffect:habit.authoredCue === true ? 'advisory' : shipped && (['daylight','hydrate','beach','sunscreen'].includes(habit.id) || habit.rhythm?.type === 'sunset') ? 'favor' : 'advisory',
     purpose:shipped && habit.id === 'sunscreen' ? 'protection' : context.setting === 'outdoor' ? 'exposure' : 'none',
-    afterAny:[...(context.afterCompletion || [])], alternative:context.versions?.indoor ? { duration:context.versions.indoor.duration } : null };
+    afterAny:[...(context.afterCompletion || (shipped && habit.id === 'brush-teeth' ? ['breakfast'] : []))], alternative:context.versions?.indoor ? { duration:context.versions.indoor.duration } : null };
 }
 function normalizeRecommendationPolicy(raw) {
   const fail = () => { throw new Error('Invalid recommendation rule.'); };
@@ -4256,16 +4280,16 @@ function buildRuntimeHabits(defaults, overrides = {}, fieldSettings = null, acti
     if (habit.id === 'dinner' && Object.hasOwn(override.params || {}, 'targetTime')) runtime.savedDinnerClock = true;
     if (paramsById[habit.id]) {
       runtime.params = paramsById[habit.id];
-      runtime.text = Object.hasOwn(override, 'text')
+      runtime.text = override.displayName ?? (Object.hasOwn(override, 'text')
         ? override.text
-        : habit.text;
-      runtime.targetLabel = Object.hasOwn(override, 'text') ||
+        : habit.text);
+      runtime.targetLabel = (!override.displayName && Object.hasOwn(override, 'text')) ||
         (habit.id === 'hydrate' && normalizeMeasurementConfig(runtime).type === 'amount')
         ? ''
         : formatSystemHabitTarget(habit.id, runtime.params);
       runtime.context = deriveSystemHabitContext(habit.id, habit.context, paramsById);
     } else if (SYSTEM_HABIT_IDS.has(habit.id)) {
-      runtime.text = Object.hasOwn(override, 'text') ? override.text : habit.text;
+      runtime.text = override.displayName ?? (Object.hasOwn(override, 'text') ? override.text : habit.text);
       runtime.targetLabel = '';
       runtime.context = deriveSystemHabitContext(habit.id, habit.context, paramsById);
     }
@@ -4634,6 +4658,26 @@ function createCustomHabitDraft(categoryId, activeDate) {
   };
 }
 
+function normalizeBuiltInHabitDisplayName(value) {
+  if (typeof value !== 'string' || value.length > HABIT_NAME_MAX ||
+      /[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(value)) return null;
+  const text = value.normalize('NFKC').trim().replace(/\s+/gu, ' ');
+  if (text.length > HABIT_NAME_MAX || !/\S/u.test(text.replace(/\p{Default_Ignorable_Code_Point}/gu, ''))) return null;
+  for (const character of text) {
+    const cp = character.codePointAt(0);
+    if (/\p{Default_Ignorable_Code_Point}/u.test(character) && cp !== 0x200c && cp !== 0x200d &&
+        !(cp >= 0xfe00 && cp <= 0xfe0f) && !(cp >= 0xe0100 && cp <= 0xe01ef)) return null;
+  }
+  return text;
+}
+
+function isBuiltInHabitDisplayNameTaken(name, id, habits) {
+  const key = value => value.normalize('NFKC').trim().replace(/\s+/gu, ' ')
+    .toLocaleUpperCase('en-US').toLocaleLowerCase('en-US').replace(/\u00df/g, 'ss').normalize('NFKC');
+  const nameKey = key(name);
+  return [...habits, ...DEFAULT_HABITS].some(habit => habit.id !== id && key(habit.text) === nameKey);
+}
+
 function getHabitEditorValidationErrors(draft, existingDefinition = null, context = null) {
   context = context || {};
   const errors = {};
@@ -4651,8 +4695,9 @@ function getHabitEditorValidationErrors(draft, existingDefinition = null, contex
   const text = copy(draft.text), note = copy(draft.note);
   const unchangedText = existingDefinition && draft.text === existingDefinition.text;
   const unchangedNote = existingDefinition && draft.note === existingDefinition.note;
-  if (!context.isSystem && !unchangedText && (typeof draft.text !== 'string' || !visible(draft.text) ||
-      unsafe(draft.text) || draft.text.length > HABIT_NAME_MAX || text.length > HABIT_NAME_MAX)) {
+  if (!unchangedText && ((!context.isSystem && (typeof draft.text !== 'string' || !visible(draft.text) ||
+      unsafe(draft.text) || draft.text.length > HABIT_NAME_MAX || text.length > HABIT_NAME_MAX)) ||
+      (context.allowSystemName && !normalizeBuiltInHabitDisplayName(draft.text)))) {
     errors.text = `Enter a safe habit name of ${HABIT_NAME_MAX} characters or fewer.`;
   }
   if (!unchangedNote && ((typeof draft.note !== 'string' && draft.note !== undefined) ||
@@ -4663,6 +4708,10 @@ function getHabitEditorValidationErrors(draft, existingDefinition = null, contex
   if ((!context.isSystem || Object.hasOwn(draft, 'icon')) && !normalizeHabitIcon(draft.icon)) errors.icon = 'Choose exactly one emoji.';
   if (!draft.cat || draft.cat === 'all' || (context.activeCategoryIds && !context.activeCategoryIds.includes(draft.cat))) errors.cat = 'Choose an active category.';
   if (!Array.isArray(draft.days) || !draft.days.length || new Set(draft.days).size !== draft.days.length || draft.days.some(day => !Number.isInteger(day) || day < 0 || day > 6)) errors.days = 'Choose at least one valid repeat day.';
+  if (context.allowSystemName && !unchangedText && !errors.text && context.knownHabits &&
+      isBuiltInHabitDisplayNameTaken(text, existingDefinition?.id, context.knownHabits)) {
+    errors.text = 'A habit with this name already exists. Choose a unique name.';
+  }
   if (!context.isSystem && context.knownHabits) {
     const key = value => copy(value).toLocaleUpperCase('en-US').toLocaleLowerCase('en-US').replace(/\u00df/g, 'ss').normalize('NFKC');
     if (text && context.knownHabits.some(habit => habit.id !== existingDefinition?.id &&
@@ -5918,7 +5967,7 @@ function normalizeCustomHabitOverrides(overrides, defaults, strict = false) {
   }
 
   const validIds = new Set(defaults.map(habit => habit.id));
-  const allowedFields = new Set(['text', 'icon', 'note', 'weight', 'params', 'days', 'measurement', 'target', 'step', 'unit', 'rhythm', 'preferenceWindow']);
+  const allowedFields = new Set(['text', 'displayName', 'icon', 'note', 'weight', 'params', 'days', 'measurement', 'target', 'step', 'unit', 'rhythm', 'preferenceWindow']);
   const normalized = {};
 
   for (const [id, override] of Object.entries(overrides)) {
@@ -5941,6 +5990,12 @@ function normalizeCustomHabitOverrides(overrides, defaults, strict = false) {
       else invalid(`Invalid emoji for ${id}.`);
     }
     let migratedParams = null;
+    // New display names never pass through legacy title-to-parameter migration.
+    if (Object.hasOwn(override, 'displayName')) {
+      const displayName = normalizeBuiltInHabitDisplayName(override.displayName);
+      if (displayName) clean.displayName = displayName;
+      else invalid(`Invalid display name for ${id}.`);
+    }
     if (Object.hasOwn(override, 'text')) {
       if (typeof override.text !== 'string') invalid(`Text for ${id} must be a string.`);
       else if (strict && override.text.length > 160) invalid(`Text for ${id} is too long.`);
@@ -6582,6 +6637,7 @@ function evaluateOpportunityWindows(habit, now, data, preferenceWindow = null) {
   const lastStart = Math.min(
     minuteNow + policy.maxHorizonMinutes,
     eligibleEnd - duration,
+    context.strictPreferredWindow ? context.idealEnd - 1 : Infinity,
     1440 - duration,
     daylightRequired && sunset !== null ? sunset - duration : Infinity
   );
@@ -6887,7 +6943,7 @@ function getForecastAwareOutdoorSuggestion(habit, now, data, preferenceWindow = 
   return null;
 }
 
-function getHabitRecommendationFit(habit, date, data, preferenceWindow = null) {
+function getHabitRecommendationFit(habit, date, data, preferenceWindow = null, forCompletionCue = false) {
   const snapshot = typeof getFreshEnvironmentalSnapshot === 'function'
     ? getFreshEnvironmentalSnapshot(data, date)
     : data && typeof data === 'object' ? data : {};
@@ -6944,6 +7000,9 @@ function getHabitRecommendationFit(habit, date, data, preferenceWindow = null) {
   const urgencyStart = Number.isInteger(context.urgencyStart) ? context.urgencyStart : null;
   const idealStart = Number.isInteger(context.idealStart) ? context.idealStart : null;
   const idealEnd = Number.isInteger(context.idealEnd) ? context.idealEnd : null;
+  if (context.strictPreferredWindow && !forCompletionCue && minute >= idealEnd) {
+    return { eligible:false, reason:'preferred-window-ended', phase:'unavailable', nextBoundary:null };
+  }
   const lateStart = Number.isInteger(context.lateStart) ? context.lateStart : null;
   const daylightClosing = context.daylightClosing === true && duration !== null && daylightRemaining !== null && daylightRemaining <= duration + 15;
   const phase = daylightClosing || urgencyStart !== null && minute >= urgencyStart
@@ -7360,7 +7419,7 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
       const end = Number.isInteger(context.end) ? context.end : 1440;
       const fullFitEnd = context.authoredDuration === true && Number.isFinite(context.duration)
         ? end - context.duration + 1 / 60000 : end;
-      const hardMinute = Math.min(end, fullFitEnd);
+      const hardMinute = Math.min(end, fullFitEnd, context.strictPreferredWindow ? context.idealEnd : Infinity);
       const hardEnd = hardMinute === 1440 ? dayBoundary.getTime() : boundaryAtMinute(hardMinute);
       if (Number.isFinite(hardEnd) && hardEnd > date.getTime()) {
         widgetTiming.set(suggestion, { retainUntil:hardEnd });
@@ -7369,6 +7428,7 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     return suggestion;
   };
   const eligibleHabits = openHabits.filter(habit => fitById.get(habit.id).eligible);
+  const completionFitById = new Map();
   const pickPeers = peers => {
     if (peers.length < 2 || !selection) return peers[0] || null;
     const picked = selection.choose(peers);
@@ -7384,7 +7444,7 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
   // habits, favor the one that is actually a better fit at this time.
   const bestCuedFit = peers => !selection || peers.length < 2 ? peers : bestBy(peers, habit => {
     const context = getEffectiveRecommendationContext(habit, preferenceWindows?.[habit.id]);
-    const { phase } = fitById.get(habit.id);
+    const { phase } = completionFitById.get(habit.id) || fitById.get(habit.id);
     if (phase === 'ideal') return 0;
     if (phase === 'flexible') return 1;
     if (phase === 'late') return 2;
@@ -7404,6 +7464,11 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
               currentMinute + date.getSeconds() / 60 + date.getMilliseconds() / 60000 + cueContext.duration >
                 (Number.isInteger(cueContext.end) ? cueContext.end : 1440)) return false;
           const cueConfig = habit.context?.completionCue || {};
+          if (fitById.get(habit.id)?.reason === 'preferred-window-ended') {
+            const fit = getHabitRecommendationFit(habit, date, snapshot, preferenceWindows?.[habit.id], true);
+            completionFitById.set(habit.id, fit);
+            return fit.eligible;
+          }
           return habit.context?.transparent === true || cueConfig.requiresEligibility || cueContext?.daylight === 'required'
             ? eligibleHabits.includes(habit) : true;
         })
@@ -7422,8 +7487,9 @@ function getNextWaveSuggestion(habits, doneByDate, progressByDate, date, data, c
     const linkedLabel = habits.find(h => h.id === completionCue.habitId)?.text || completionCue.sourceLabel;
     const winningReason = linkedLabel ? `“${linkedLabel}” was completed at ${when} and is linked to this habit.`
       : `A related habit was completed at ${when}.`;
+    const cueFitBoundary = boundaryAtMinute(completionFitById.get(completionCueHabit.id)?.nextBoundary);
     return result(completionCueHabit, 'completion-cue', eyebrow, detail,
-      Number(completionCue.completedAt) + 15 * 60 * 1000, winningReason);
+      Math.min(Number(completionCue.completedAt) + 15 * 60 * 1000, cueFitBoundary ?? Infinity), winningReason);
   };
   const adaptiveCandidates = openHabits.map(habit => ({
     habit,
@@ -10438,8 +10504,8 @@ function openHabitEditorPage(habitId, origin = currentActiveView === 'settings' 
   habitEditorOrigin = origin === 'home' ? 'home' : 'manage';
   habitEditorDraft = null;
   habitEditorDirty = false;
-  document.getElementById('habitEditorHeading').textContent = 'Edit Habit';
-  document.getElementById('habitEditorSave').textContent = 'Save';
+  document.getElementById('habitEditorHeading').textContent = 'Edit habit';
+  document.getElementById('habitEditorSave').textContent = 'Save changes';
   if (!renderHabitEditorForm(habitId)) return;
   showManagementView('habitEditorView');
 }
@@ -10456,7 +10522,7 @@ function openNewHabitEditorPage(categoryId, origin, pushHistory = true) {
   habitEditorOrigin = safeOrigin;
   habitEditorDraft = createCustomHabitDraft(safeCategoryId, dateKey(new Date()));
   habitEditorDirty = false;
-  document.getElementById('habitEditorHeading').textContent = 'New Habit';
+  document.getElementById('habitEditorHeading').textContent = 'New habit';
   document.getElementById('habitEditorSave').textContent = 'Add habit';
   if (!renderHabitEditorForm(null)) return false;
   showManagementView('habitEditorView', pushHistory);
@@ -10843,8 +10909,8 @@ function restoreManagementRoute(route) {
     editingHabitId = habit.id;
     habitEditorMode = 'edit';
     habitEditorDirty = false;
-    document.getElementById('habitEditorHeading').textContent = 'Edit Habit';
-    document.getElementById('habitEditorSave').textContent = 'Save';
+    document.getElementById('habitEditorHeading').textContent = 'Edit habit';
+    document.getElementById('habitEditorSave').textContent = 'Save changes';
     renderHabitEditorForm(habit.id);
     showManagementView('habitEditorView', false);
   } else if (route.viewId === 'archivedHabitsView') {
@@ -11942,34 +12008,75 @@ function getScheduleSummary(days) {
   if (days.length === 7) return 'Every day';
   if ([1,2,3,4,5].every(day => days.includes(day)) && days.length === 5) return 'Weekdays';
   if ([0,6].every(day => days.includes(day)) && days.length === 2) return 'Weekends';
-  if (days.length === 1) return SCHEDULE_DAYS.find(day => day.value === days[0])?.label || '1 day';
-  return `${days.length} days`;
+  return SCHEDULE_DAYS.filter(day => days.includes(day.value)).map(day => day.label).join(', ') || 'No days selected';
 }
 
 function updateScheduleRow(row) {
   const selectedDays = [...row.querySelectorAll('.eh-day[aria-checked="true"]')]
     .map(button => Number(button.dataset.day));
   row.querySelector('.eh-schedule-summary').textContent = getScheduleSummary(selectedDays);
+  const active = { daily:selectedDays.length === 7, weekdays:selectedDays.length === 5 && selectedDays.every(day => day >= 1 && day <= 5), weekends:selectedDays.length === 2 && selectedDays.includes(0) && selectedDays.includes(6) };
+  row.querySelectorAll('[data-repeat-preset]').forEach(button => button.setAttribute('aria-pressed', String(active[button.dataset.repeatPreset])));
   row.classList.remove('schedule-error');
 }
 
-function updateMeasurementRow(row) {
-  const type = row.querySelector('.eh-measurement').value;
+function getHabitEditorTrackingType(row) {
+  const choice = row?.querySelector('.eh-measurement')?.value || 'check';
+  return choice === 'minutes' ? 'amount' : choice;
+}
+
+function isHabitEditorMinuteUnit(unit) {
+  return ['min','mins','minute','minutes'].includes((unit || '').trim().toLowerCase());
+}
+
+function getHabitEditorTrackingChoice(type, unit) {
+  return type === 'amount' && isHabitEditorMinuteUnit(unit) ? 'minutes' : type;
+}
+
+function updateMeasurementRow(row, restoreBranch = false) {
+  const choice = row.querySelector('.eh-measurement').value;
+  const type = getHabitEditorTrackingType(row);
+  const target = row.querySelector('.eh-target');
+  const step = row.querySelector('.eh-step');
+  const unit = row.querySelector('.eh-unit');
+  const minutes = choice === 'minutes';
+  if (restoreBranch && choice !== row.habitTrackingChoice) {
+    row.habitTrackingDrafts.set(row.habitTrackingChoice, { target:target.value, step:step.value, unit:unit.value });
+    const draft = row.habitTrackingDrafts.get(choice);
+    target.value = draft?.target ?? (choice === 'count' && row.dataset.id === 'gratitude' ? '3' : '');
+    step.value = draft?.step ?? (minutes ? '1' : '');
+    unit.value = draft?.unit ?? (minutes ? 'min' : '');
+  }
+  row.habitTrackingChoice = choice;
   row.querySelector('.eh-measure-fields').hidden = type === 'check';
   row.querySelector('.eh-step-field').hidden = type !== 'amount';
-  row.querySelector('.eh-unit-field').hidden = type !== 'amount';
-  row.querySelector('.eh-target').step = type === 'count' ? '1' : '0.01';
+  row.querySelector('.eh-unit-field').hidden = type !== 'amount' || minutes;
+  row.querySelector('.eh-minute-goals').hidden = !minutes;
+  const label = minutes ? 'Goal (minutes)' : type === 'count' ? 'Goal (times)' : 'Goal';
+  row.querySelector('.eh-target-label').textContent = label;
+  target.setAttribute('aria-label', label);
+  target.min = type === 'count' ? '1' : '0.01';
+  target.step = type === 'count' ? '1' : '0.01';
   row.classList.remove('measurement-error');
 }
 
-function updateRhythmRow(row) {
-  const type = row.querySelector('.eh-rhythm').value;
+function updateRhythmRow(row, restoreThreshold = false) {
+  const rhythm = row.querySelector('.eh-rhythm');
+  if (!rhythm) return;
+  const type = rhythm.value;
   const thresholdField = row.querySelector('.eh-rhythm-threshold-field');
   const thresholdInput = row.querySelector('.eh-rhythm-threshold');
   const noteInput = row.querySelector('.eh-rhythm-note');
-  const needsThreshold = type === 'temp-above' || type === 'temp-below' || type === 'uv-above' || type === 'aqi-below';
+  const numeric = cue => ['temp-above','temp-below','uv-above','aqi-below'].includes(cue);
+  const needsThreshold = numeric(type);
+  if (restoreThreshold && type !== row.habitCueType) {
+    if (numeric(row.habitCueType)) row.habitCueThresholds.set(row.habitCueType, thresholdInput.value);
+    thresholdInput.value = row.habitCueThresholds.get(type) ?? '';
+  }
+  row.habitCueType = type;
   if (thresholdField) thresholdField.hidden = !needsThreshold;
   if (noteInput) noteInput.hidden = type === 'none';
+  row.querySelector('.eh-cue-effect-field').hidden = type === 'none';
   const messageField = row.querySelector('.eh-cue-message');
   if (messageField) messageField.hidden = type === 'none';
   const thresholdLabel = row.querySelector('.eh-threshold-label');
@@ -12083,7 +12190,7 @@ function updateCustomPreferredTimeRow(row) {
 function getNewCustomHabitDraftFromEditor(activeDate = dateKey(new Date())) {
   const row = document.querySelector('#habitEditorBody .edit-habit');
   if (!row) return null;
-  const measurement = row.querySelector('.eh-measurement')?.value || 'check';
+  const measurement = getHabitEditorTrackingType(row);
   const rhythmType = row.querySelector('.eh-rhythm')?.value || 'none';
   const draft = {
     cat:row.querySelector('.eh-category')?.value || '',
@@ -12147,15 +12254,16 @@ function updateSharedDurationRow(row) {
   const hours = row.querySelector('.eh-duration-hours');
   if (!input || input.disabled) return;
   if (!input.readOnly) row.habitPlannedDuration = { hours:hours.value, minutes:input.value };
-  const minuteGoal = row.querySelector('.eh-measurement')?.value === 'amount' &&
-    ['min','mins','minute','minutes'].includes((row.querySelector('.eh-unit')?.value || '').trim().toLowerCase());
+  const minuteGoal = getHabitEditorTrackingType(row) === 'amount' && isHabitEditorMinuteUnit(row.querySelector('.eh-unit').value);
   const linked = minuteGoal && !row.habitDurationReview;
   input.readOnly = hours.readOnly = linked;
+  row.querySelector('.eh-duration-components').hidden = linked;
+  row.querySelector('.eh-clear-duration').hidden = linked;
   const components = linked ? decodeDurationComponents(Number(row.querySelector('.eh-target').value)) : row.habitPlannedDuration;
   hours.value = components?.hours ?? '';
   input.value = components?.minutes ?? '';
   row.querySelector('.eh-duration-help').textContent = linked
-    ? 'Set by your goal. Edit the goal to change this.' : 'How long you plan to spend.';
+    ? 'Planned duration follows your minute goal.' : 'How long you plan to spend.';
 }
 
 function getSharedDurationSettingFromEditor(habitId) {
@@ -12237,6 +12345,26 @@ function stageTrackingCatalog(catalog, habitId, authoredHabit, now) {
     : [...catalog.fieldSettings, updated] };
 }
 
+function focusHabitEditorError(row, key, selector) {
+  let target = row?.querySelector(selector || '.eh-rule-summary');
+  if (key === 'days') target = target?.querySelector('.eh-day');
+  if (key === 'related') target = target?.querySelector('.eh-related-source:checked, .eh-related-source');
+  if (key === 'duration' && row?.habitDurationReview) target = row.querySelector('[data-field-resolution="use-goal"]');
+  if (!target) return;
+  const disclosure = target.closest('.eh-disclosure');
+  if (disclosure) disclosure.open = true;
+  if (key === 'icon') {
+    row.querySelector('#habitEmojiPicker').hidden = false;
+    row.querySelector('#habitEmojiButton').setAttribute('aria-expanded', 'true');
+  }
+  growHabitEditorTextareas();
+  target = target.closest('[hidden]') ? disclosure?.querySelector('summary') : target;
+  if (!target) return;
+  if (!target.matches('input, select, textarea, button, summary')) target.tabIndex = -1;
+  target.focus({ preventScroll:true });
+  target.scrollIntoView({ block:'center', behavior:'instant' });
+}
+
 function updateHabitEditorValidity() {
   const save = document.getElementById('habitEditorSave');
   const summary = document.getElementById('habitEditorValidationSummary');
@@ -12244,13 +12372,16 @@ function updateHabitEditorValidity() {
   if (!row) { save.disabled = true; return false; }
   updateSharedDurationRow(row);
   updateCustomPreferredTimeRow(row);
+  updateRecommendationRuleFields(row);
+  updateHabitEditorSummaries(row);
   const draft = getNewCustomHabitDraftFromEditor();
   const isSystem = habitEditorMode === 'edit' && SYSTEM_HABIT_IDS.has(editingHabitId);
   const existingDefinition = habitEditorMode === 'edit'
     ? (habitCatalogState.customDefinitions.find(habit => habit.id === editingHabitId) || HABITS.find(habit => habit.id === editingHabitId))
     : null;
   const activeCategoryIds = getActiveCategoryDefinitions(categoryState).map(category => category.id);
-  const errors = getHabitEditorValidationErrors(draft, existingDefinition, { isSystem, activeCategoryIds, knownHabits:ALL_HABITS });
+  const allowSystemName = isSystem;
+  const errors = getHabitEditorValidationErrors(draft, existingDefinition, { isSystem, allowSystemName, activeCategoryIds, knownHabits:ALL_HABITS });
   if (['hydrate','gratitude'].includes(editingHabitId) && !row.habitTargetResolution &&
       habitCatalogState.fieldSettings?.find(entry => entry.habitId === editingHabitId)?.targetMode !== 'standard') {
     const authored = buildCompleteHabitCatalog(DEFAULT_HABITS, loadCustomHabits() || {}, habitCatalogState, customNextWaveState, null, recommendationState)
@@ -12262,7 +12393,9 @@ function updateHabitEditorValidity() {
   try { getSharedDurationSettingFromEditor(editingHabitId || 'new-custom-habit'); }
   catch (error) { errors.duration = error.message; }
   try { recommendationDraftFromEditor(editingHabitId || 'new-custom-habit'); }
-  catch (error) { errors[error.field || 'rules'] = error.message; }
+  catch (error) { if (error.field || !Object.keys(errors).length) errors[error.field || 'rules'] = error.message; }
+  try { validateHabitEditorRelatedIds(row); }
+  catch (error) { errors.related = error.message; }
   const ruleSummary = row.querySelector('.eh-rule-summary');
   if (ruleSummary) { ruleSummary.textContent = errors.rules || ''; ruleSummary.classList.toggle('eh-field-error', !!errors.rules); }
   if (!isSystem) {
@@ -12279,7 +12412,7 @@ function updateHabitEditorValidity() {
       catch (error) { errors[`param-${key}`] = `Enter a valid ${field.label.toLowerCase()}.`; }
     }
   }
-  const selectors = { text:'.eh-text', note:'.eh-note', icon:'#habitEmojiInput', cat:'.eh-category', days:'.eh-days', measurement:'.eh-measurement', target:'.eh-target', step:'.eh-step', unit:'.eh-unit', rhythm:'.eh-rhythm', threshold:'.eh-rhythm-threshold', rhythmNote:'.eh-rhythm-note', setting:'.eh-setting', duration:'.eh-duration-minutes', relativeOffset:'.eh-relative-offset', relativeSpan:'.eh-relative-span', finishOffset:'.eh-finish-offset', finishClock:'.eh-finish-clock' };
+  const selectors = { text:'.eh-text', note:'.eh-note', icon:'#habitEmojiInput', cat:'.eh-category', days:'.eh-days', measurement:'.eh-measurement', target:'.eh-target', step:'.eh-step', unit:'.eh-unit', rhythm:'.eh-rhythm', threshold:'.eh-rhythm-threshold', rhythmNote:'.eh-rhythm-note', setting:'.eh-setting', duration:'.eh-duration-minutes', relativeOffset:'.eh-relative-offset', relativeSpan:'.eh-relative-span', finishOffset:'.eh-finish-offset', finishClock:'.eh-finish-clock', related:'.eh-related-habits', rules:'.eh-rule-summary' };
   const customTimeMode = row.querySelector('.eh-custom-preferred-time');
   if (customTimeMode) {
     selectors.preferenceWindow = customTimeMode.value === 'specific'
@@ -12300,15 +12433,15 @@ function updateHabitEditorValidity() {
   }
   for (const [key, selector] of Object.entries(selectors)) {
     const input = row.querySelector(selector);
-    if (!input) continue;
+    if (!input || key === 'rules') continue;
     const errorId = `habit-error-${key}`;
     let error = row.querySelector(`#${errorId}`);
     if (!error) {
       error = document.createElement('p'); error.id = errorId; error.className = 'eh-field-error';
-      (key === 'duration' ? input.closest('.eh-duration-field') : input.closest('label, .eh-days, .eh-emoji-picker'))?.append(error);
+      (key === 'duration' ? input.closest('.eh-duration-field') : input.closest('label, .eh-days, .eh-emoji-picker, .eh-related-habits, .eh-measurement-label'))?.append(error);
     }
     const showError = !!errors[key] && (input.dataset.touched === 'true' || row.dataset.validateAll === 'true' ||
-      key === 'duration' || key === 'setting' || key === 'preferenceWindow' || ['relativeOffset','relativeSpan','finishOffset','finishClock'].includes(key) ||
+      key === 'duration' || key === 'related' || key === 'setting' || key === 'preferenceWindow' || ['relativeOffset','relativeSpan','finishOffset','finishClock'].includes(key) ||
       (key === 'threshold' && !!draft.rhythm) || (key === 'step' && draft.step > draft.target) ||
       (['text','note','icon','unit','rhythmNote'].includes(key) && !!input.value));
     const controls = key === 'duration'
@@ -12322,6 +12455,11 @@ function updateHabitEditorValidity() {
   }
   const nameCount = row.querySelector('#habitNameCount');
   if (nameCount) nameCount.textContent = `${row.querySelector('.eh-text').value.length} / ${HABIT_NAME_MAX}`;
+  const cueCount = row.querySelector('.eh-cue-count');
+  if (cueCount) {
+    cueCount.textContent = `${row.querySelector('.eh-rhythm-note').value.length} / 60`;
+    cueCount.classList.toggle('over-limit', !!errors.rhythmNote);
+  }
   const noteCount = row.querySelector('.eh-note-count');
   if (noteCount) {
     noteCount.textContent = `${row.querySelector('.eh-note').value.length} / ${HABIT_CARD_NOTE_MAX}`;
@@ -12341,7 +12479,21 @@ function updateHabitEditorValidity() {
   }
   growHabitEditorTextareas();
   summary.hidden = valid;
-  summary.textContent = valid ? '' : `Before saving: ${Object.values(errors).join(' ')}`;
+  const items = Object.entries(errors);
+  const signature = JSON.stringify(items);
+  if (summary.habitErrorSignature !== signature || (!valid && !summary.querySelector('button'))) {
+    summary.habitErrorSignature = signature;
+    summary.replaceChildren();
+    if (!valid) summary.append('Before saving:', ...items.map(([key, message]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'eh-error-link';
+      button.dataset.editorError = key;
+      button.textContent = message;
+      button.addEventListener('click', () => focusHabitEditorError(row, key, selectors[key]));
+      return button;
+    }));
+  }
   save.disabled = !valid && !(row.habitDurationReview && Object.keys(errors).length === 1 && errors.duration);
   return valid;
 }
@@ -12360,13 +12512,31 @@ function assertRecommendationIntegrity(catalog) {
 }
 function projectRecommendationCatalog(habits, configuration, customNextWave) {
   const clocks={wake:parseSystemClockTime(habits.find(h=>h.id==='wake')?.params?.targetTime || '06:30'),bedtime:parseSystemClockTime(habits.find(h=>h.id==='sleep')?.params?.targetTime || '22:00')};
+  const entries = new Map((configuration?.settings || []).map(entry => [entry.habitId, entry]));
+  // A newly inherited Breakfast link must not invalidate an existing saved path
+  // from Breakfast back to Brush. Explicit settings still use normal cycle validation.
+  const reachesBrush = (id, seen = new Set()) => {
+    if (id === 'brush-teeth') return true;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    const sources = entries.get(id)?.policy.afterAny || habits.find(habit => habit.id === id)?.context?.afterCompletion || [];
+    return sources.some(source => reachesBrush(source, seen));
+  };
   return habits.map(h=>{
-    const entry=configuration?.settings?.find(e=>e.habitId===h.id);
+    const entry=entries.get(h.id);
     const policy=entry ? normalizeRecommendationPolicy(entry.policy) : legacyRecommendationPolicy(h,SYSTEM_HABIT_IDS.has(h.id),customNextWave?.settings?.find(e=>e.habitId===h.id));
+    if (h.id === 'brush-teeth' && !entry && reachesBrush('breakfast')) policy.afterAny = [];
     if(configuration?.invalid)policy.included=false;
     // Anchors cannot be opted into suggestions by a forged document.
     if(['wake','sleep'].includes(h.id)){policy.anchor=true;policy.included=false;}
     const context = compileRecommendationPolicy({...policy,alternative:null},clocks,h.context?.duration);
+    const pref = policy.preference;
+    // This visible Brush setting is a start window for ordinary suggestions.
+    // Related completions can extend it, but not bring it forward before wake.
+    if (h.id === 'brush-teeth' && pref.mode === 'relative' && pref.anchor === 'wake' && pref.offset === 0 && pref.span === 90) {
+      context.strictPreferredWindow = true;
+      context.start = context.idealStart;
+    }
     // Modern finish-by copy follows the policy, not retained legacy clock params.
     // Keep anchor targets and independent measurement/duration labels intact.
     let targetLabel=h.targetLabel || '';
@@ -12386,26 +12556,38 @@ function projectRecommendationCatalog(habits, configuration, customNextWave) {
       authoredCue:policy.cueEffect==='advisory'&&!!policy.rhythm,authoredCueSetting:policy.setting,context};
   });
 }
+const HABIT_EDITOR_SETTING_LABELS = { indoor:'Indoor', outdoor:'Outdoor', either:'Indoors or outdoors' };
+
+function getHabitEditorSetting(row) {
+  const select = row.querySelector('select.eh-setting');
+  return select ? select.value || null : row.habitOriginalRecommendation.setting;
+}
+
 function updateRecommendationRuleFields(row) {
+  if (!row.querySelector('.eh-finish-mode')) return;
   const show = (selector, visible) => { row.querySelector(selector).closest('label').hidden = !visible; };
   const relative = row.querySelector('.eh-custom-preferred-time')?.value.startsWith('relative-') === true;
   row.querySelector('.eh-relative-preferred-fields').hidden = !relative;
   show('.eh-relative-span', !row.querySelector('.eh-custom-preferred-time')?.value.startsWith('relative-start-'));
   const direction = row.querySelector('.eh-relative-direction').value;
   row.querySelector('.eh-relative-offset-label').textContent = direction === 'before' ? 'How long before? (minutes)' : 'How long after? (minutes)';
+  const brushHelp = row.querySelector('.eh-brush-timing-help');
+  if (brushHelp) {
+    brushHelp.hidden = row.querySelector('.eh-custom-preferred-time')?.value !== 'relative-wake' ||
+      !/^0+$/.test(row.querySelector('.eh-relative-offset').value) || Number(row.querySelector('.eh-relative-span').value) !== 90;
+    row.querySelector('.eh-custom-time-help').hidden = !brushHelp.hidden;
+  }
   const finish = row.querySelector('.eh-finish-mode').value;
   show('.eh-finish-clock', finish === 'clock');
   row.querySelector('.eh-finish-adjust').hidden = !['wake','bedtime'].includes(finish);
-  const adjustment = row.querySelector('.eh-finish-offset').value;
-  const finishDirection = row.querySelector('.eh-finish-direction').value;
-  row.querySelector('.eh-finish-adjust summary').textContent = Number(adjustment) ? `Adjust timing · ${adjustment} minutes ${finishDirection}` : 'Adjust timing';
   // A non-default saved purpose remains visible even for a contradictory
   // location, so no impactful policy is silently hidden or cleared.
-  show('.eh-outdoor-purpose', row.querySelector('.eh-setting').value === 'outdoor' || row.querySelector('.eh-outdoor-purpose').value !== 'none');
+  show('.eh-outdoor-purpose', getHabitEditorSetting(row) === 'outdoor' || row.querySelector('.eh-outdoor-purpose').value !== 'none');
 
   const sources = [...row.querySelectorAll('.eh-related-source:checked')];
   const selected = row.querySelector('.eh-related-selected');
-  if (selected) selected.textContent = sources.length ? sources.map(n=>n.closest('label').textContent.trim()).join(', ') : 'No related habits selected.';
+  if (selected) selected.textContent = sources.length ? sources.map(n => n.closest('label').textContent.trim()).join('; ') : 'None selected';
+  row.querySelector('.eh-related-status').hidden = !sources.length || sources.some(source => !source.dataset.paused);
 }
 function renderRelativePreferredFields(policy) {
   const p = policy.preference;
@@ -12416,32 +12598,118 @@ function renderRelativePreferredFields(policy) {
     <label>Preferred start window (minutes)<input type="number" class="eh-relative-span" value="${p.span ?? 30}" min="1" max="1440" step="1"><span class="eh-helper">How long the preferred window stays open.</span></label>
   </div>`;
 }
+function updateHabitEditorSummaries(row) {
+  const control = selector => row.querySelector(selector);
+  const value = selector => control(selector)?.value ?? '';
+  const option = selector => control(selector)?.selectedOptions[0]?.textContent.trim() ?? '';
+  const set = (name, text) => {
+    const summary = control(`[data-editor-disclosure="${name}"] .eh-disclosure-value`);
+    if (summary) summary.textContent = text;
+  };
+  const offset = (amount, direction) => amount === '' ? 'Choose an adjustment' : Number(amount) ? `${amount} min ${direction}` : 'No adjustment';
+  set('category', option('.eh-category') || 'Choose a category');
+  set('description', value('.eh-note').trim() || 'Optional');
+  const h = value('.eh-duration-hours'), m = value('.eh-duration-minutes');
+  set('duration', !control('.eh-duration-minutes') ? 'Not applicable' : row.habitDurationReview ? 'Saved goal and duration need review' : control('.eh-duration-minutes').readOnly
+    ? (Number(value('.eh-target')) > 0 ? `${value('.eh-target')} min · follows goal` : 'Follows your minute goal')
+    : [h && h !== '0' ? `${h} hr` : '', m && (m !== '0' || !Number(h)) ? `${m} min` : ''].filter(Boolean).join(' ') || (h === '0' ? '0 min' : 'Optional'));
+  updateScheduleRow(row);
+  const preferred = value('.eh-custom-preferred-time');
+  let preferredValue = option('.eh-custom-preferred-time') || control('.eh-shared-schedule-help')?.textContent || 'Any time';
+  if (preferred === 'specific') preferredValue = value('.eh-custom-specific-time') ? `Around ${value('.eh-custom-specific-time')}` : 'Around a time · choose a time';
+  if (preferred.startsWith('relative-')) {
+    preferredValue += ' · ' + offset(value('.eh-relative-offset'), value('.eh-relative-direction'));
+    if (!preferred.startsWith('relative-start-')) preferredValue += ` · ${value('.eh-relative-span') || '—'} min window`;
+  }
+  if (preferred === 'saved') preferredValue = control('.eh-custom-time-help').textContent.split('. Kept unchanged')[0];
+  if (control('.eh-brush-timing-help')?.hidden === false) preferredValue = 'First 90 min after scheduled wake';
+  set('preferred', preferredValue);
+  if (!control('.eh-next-wave-enabled')) return;
+  const finish = value('.eh-finish-mode');
+  let finishValue = option('.eh-finish-mode');
+  if (finish === 'clock') finishValue = value('.eh-finish-clock') || (row.habitOriginalRecommendation.constraints.finishBy?.clock === 1440 ? 'End of day (24:00)' : 'Choose a time');
+  if (finish === 'wake' || finish === 'bedtime') finishValue += ' · ' + offset(value('.eh-finish-offset'), value('.eh-finish-direction'));
+  set('finish-by', finishValue);
+  const purpose = value('.eh-outdoor-purpose');
+  const setting = getHabitEditorSetting(row);
+  set('setting', [HABIT_EDITOR_SETTING_LABELS[setting] || 'Not set', purpose !== 'none' ? option('.eh-outdoor-purpose') : '', control('.eh-daylight-required').checked ? 'Daylight only' : ''].filter(Boolean).join(' · '));
+  const cue = value('.eh-rhythm');
+  control('.eh-cue-setting-help').hidden = ['none','sunrise','sunset'].includes(cue) || control('.eh-cue-effect').checked || setting === 'outdoor';
+  const comparison = { 'temp-above':['Feels-like >','°F'], 'temp-below':['Feels-like <','°F'], 'uv-above':['UV index ≥',''], 'aqi-below':['US AQI ≤',''] }[cue];
+  const match = comparison ? `${comparison[0]} ${value('.eh-rhythm-threshold') || '…'}${comparison[1]}` : option('.eh-rhythm');
+  set('cue', cue === 'none' ? 'No cue · Sun, temperature, UV, AQI' : `${match} · ${control('.eh-cue-effect').checked ? 'Priority' : 'Card only'}`);
+  const included = control('.eh-next-wave-enabled');
+  const status = control('.eh-next-up-status');
+  status.hidden = included.checked;
+  status.textContent = included.disabled ? 'Shared schedule habits do not appear in Next Up.' : 'Next Up is off. Your rules stay saved.';
+}
+
+function renderHabitEditorDisclosure(key, label, content, valueClass = '') {
+  return `<details class="eh-disclosure" data-editor-disclosure="${key}">
+    <summary><span class="eh-disclosure-label">${label}</span><span class="eh-disclosure-value ${valueClass}"></span></summary>
+    <div class="eh-disclosure-body">${content}</div>
+  </details>`;
+}
+
 function renderRecommendationFields(habit, policy) {
-  const f=policy.constraints.finishBy;
-  const hasActiveRelated = policy.afterAny.some(id => isHabitActiveOnDate(habitCatalogState,id,dateKey(new Date())));
-  const option=(value,label,current)=>`<option value="${value}" ${value===current?'selected':''}>${label}</option>`;
-  return `<fieldset class="eh-rule-fields"><legend>Suggestion rules</legend>
-    <label class="eh-checkbox-row"><input type="checkbox" class="eh-daylight-required" ${policy.constraints.daylight?'checked':''}> Only suggest during daylight</label>
-    <p class="eh-helper">Suggestions need fresh daylight information and leave time to finish when sunset is known. You can always log this habit yourself.</p>
-    <label>Finish by<select class="eh-finish-mode">${option('none','No deadline',f===null?'none':'')}${option('clock','A time',f&&'clock'in f?'clock':'')}${option('wake','Wake time',f?.anchor)}${option('bedtime','Bedtime',f?.anchor)}</select></label>
+  const f = policy.constraints.finishBy;
+  const today = dateKey(new Date());
+  const option = (value, label, current) => `<option value="${value}" ${value === current ? 'selected' : ''}>${label}</option>`;
+  return {
+    finish:`    <label>Finish by<select class="eh-finish-mode">${option('none','No deadline',f===null?'none':'')}${option('clock','A time',f&&'clock'in f?'clock':'')}${option('wake','Wake time',f?.anchor)}${option('bedtime','Bedtime',f?.anchor)}</select></label>
     <label>Finish by local time<input type="time" class="eh-finish-clock" value="${f&&'clock'in f?`${String(Math.floor(f.clock/60)).padStart(2,'0')}:${String(f.clock%60).padStart(2,'0')}`:''}">${f?.clock === 1440 ? '<span class="eh-helper">Saved deadline: end of day (24:00). Kept unless you choose a different deadline.</span>' : ''}</label>
-    <details class="eh-finish-adjust"><summary>Adjust timing${f?.offset ? ` · ${Math.abs(f.offset)} minutes ${f.offset < 0 ? 'before' : 'after'}` : ''}</summary><label>Before or after<select class="eh-finish-direction">${option('before','Before',(f?.offset??0) < 0 ? 'before' : 'after')}${option('after','After',(f?.offset??0) < 0 ? 'before' : 'after')}</select></label><label>Adjustment (minutes)<input type="number" class="eh-finish-offset" value="${Math.abs(f?.offset??0)}" min="0" max="1440" step="1"></label></details>
+    <div class="eh-finish-adjust"><label>Before or after<select class="eh-finish-direction">${option('before','Before',(f?.offset??0) < 0 ? 'before' : 'after')}${option('after','After',(f?.offset??0) < 0 ? 'before' : 'after')}</select></label><label>Adjustment (minutes)<input type="number" class="eh-finish-offset" value="${Math.abs(f?.offset??0)}" min="0" max="1440" step="1"></label></div>`,
+    setting:`    <label>Outdoor conditions<select class="eh-outdoor-purpose">${option('none','Neither',policy.purpose)}${option('exposure','Spending time outdoors',policy.purpose)}${option('protection','Sun protection',policy.purpose)}</select><span class="eh-helper">For spending time outdoors, suggestions consider fresh forecasts, air quality and weather.</span></label>
+    <label class="eh-checkbox-row"><input type="checkbox" class="eh-daylight-required" ${policy.constraints.daylight?'checked':''}> Only suggest during daylight</label>
+    <p class="eh-helper">Suggestions need fresh daylight information and leave time to finish when sunset is known. You can always log this habit yourself.</p>`,
+    cue:`<div class="eh-cue-effect-field">
     <label class="eh-checkbox-row"><input type="checkbox" class="eh-cue-effect" ${policy.cueEffect==='favor'?'checked':''}> Use this cue in suggestions</label>
     <p class="eh-helper">When the cue is active, prioritize this habit if its timing and conditions fit. Turn this off to keep the cue on the habit card without giving it this priority.</p>
-    <label>Outdoor conditions<select class="eh-outdoor-purpose">${option('none','Neither',policy.purpose)}${option('exposure','Spending time outdoors',policy.purpose)}${option('protection','Sun protection',policy.purpose)}</select></label>
-    <p class="eh-helper">For spending time outdoors, suggestions consider fresh forecasts, air quality and weather.</p>
-    <fieldset class="eh-related-habits"><legend>Related habits</legend><p>After completing any of these, suggest this habit next if its timing and conditions fit. Links are prompts, not dependencies or automatic completion.</p><p class="eh-related-selected">${policy.afterAny.length ? ALL_HABITS.filter(h=>policy.afterAny.includes(h.id)).map(h=>escapeHtml(h.text)+(isHabitActiveOnDate(habitCatalogState,h.id,dateKey(new Date()))?'':' (Archived — link paused)')).join(', ') : 'No related habits selected.'}</p><details><summary class="eh-related-picker-toggle">${policy.afterAny.length ? 'Change' : 'Choose'} related habits</summary><div class="eh-related-options">${ALL_HABITS.filter(h=>h.id!==habit.id).map(h=>`<label><input type="checkbox" class="eh-related-source" value="${escapeHtml(h.id)}" ${policy.afterAny.includes(h.id)?'checked':''}><span>${escapeHtml(h.text)}${isHabitActiveOnDate(habitCatalogState,h.id,dateKey(new Date()))?'':' (Archived — link paused)'}</span></label>`).join('')}</div></details></fieldset>
-    ${policy.afterAny.length && !hasActiveRelated ? '<p class="eh-helper eh-related-status">No active related habits. These connections are paused. Adding a source back enables future completions only.</p>' : ''}
-
-    <p class="eh-rule-summary"></p></fieldset>`;
+    </div>`,
+    related:`<fieldset class="eh-related-habits eh-rule-fields"><legend>After completing any of these</legend>
+      <p>Suggest this habit next if its timing and conditions fit. Links are prompts, not dependencies or automatic completion.</p>
+      <div class="eh-related-options">${ALL_HABITS.filter(h => h.id !== habit.id).map(h => {
+        const paused = !isHabitActiveOnDate(habitCatalogState, h.id, today);
+        return `<label><input type="checkbox" class="eh-related-source" value="${escapeHtml(h.id)}" ${policy.afterAny.includes(h.id) ? 'checked' : ''} ${paused ? 'data-paused="true"' : ''}><span>${escapeHtml(h.text)}${paused ? ' (Archived · link paused)' : ''}</span></label>`;
+      }).join('')}</div>
+      <p class="eh-helper eh-related-status" hidden>No active related habits. These connections are paused. Restoring a source enables links for future completions only.</p>
+    </fieldset>`,
+  };
 }
+function getHabitEditorRelatedIds(row) {
+  const original = row.habitOriginalRecommendation.afterAny;
+  if (!row.querySelector('.eh-related-habits')) return original;
+  const selected = [...row.querySelectorAll('.eh-related-source:checked')].map(input => input.value);
+  return selected.length === original.length && original.every(id => selected.includes(id)) ? original : selected;
+}
+
+function recommendationEditorPresetLinks() {
+  // Validate against the inherited link that was effective before the edit.
+  // Imports and loads still allow old authored paths to take precedence over it.
+  return DEFAULT_HABITS.map(h => [h.id, h.id === 'brush-teeth'
+    ? ALL_HABITS.find(habit => habit.id === h.id).recommendationPolicy.afterAny : h.context?.afterCompletion || []]);
+}
+
+function validateHabitEditorRelatedIds(row) {
+  const original = row.habitOriginalRecommendation;
+  const selected = getHabitEditorRelatedIds(row);
+  if (selected === original.afterAny) return;
+  const habitId = row.dataset.id;
+  const known = [...new Set([...recommendationKnownIds(habitCatalogState), habitId])];
+  const settings = (recommendationState?.settings || []).filter(entry => entry.habitId !== habitId)
+    .map(entry => ({ habitId:entry.habitId, policy:entry.policy, history:[] }));
+  settings.push({ habitId, policy:{ ...original, afterAny:selected }, history:[] });
+  normalizeRecommendationState({ schemaVersion:1, settings }, known, recommendationEditorPresetLinks());
+}
+
 function recommendationDraftFromEditor(habitId) {
   const row=document.querySelector('#habitEditorBody .edit-habit');if(!row?.habitOriginalRecommendation)return null;
   const original=row.habitOriginalRecommendation;
+  if (!row.querySelector('.eh-next-wave-enabled')) return original;
   const value=selector=>row.querySelector(selector).value;
   let preference=original.preference;
   const mode=row.querySelector('.eh-custom-preferred-time');
-  if(mode && !mode.value.startsWith('relative-') && (mode.value!==mode.habitInitialMode || value('.eh-custom-specific-time')!==mode.habitInitialTime)){
+  if(mode && !mode.value.startsWith('relative-') && (mode.value!==mode.habitInitialMode || mode.value==='specific' && value('.eh-custom-specific-time')!==mode.habitInitialTime)){
     const window=getCustomPreferredTimeDraftFromEditor();
     preference=mode.value==='specific'
       ? {mode:'around',minute:parseSystemClockTime(value('.eh-custom-specific-time'))}
@@ -12464,13 +12732,14 @@ function recommendationDraftFromEditor(habitId) {
   }
   const finish=value('.eh-finish-mode');
   const finishControls = ['.eh-finish-mode','.eh-finish-clock','.eh-finish-offset','.eh-finish-direction'].map(value);
-  let finishBy = row.habitInitialFinish && JSON.stringify(finishControls) === JSON.stringify(row.habitInitialFinish)
+  const activeFinishFields = finish === 'clock' ? [0,1] : finish === 'none' ? [0] : [0,2,3];
+  let finishBy = row.habitInitialFinish && activeFinishFields.every(index => finishControls[index] === row.habitInitialFinish[index])
     ? original.constraints.finishBy : finish==='none'?null:finish==='clock'?{clock:parseSystemClockTime(value('.eh-finish-clock'))}:{anchor:finish,offset:offset('.eh-finish-offset','.eh-finish-direction')};
   if (finishBy && 'clock' in finishBy && finishBy.clock === null) { const error = new Error('Choose a time for Finish by.'); error.field = 'finishClock'; throw error; }
   let rhythm=null;const type=value('.eh-rhythm');if(type!=='none'){rhythm={type};if(!['sunrise','sunset'].includes(type))rhythm.threshold=Number(value('.eh-rhythm-threshold'));const note=getHabitEditorCopyValue(row.querySelector('.eh-rhythm-note'));if(note)rhythm.note=note;}
-  return normalizeRecommendationPolicy({...original,included:row.querySelector('.eh-next-wave-enabled').checked,setting:value('.eh-setting')||null,preference,
+  return normalizeRecommendationPolicy({...original,included:row.querySelector('.eh-next-wave-enabled').checked,setting:getHabitEditorSetting(row),preference,
     constraints:{daylight:row.querySelector('.eh-daylight-required').checked,finishBy},rhythm,cueEffect:row.querySelector('.eh-cue-effect').checked?'favor':'advisory',purpose:value('.eh-outdoor-purpose'),
-    afterAny:[...row.querySelectorAll('.eh-related-source:checked')].map(n=>n.value),alternative:original.alternative});
+    afterAny:getHabitEditorRelatedIds(row),alternative:original.alternative});
 }
 function stageRecommendationState(catalog, habitId, at = Date.now()) {
   assertRecommendationIntegrity(habitCatalogState);
@@ -12481,7 +12750,7 @@ function stageRecommendationState(catalog, habitId, at = Date.now()) {
   const history=previous?.history?.length?JSON.parse(JSON.stringify(previous.history)):[{at:0,policy:original}];
   if(at<=history.at(-1).at)throw new Error('Device clock did not advance. Rules were not saved.');
   history.push({at,policy});const entry={habitId,policy,history};
-  return normalizeRecommendationState({schemaVersion:1,settings:previous?recommendationState.settings.map(e=>e.habitId===habitId?entry:e):[...(recommendationState?.settings||[]),entry]},recommendationKnownIds(catalog),DEFAULT_HABITS.map(h=>[h.id,h.context?.afterCompletion || []]));
+  return normalizeRecommendationState({schemaVersion:1,settings:previous?recommendationState.settings.map(e=>e.habitId===habitId?entry:e):[...(recommendationState?.settings||[]),entry]},recommendationKnownIds(catalog),recommendationEditorPresetLinks());
 }
 
 function renderHabitEditorForm(habitId) {
@@ -12494,13 +12763,16 @@ function renderHabitEditorForm(habitId) {
   body.innerHTML = habits.map(h => {
     const selectedDays = normalizeHabitDays(h.days);
     const measurement = normalizeMeasurementConfig(h);
+    const trackingChoice = getHabitEditorTrackingChoice(measurement.type, h.unit);
     const paramDefs = SYSTEM_HABIT_PARAMETER_DEFS[h.id];
     const isSystem = SYSTEM_HABIT_IDS.has(h.id);
     const systemAnchor = normalizeRhythmConfig(h.rhythm);
     const nextWaveEntry = customNextWaveState.settings.find(entry => entry.habitId === h.id);
     const policy = h.recommendationPolicy || { ...legacyRecommendationPolicy(h,false), included:habitEditorMode === 'create', setting:'either' };
-    const customTime = !['wake','sleep'].includes(h.id) ? getCustomPreferredTimeSelection(h.preferenceWindow, policy) : null;
     const preferenceEditable = !['wake','sleep'].includes(h.id);
+    const sharedSchedule = !preferenceEditable;
+    const editableSystemName = isSystem;
+    const customTime = sharedSchedule ? null : getCustomPreferredTimeSelection(h.preferenceWindow, policy);
     const fieldSetting = habitCatalogState.fieldSettings?.find(entry => entry.habitId === h.id);
     const targetReview = ['hydrate','gratitude'].includes(h.id) && fieldSetting?.targetMode !== 'standard';
     const dinnerReview = false;
@@ -12519,53 +12791,60 @@ function renderHabitEditorForm(habitId) {
     const parameters = Object.entries(paramDefs || {});
 
     const sharedDuration = resolveSharedHabitDuration(h, habitCatalogState.fieldSettings?.find(entry => entry.habitId === h.id));
-    const timing = parameters.find(([, field]) => field.type === 'time');
     const setting = policy.setting;
+    const settingField = h.id === 'beach'
+      ? `<div class="eh-form-field eh-setting-field"><span>Setting</span><strong class="eh-setting-value">${HABIT_EDITOR_SETTING_LABELS[setting] || 'Not set'}</strong><span class="eh-helper eh-location-help">This Favorable habit is designed for outdoor activity.${setting !== 'outdoor' ? ' Your saved setting is kept unchanged.' : ''}</span></div>`
+      : `<label class="eh-form-field eh-setting-field"><span>Setting</span><select class="eh-setting">${(setting === null ? '<option value="" selected>Not set</option>' : '') + Object.entries(HABIT_EDITOR_SETTING_LABELS).map(([value, label]) => `<option value="${value}" ${setting === value ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
     const inclusion = policy.included;
+    const rules = sharedSchedule ? null : renderRecommendationFields(h, policy);
     const hasGrandfatheredTitle = isSystem && typeof existingOverrides[h.id]?.text === 'string' &&
       parseLegacySystemHabitTitle(h.id, existingOverrides[h.id].text) === null;
     return `
       <div class="edit-habit" data-id="${escapeHtml(h.id)}" data-grandfathered-title="${hasGrandfatheredTitle}">
         <div class="eh-fields">
-          ${isSystem ? '<div class="eh-system-notice"><strong>Favorable habit</strong><p>Some fields are managed by Favorable and can’t be edited. You can choose the emoji.</p></div>' : ''}
+          <section class="eh-section" data-editor-section="identity" aria-labelledby="habitIdentityHeading">
+            <h2 id="habitIdentityHeading">What habit would you like to build?</h2>
+          ${isSystem ? `<div class="eh-system-notice"><strong>Favorable habit</strong><p>Some fields are managed by Favorable and can’t be edited. You can choose the ${editableSystemName ? 'name and emoji' : 'emoji'}.</p></div>` : ''}
           ${isSystem ? '<div class="eh-identity-row eh-system-title">' : '<div class="eh-identity-row">'}
             <div class="eh-emoji-field"><span>Emoji</span><button type="button" id="habitEmojiButton" aria-label="Choose habit emoji" aria-expanded="false" aria-controls="habitEmojiPicker">${escapeHtml(h.icon)}</button></div>
-            <label class="eh-name-field"><span class="eh-label-row"><span>Habit name</span>${isSystem ? '' : `<span id="habitNameCount" aria-live="polite">${h.text.length} / ${HABIT_NAME_MAX}</span>`}</span>${isSystem ? `<span class="eh-system-name"><textarea class="eh-text" rows="1" readonly aria-label="Habit name">${escapeHtml(h.text)}</textarea></span>` : habitEditorMode === 'create' ? `<input type="text" id="habitNameInput" maxlength="30" required class="eh-text" value="${escapeHtml(h.text)}" aria-label="Habit name" autocomplete="off">` : h.text.length > HABIT_NAME_MAX ? `<textarea id="habitNameInput" class="eh-text" aria-label="Habit name" rows="1" maxlength="${h.text.length}" aria-describedby="habitNameLegacyHelp">${escapeHtml(h.text)}</textarea><span id="habitNameLegacyHelp" class="eh-helper" data-legacy-field="text">Unchanged saved name may stay. If you edit it, use 30 characters or fewer.</span>` : `<input type="text" id="habitNameInput" class="eh-text" aria-label="Habit name" maxlength="${HABIT_NAME_MAX}" value="${escapeHtml(h.text)}">`}</label>
+            <label class="eh-name-field"><span class="eh-label-row"><span>Habit name</span>${isSystem && !editableSystemName ? '' : `<span id="habitNameCount" aria-live="polite">${h.text.length} / ${HABIT_NAME_MAX}</span>`}</span>${isSystem ? `<span class="eh-system-name"><textarea class="eh-text" rows="1" ${editableSystemName ? `maxlength="${Math.max(HABIT_NAME_MAX, h.text.length)}"` : 'readonly'} aria-label="Habit name">${escapeHtml(h.text)}</textarea></span>` : habitEditorMode === 'create' ? `<input type="text" id="habitNameInput" maxlength="30" required class="eh-text" value="${escapeHtml(h.text)}" aria-label="Habit name" autocomplete="off">` : h.text.length > HABIT_NAME_MAX ? `<textarea id="habitNameInput" class="eh-text" aria-label="Habit name" rows="1" maxlength="${h.text.length}" aria-describedby="habitNameLegacyHelp">${escapeHtml(h.text)}</textarea><span id="habitNameLegacyHelp" class="eh-helper" data-legacy-field="text">Unchanged saved name may stay. If you edit it, use 30 characters or fewer.</span>` : `<input type="text" id="habitNameInput" class="eh-text" aria-label="Habit name" maxlength="${HABIT_NAME_MAX}" value="${escapeHtml(h.text)}">`}</label>
           </div>
           <div id="habitEmojiPicker" class="eh-emoji-picker" hidden><div class="category-icon-choices" role="group" aria-label="Habit emoji quick picks">${['⭐','💧','🧘','🚣','🏋️','📖','✍️','🎯','🌙'].map(emoji => `<button type="button" class="category-icon-choice" data-habit-emoji="${emoji}" aria-label="Choose ${emoji}">${emoji}</button>`).join('')}</div><label class="eh-form-field"><span>Custom emoji</span><input type="text" id="habitEmojiInput" class="eh-emoji-input" maxlength="32" autocomplete="off" value="${escapeHtml(h.icon)}" aria-describedby="habitEmojiHelp"></label><p id="habitEmojiHelp" class="eh-helper">Use your emoji keyboard to enter one emoji, or choose a quick pick above.</p><button type="button" class="modal-btn" id="habitEmojiDone">Done</button></div>
-          <div class="eh-row eh-note-row">
-            <label class="eh-note-field"><span class="eh-label-row"><span>Card description</span><span class="eh-note-count" aria-live="polite">${h.note.length} / ${HABIT_CARD_NOTE_MAX}</span></span>${habitEditorMode === 'create' ? `<input type="text" id="habitNoteInput" maxlength="32" class="eh-note" value="${escapeHtml(h.note)}" aria-label="Card description">` : `${h.note.length > HABIT_CARD_NOTE_MAX || /[\r\n]/.test(h.note) ? `<textarea class="eh-note" rows="1" maxlength="${Math.max(HABIT_CARD_NOTE_MAX, h.note.length)}" aria-label="Card description" ${h.note.length > HABIT_CARD_NOTE_MAX ? 'aria-describedby="habitNoteLegacyHelp"' : ''}>${escapeHtml(h.note)}</textarea>${h.note.length > HABIT_CARD_NOTE_MAX ? '<span id="habitNoteLegacyHelp" class="eh-helper" data-legacy-field="note">Unchanged saved description may stay. If you edit it, use 32 characters or fewer.</span>' : ''}` : `<input type="text" class="eh-note" maxlength="${HABIT_CARD_NOTE_MAX}" value="${escapeHtml(h.note)}" aria-label="Card description">`}`}</label>
-
-          </div>
-          <label class="eh-category-field"><span>Category</span><select ${habitEditorMode === 'create' ? 'id="habitCategoryInput" required' : ''} class="eh-category">${habitEditorMode === 'create' ? '<option value="">Choose a category</option>' : ''}${getActiveCategoryDefinitions(categoryState).map(category => `<option value="${escapeHtml(category.id)}" ${h.cat === category.id ? 'selected' : ''}>${escapeHtml(getCategoryIcon(category))} ${escapeHtml(category.name)}</option>`).join('')}</select></label>
+            ${renderHabitEditorDisclosure('category', 'Category', `<label class="eh-category-field"><span>Category</span><select ${habitEditorMode === 'create' ? 'id="habitCategoryInput" required' : ''} class="eh-category">${habitEditorMode === 'create' ? '<option value="">Choose a category</option>' : ''}${getActiveCategoryDefinitions(categoryState).map(category => `<option value="${escapeHtml(category.id)}" ${h.cat === category.id ? 'selected' : ''}>${escapeHtml(getCategoryIcon(category))} ${escapeHtml(category.name)}</option>`).join('')}</select></label>`)}
+            ${renderHabitEditorDisclosure('description', 'Card description', `<label class="eh-note-field"><span class="eh-label-row"><span>Card description</span><span class="eh-note-count" aria-live="polite">${h.note.length} / ${HABIT_CARD_NOTE_MAX}</span></span>${habitEditorMode === 'create' ? `<input type="text" id="habitNoteInput" maxlength="32" class="eh-note" value="${escapeHtml(h.note)}" aria-label="Card description">` : `${h.note.length > HABIT_CARD_NOTE_MAX || /[\r\n]/.test(h.note) ? `<textarea class="eh-note" rows="1" maxlength="${Math.max(HABIT_CARD_NOTE_MAX, h.note.length)}" aria-label="Card description" ${h.note.length > HABIT_CARD_NOTE_MAX ? 'aria-describedby="habitNoteLegacyHelp"' : ''}>${escapeHtml(h.note)}</textarea>${h.note.length > HABIT_CARD_NOTE_MAX ? '<span id="habitNoteLegacyHelp" class="eh-helper" data-legacy-field="note">Unchanged saved description may stay. If you edit it, use 32 characters or fewer.</span>' : ''}` : `<input type="text" class="eh-note" maxlength="${HABIT_CARD_NOTE_MAX}" value="${escapeHtml(h.note)}" aria-label="Card description">`}`}</label>`)}
+          </section>
+          <section class="eh-section" data-editor-section="tracking" aria-labelledby="habitTrackingHeading">
           <div class="eh-measurement-block">
-            <label class="eh-measurement-label" for="${habitEditorMode === 'create' ? 'habitMeasurementInput' : `measurement-${escapeHtml(h.id)}`}">
-              <span>Track as</span>
-              <select ${habitEditorMode === 'create' ? 'id="habitMeasurementInput"' : `id="measurement-${escapeHtml(h.id)}"`} class="eh-measurement" aria-label="Track as">
+            <h2 id="habitTrackingHeading">How will you track it?</h2>
+            <div class="eh-measurement-label">
+              <select ${habitEditorMode === 'create' ? 'id="habitMeasurementInput"' : `id="measurement-${escapeHtml(h.id)}"`} class="eh-measurement" aria-labelledby="habitTrackingHeading">
                 <option value="check" ${measurement.type === 'check' ? 'selected' : ''}>Check once</option>
-                <option value="count" ${measurement.type === 'count' ? 'selected' : ''}>Count</option>
-                <option value="amount" ${measurement.type === 'amount' ? 'selected' : ''}>Amount</option>
+                <option value="minutes" ${trackingChoice === 'minutes' ? 'selected' : ''}>Minutes</option>
+                <option value="count" ${trackingChoice === 'count' ? 'selected' : ''}>Count</option>
+                <option value="amount" ${trackingChoice === 'amount' ? 'selected' : ''}>Amount</option>
               </select>
-            </label>
+            </div>
             <div class="eh-measure-fields" ${measurement.type === 'check' ? 'hidden' : ''}>
-              <label class="eh-measure-field"><span>Goal</span><input ${habitEditorMode === 'create' ? 'id="habitTargetInput"' : ''} class="eh-target" aria-label="Goal" type="number" min="0.01" step="${measurement.type === 'count' ? '1' : '0.01'}" value="${h.target ?? ''}" placeholder="e.g. 16"></label>
+              <label class="eh-measure-field"><span class="eh-target-label">Goal</span><input ${habitEditorMode === 'create' ? 'id="habitTargetInput"' : ''} class="eh-target" aria-label="Goal" type="number" min="0.01" step="${measurement.type === 'count' ? '1' : '0.01'}" value="${h.target ?? ''}" placeholder="e.g. 16"></label>
               <label class="eh-measure-field eh-unit-field" ${measurement.type !== 'amount' ? 'hidden' : ''}><span>Unit</span><input ${habitEditorMode === 'create' ? 'id="habitUnitInput"' : ''} class="eh-unit" aria-label="Unit" type="text" maxlength="12" value="${escapeHtml(h.unit ?? '')}" placeholder="e.g. ounces"></label>
               <label class="eh-measure-field eh-step-field" ${measurement.type !== 'amount' ? 'hidden' : ''}><span>Add per tap</span><input ${habitEditorMode === 'create' ? 'id="habitStepInput"' : ''} class="eh-step" aria-label="Add per tap" type="number" min="0.01" step="0.01" value="${h.step ?? ''}" placeholder="e.g. 2"><span class="eh-step-preview">Each + tap adds your chosen amount.</span></label>
             </div>
+            <div class="eh-editor-shortcuts eh-minute-goals" role="group" aria-label="Minute goal quick picks" hidden>${[5,10,15,30].map(minutes => `<button type="button" class="modal-btn" data-editor-minute-goal="${minutes}">${minutes} min</button>`).join('')}</div>
           </div>
           ${targetReview ? `<div class="eh-field-review"><p>Legacy ${h.id === 'hydrate' ? `${h.params?.amount ?? 16} oz` : `${h.params?.count ?? 3} good things`}. This is not your tracking Goal. Keep your current tracking, or explicitly use the new Goal above.</p><button type="button" class="reset-btn" data-field-resolution="keep-tracking">Keep current tracking</button><button type="button" class="reset-btn" data-field-resolution="use-new-target">Use new tracking Goal</button></div>` : ''}
           ${trackingPending ? `<p class="eh-tracking-effective-date">Starts ${trackingPending.date} (tomorrow or later). Current activity keeps its existing tracking.</p>` : ''}
           ${parameters.filter(([key, field]) => !['hydrate','gratitude'].includes(h.id) && key !== 'durationMinutes' && field.type !== 'time').map(([key, field]) => renderParameter(key, field)).join('')}
-          <div class="eh-schedule">
-            <div class="eh-schedule-label"><span>Repeat</span><span class="eh-schedule-summary">${getScheduleSummary(selectedDays)}</span></div>
-            <div class="eh-days" role="group" aria-label="Days for ${escapeHtml(h.text)}">
-              ${SCHEDULE_DAYS.map(day => `<button type="button" class="eh-day" data-day="${day.value}" role="checkbox" aria-checked="${selectedDays.includes(day.value)}">${day.label}</button>`).join('')}
-            </div>
-          </div>
-          <div class="eh-form-field eh-duration-field" role="group" aria-label="Duration"><span>Duration</span>${sharedDuration.mode === 'not-applicable' ? '<input disabled aria-label="Duration" value="Not applicable"><span class="eh-helper">This habit uses a clock anchor, not an authored duration.</span>' : `<span class="eh-duration-components"><label>Hours<input type="number" class="eh-duration-hours" aria-label="Duration Hours" min="0" step="1" value="${decodeDurationComponents(sharedDuration.minutes).hours}"></label><label>Minutes<input type="number" class="eh-duration-minutes" aria-label="Duration Minutes" min="0" max="59" step="1" value="${decodeDurationComponents(sharedDuration.minutes).minutes}"></label></span><span class="eh-helper eh-duration-help"></span>`}</div>
+            ${sharedDuration.mode === 'not-applicable' ? '' : renderHabitEditorDisclosure('duration', 'Planned duration', `<div class="eh-form-field eh-duration-field" role="group" aria-label="Planned duration"><span>Planned duration</span><span class="eh-duration-components"><label>Hours<input type="number" class="eh-duration-hours" aria-label="Duration Hours" min="0" step="1" value="${decodeDurationComponents(sharedDuration.minutes).hours}"></label><label>Minutes<input type="number" class="eh-duration-minutes" aria-label="Duration Minutes" min="0" max="59" step="1" value="${decodeDurationComponents(sharedDuration.minutes).minutes}"></label></span><span class="eh-helper eh-duration-help"></span><button class="modal-btn eh-clear-duration" type="button">Clear duration</button></div>`)}
           ${sharedDuration.mode === 'review' ? `<div class="eh-field-review" role="group" aria-label="Review saved Duration"><p>Saved Goal: ${sharedDuration.goal} ${escapeHtml(h.unit)}. Saved Duration: ${sharedDuration.legacyMinutes} minutes. Choose which value to use.</p><button type="button" class="reset-btn" data-field-resolution="use-goal">Use Goal (${sharedDuration.goal} min)</button><button type="button" class="reset-btn" data-field-resolution="use-duration">Use Duration (${sharedDuration.legacyMinutes} min)</button></div>` : ''}
-          <div class="eh-timing-group">
-            ${timing && ['wake','sleep'].includes(h.id) ? `<p class="eh-helper eh-shared-schedule-help">Shared ${h.id === 'wake' ? 'wake time' : 'bedtime'}: ${escapeHtml(formatSystemClockTime(h.params.targetTime))}. Edit this in Settings → Daily schedule, even if this habit is archived.</p>` : ''}
+          </section>
+          <section class="eh-section" data-editor-section="schedule" aria-labelledby="habitScheduleHeading">
+            <h2 id="habitScheduleHeading">When?</h2>
+            ${renderHabitEditorDisclosure('repeat', 'Repeat', `<div class="eh-editor-shortcuts" role="group" aria-label="Repeat shortcuts">${[['daily','Every day'],['weekdays','Weekdays'],['weekends','Weekends']].map(([value,label]) => `<button type="button" class="modal-btn" data-repeat-preset="${value}">${label}</button>`).join('')}</div>
+            <div class="eh-days" role="group" aria-label="Repeat days">
+              ${SCHEDULE_DAYS.map(day => `<button type="button" class="eh-day" data-day="${day.value}" role="checkbox" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][day.value]}" aria-checked="${selectedDays.includes(day.value)}">${day.label}</button>`).join('')}
+            </div>`, 'eh-schedule-summary')}
+            ${renderHabitEditorDisclosure('preferred', sharedSchedule ? 'Scheduled time' : 'Preferred time', `<div class="eh-timing-group">
+            ${sharedSchedule ? `<p class="eh-helper eh-shared-schedule-help">${h.id === 'wake' ? 'Wake time' : 'Bedtime'} in Daily schedule: ${escapeHtml(formatSystemClockTime(h.params.targetTime))}</p><button type="button" class="modal-btn eh-edit-daily-schedule">Edit in Daily schedule</button>` : ''}
             ${dinnerReview ? `<div class="eh-field-review"><p>Saved legacy finish-by deadline: ${escapeHtml(h.params?.targetTime || '19:00')}. Keeping it preserves its deadline and urgency, including any Saved window.</p><button type="button" class="reset-btn" data-field-resolution="keep-deadline">Keep deadline</button><button type="button" class="reset-btn" data-field-resolution="replace-deadline">Replace with Preferred time</button><button type="button" class="reset-btn" data-field-resolution="clear-deadline">Clear deadline</button></div>` : ''}
 
           ${customTime ? `<div class="eh-custom-time-group" ${dinnerReview ? 'hidden' : ''}>
@@ -12573,30 +12852,34 @@ function renderHabitEditorForm(habitId) {
             <label class="eh-form-field eh-custom-time-row" ${customTime.mode === 'specific' ? '' : 'hidden'}><span>Around a time</span><input type="time" class="eh-custom-specific-time" value="${escapeHtml(customTime.time)}" ${customTime.mode === 'specific' && preferenceEditable ? '' : 'disabled'}></label>
             <p class="eh-helper eh-custom-time-help"></p>
           </div>` : ''}
-          ${renderRelativePreferredFields(policy)}
+          ${sharedSchedule ? '' : renderRelativePreferredFields(policy)}
+          ${h.id === 'brush-teeth' ? `<p class="eh-helper eh-brush-timing-help" hidden>Regular suggestions appear only in the first 90 minutes after your wake time in Daily schedule. A recently completed Related habit can prompt it later that day, but never before scheduled wake. You can log it anytime.</p>` : ''}
 
-          </div>
-          <div class="eh-next-wave-group">
-          <label class="eh-form-field eh-setting-field"><span>Location</span><select class="eh-setting" ${h.id === 'beach' ? 'disabled aria-describedby="habitLocationHelp"' : ''}>${(setting===null?'<option value="" selected>Not set</option>':'') + ['indoor','outdoor','either'].map(value => `<option value="${value}" ${setting === value ? 'selected' : ''}>${value === 'indoor' ? 'Indoor' : value === 'outdoor' ? 'Outdoor' : 'Indoors or outdoors'}</option>`).join('')}</select>${h.id === 'beach' ? `<span id="habitLocationHelp" class="eh-helper eh-location-help">This Favorable habit is designed for outdoor activity.${setting !== 'outdoor' ? ' Your saved location differs; it is shown above and preserved, not silently replaced.' : ''}</span>` : ''}</label>
+          </div>`)}
+            ${sharedSchedule ? '' : renderHabitEditorDisclosure('finish-by', 'Finish by', `<div class="eh-rule-fields">${rules.finish}</div>`)}
+          </section>
+          ${sharedSchedule ? '' : `<section class="eh-section eh-next-wave-group" data-editor-section="next-up" aria-labelledby="habitNextUpHeading">
+            <h2 id="habitNextUpHeading">Next Up</h2>
           <label class="eh-next-wave-toggle"><span>Include in suggestions</span><span class="native-switch"><input type="checkbox" role="switch" class="eh-next-wave-enabled" ${inclusion === true ? 'checked' : ''} ${policy.anchor ? 'disabled' : ''}><span class="native-switch-track" aria-hidden="true"></span></span></label>
-          </div>
-          <details class="eh-advanced"><summary>Advanced settings</summary>
-          ${renderRecommendationFields(h,policy)}
-          <div class="eh-rhythm-block">
+            <p class="eh-helper eh-next-up-status" hidden></p>
+            ${renderHabitEditorDisclosure('setting', 'Setting &amp; daylight', `<div class="eh-rule-fields">${settingField}${rules.setting}</div>`)}
+            ${renderHabitEditorDisclosure('cue', 'Habit cue', `<div class="eh-rhythm-block">
             <label class="eh-rhythm-label" for="${habitEditorMode === 'create' ? 'habitRhythmInput' : `rhythm-${escapeHtml(h.id)}`}">
               <span>Habit cue</span>
               <select ${habitEditorMode === 'create' ? 'id="habitRhythmInput"' : `id="rhythm-${escapeHtml(h.id)}"`} class="eh-rhythm" aria-label="Habit cue">
-                ${habitEditorMode === 'create'
-                  ? '<option value="none">No cue</option><option value="sunrise">Within 1 hr of sunrise</option><option value="sunset">Within 1 hr of sunset</option><option value="temp-above">When feels-like exceeds</option><option value="temp-below">When feels-like is below</option><option value="uv-above">When UV index reaches</option><option value="aqi-below">When US AQI is at most</option>'
-                  : RHYTHM_TYPES.map(rt => `<option value="${rt}" ${(systemAnchor?.type || 'none') === rt ? 'selected' : ''}>${RHYTHM_LABELS[rt]}</option>`).join('')}
+                ${RHYTHM_TYPES.map(rt => `<option value="${rt}" ${(systemAnchor?.type || 'none') === rt ? 'selected' : ''}>${RHYTHM_LABELS[rt]}</option>`).join('')}
               </select>
             </label>
             <label class="eh-rhythm-field eh-rhythm-threshold-field" ${normalizeRhythmConfig(h.rhythm)?.type !== 'temp-above' && normalizeRhythmConfig(h.rhythm)?.type !== 'temp-below' && normalizeRhythmConfig(h.rhythm)?.type !== 'uv-above' && normalizeRhythmConfig(h.rhythm)?.type !== 'aqi-below' ? 'hidden' : ''}>
               <span class="eh-threshold-label">Threshold ${systemAnchor?.type === 'uv-above' ? '(UV index)' : systemAnchor?.type === 'aqi-below' ? '(AQI)' : '(°F)'}</span><input class="eh-rhythm-threshold" ${habitEditorMode === 'create' ? 'id="habitRhythmThresholdInput"' : ''} type="number" min="0" step="0.1" value="${normalizeRhythmConfig(h.rhythm)?.threshold ?? ''}" placeholder="${normalizeRhythmConfig(h.rhythm)?.type === 'aqi-below' ? 'e.g. 50' : normalizeRhythmConfig(h.rhythm)?.type === 'uv-above' ? 'e.g. 8' : 'e.g. 90'}">
             </label>
-            <label class="eh-form-field eh-cue-message" ${systemAnchor ? '' : 'hidden'}><span>Message shown on the habit card (optional)</span>${habitEditorMode === 'edit' && /[\r\n]/.test(systemAnchor?.note ?? '') ? `<textarea class="eh-rhythm-note"  rows="1" aria-label="Message shown on the habit card (optional)" maxlength="60" aria-describedby="habitCueHelp">${escapeHtml(systemAnchor.note)}</textarea>` : `<input type="text" ${habitEditorMode === 'create' ? 'id="habitRhythmNoteInput"' : ''} class="eh-rhythm-note" aria-label="Message shown on the habit card (optional)" maxlength="60" value="${escapeHtml(systemAnchor?.note ?? '')}" aria-describedby="habitCueHelp"  ${systemAnchor ? '' : 'hidden'}>`}<span id="habitCueHelp" class="eh-helper eh-cue-help">Shown on the habit card when cue conditions are met.</span></label>
-          </div>
-          </details>
+            ${rules.cue}
+            <label class="eh-form-field eh-cue-message" ${systemAnchor ? '' : 'hidden'}><span class="eh-label-row"><span>Message shown on the habit card (optional)</span><span class="eh-cue-count"></span></span>${habitEditorMode === 'edit' && /[\r\n]/.test(systemAnchor?.note ?? '') ? `<textarea class="eh-rhythm-note"  rows="1" aria-label="Message shown on the habit card (optional)" maxlength="60" aria-describedby="habitCueHelp">${escapeHtml(systemAnchor.note)}</textarea>` : `<input type="text" ${habitEditorMode === 'create' ? 'id="habitRhythmNoteInput"' : ''} class="eh-rhythm-note" aria-label="Message shown on the habit card (optional)" maxlength="60" value="${escapeHtml(systemAnchor?.note ?? '')}" aria-describedby="habitCueHelp"  ${systemAnchor ? '' : 'hidden'}>`}<span id="habitCueHelp" class="eh-helper eh-cue-help">Shown on the habit card when cue conditions are met.</span></label>
+            <p class="eh-helper eh-cue-setting-help" hidden>For a card-only temperature, UV or AQI cue to match, Setting must be Outdoor.</p>
+          </div>`)}
+            ${renderHabitEditorDisclosure('related', 'Related habits', rules.related, 'eh-related-selected')}
+            <p class="eh-rule-summary"></p>
+          </section>`}
         </div>
       </div>
     `;
@@ -12604,9 +12887,15 @@ function renderHabitEditorForm(habitId) {
 
   const renderedHabit = habits[0];
   const durationRow = body.querySelector('.edit-habit');
+  durationRow.habitTrackingDrafts = new Map();
+  durationRow.habitCueThresholds = new Map();
+  updateMeasurementRow(durationRow);
   const initialDuration = resolveSharedHabitDuration(renderedHabit, habitCatalogState.fieldSettings?.find(entry => entry.habitId === renderedHabit.id));
   durationRow.habitOriginalRecommendation = renderedHabit.recommendationPolicy || { ...legacyRecommendationPolicy(renderedHabit,false), included:habitEditorMode === 'create', setting:'either' };
-  durationRow.habitInitialFinish = ['.eh-finish-mode','.eh-finish-clock','.eh-finish-offset','.eh-finish-direction'].map(selector => body.querySelector(selector).value);
+  if (body.querySelector('.eh-finish-mode')) {
+    durationRow.habitInitialFinish = ['.eh-finish-mode','.eh-finish-clock','.eh-finish-offset','.eh-finish-direction'].map(selector => body.querySelector(selector).value);
+  }
+  body.querySelector('.eh-edit-daily-schedule')?.addEventListener('click', () => navigatePrimaryView('settings', null, 'daily-schedule'));
 
   durationRow.habitDurationReview = initialDuration.mode === 'review' ? initialDuration : null;
   durationRow.habitPlannedDuration = decodeDurationComponents(initialDuration.minutes);
@@ -12617,7 +12906,7 @@ function renderHabitEditorForm(habitId) {
       durationRow.habitTargetResolution = action;
       if (action === 'keep-tracking') {
         const config = normalizeMeasurementConfig(renderedHabit);
-        body.querySelector('.eh-measurement').value = config.type;
+        body.querySelector('.eh-measurement').value = getHabitEditorTrackingChoice(config.type, config.unit);
         body.querySelector('.eh-target').value = config.type === 'check' ? '' : config.target;
         body.querySelector('.eh-step').value = config.type === 'amount' ? config.step : '';
         body.querySelector('.eh-unit').value = config.unit;
@@ -12670,33 +12959,19 @@ function renderHabitEditorForm(habitId) {
     document.getElementById('habitPreferredTimeHelp').textContent = 'No preferred time set. Save to apply.';
   });
 
-  updateRecommendationRuleFields(durationRow);
-  body.oninput = event => {
-    if (event.target.matches('input, select, textarea') && !event.target.disabled && !event.target.readOnly) {
-      if (event.target.matches('.eh-preference')) event.target.habitClearPreference = event.target.value === '';
-      updateRecommendationRuleFields(durationRow);
-      habitEditorDirty = true;
-      updateHabitEditorValidity();
-    }
-  };
-  body.onchange = event => {
-    if (event.target.matches('input, select, textarea') && !event.target.disabled && !event.target.readOnly) {
-      if (event.target.matches('.eh-preference')) event.target.habitClearPreference = event.target.value === '';
-      updateRecommendationRuleFields(durationRow);
-      habitEditorDirty = true;
-      updateHabitEditorValidity();
-    }
+  updateRhythmRow(durationRow);
+  body.querySelectorAll('.eh-disclosure').forEach(details => details.addEventListener('toggle', growHabitEditorTextareas));
+  body.oninput = body.onchange = event => {
+    const field = event.target;
+    if (!field.matches('input, select, textarea') || field.disabled || field.readOnly) return;
+    field.dataset.touched = 'true';
+    if (field.matches('.eh-preference')) field.habitClearPreference = field.value === '';
+    if (field.matches('.eh-measurement')) updateMeasurementRow(durationRow, true);
+    if (field.matches('.eh-rhythm')) updateRhythmRow(durationRow, true);
+    habitEditorDirty = true;
+    updateHabitEditorValidity();
   };
 
-  if (!body.dataset.validationBlurBound) {
-    body.addEventListener('focusout', event => {
-      if (event.target.matches('input, select, textarea')) {
-        event.target.dataset.touched = 'true';
-        updateHabitEditorValidity();
-      }
-    });
-    body.dataset.validationBlurBound = 'true';
-  }
   const emojiButton = body.querySelector('#habitEmojiButton');
   const emojiPicker = body.querySelector('#habitEmojiPicker');
   const emojiInput = body.querySelector('#habitEmojiInput');
@@ -12731,15 +13006,22 @@ function renderHabitEditorForm(habitId) {
       updateHabitEditorValidity();
     });
   });
-  body.querySelectorAll('.eh-measurement').forEach(select => {
-    select.addEventListener('change', () => {
-      if (renderedHabit.id === 'gratitude' && select.value === 'count' && !body.querySelector('.eh-target').value) body.querySelector('.eh-target').value = '3';
-      updateMeasurementRow(select.closest('.edit-habit'));
-      updateHabitEditorValidity();
-    });
-  });
-  body.querySelectorAll('.eh-rhythm').forEach(select => {
-    select.addEventListener('change', () => updateRhythmRow(select.closest('.edit-habit')));
+  body.querySelectorAll('[data-repeat-preset]').forEach(button => button.addEventListener('click', () => {
+    const days = { daily:[0,1,2,3,4,5,6], weekdays:[1,2,3,4,5], weekends:[0,6] }[button.dataset.repeatPreset];
+    body.querySelectorAll('.eh-day').forEach(day => day.setAttribute('aria-checked', String(days.includes(Number(day.dataset.day)))));
+    habitEditorDirty = true;
+    updateHabitEditorValidity();
+  }));
+  body.querySelectorAll('[data-editor-minute-goal]').forEach(button => button.addEventListener('click', () => {
+    body.querySelector('.eh-target').value = button.dataset.editorMinuteGoal;
+    habitEditorDirty = true;
+    updateHabitEditorValidity();
+  }));
+  body.querySelector('.eh-clear-duration')?.addEventListener('click', () => {
+    body.querySelector('.eh-duration-hours').value = '';
+    body.querySelector('.eh-duration-minutes').value = '';
+    habitEditorDirty = true;
+    updateHabitEditorValidity();
   });
   body.querySelectorAll('select.eh-param').forEach(input => {
     input.addEventListener('change', () => {
@@ -12764,8 +13046,7 @@ function saveHabitEditorForm() {
   const editorRow = document.querySelector('#habitEditorBody .edit-habit');
   if (editorRow) editorRow.dataset.validateAll = 'true';
   if (!updateHabitEditorValidity()) {
-    editorRow?.querySelector('[aria-invalid="true"]')?.focus();
-    editorRow?.querySelector('.eh-field-review')?.scrollIntoView({ block:'center', behavior:'instant' });
+    document.querySelector('#habitEditorValidationSummary .eh-error-link')?.click();
     return false;
   }
   const visibleOverrides = {};
@@ -12786,14 +13067,14 @@ function saveHabitEditorForm() {
   for (const row of document.querySelectorAll('#habitEditorBody .edit-habit')) {
     const id = row.dataset.id;
     visibleIds.push(id);
-    const text = row.querySelector('.eh-text').value.trim();
+    const nameInput = row.querySelector('.eh-text');
     const noteInput = row.querySelector('.eh-note');
     const storedNote = previousHabits.find(habit => habit.id === id)?.note || '';
     const rawNote = getHabitEditorCopyValue(noteInput);
     const note = rawNote === storedNote ? storedNote : rawNote.normalize('NFKC').trim().replace(/\s+/g, ' ');
     const hasParams = !!SYSTEM_HABIT_PARAMETER_DEFS[id];
     const isSystem = SYSTEM_HABIT_IDS.has(id);
-    const measurementType = row.querySelector('.eh-measurement').value;
+    const measurementType = getHabitEditorTrackingType(row);
     const days = [...row.querySelectorAll('.eh-day[aria-checked="true"]')]
       .map(button => Number(button.dataset.day))
       .sort((a, b) => a - b);
@@ -12839,11 +13120,16 @@ function saveHabitEditorForm() {
         : 'Use positive values with up to 2 decimals and add a unit');
       return false;
     }
-    const existingText = existingOverrides[id]?.text;
-    const hasGrandfatheredTitle = isSystem && typeof existingText === 'string' &&
-      parseLegacySystemHabitTitle(id, existingText) === null;
-    if (!isSystem && text !== def.text) changes.text = text;
-    else if (hasGrandfatheredTitle) changes.text = existingText;
+    const originalName = nameInput.habitOriginalCopy;
+    const existing = existingOverrides[id] || {};
+    if (Object.hasOwn(existing, 'text')) changes.text = existing.text;
+    if (Object.hasOwn(existing, 'displayName')) changes.displayName = existing.displayName;
+    if (!nameInput.readOnly && nameInput.value !== originalName.display) {
+      const name = normalizeBuiltInHabitDisplayName(nameInput.value);
+      if (!name) throw new Error('Enter a safe habit name.');
+      if (name === (existing.text ?? def.text)) delete changes.displayName;
+      else changes.displayName = name;
+    }
     const icon = normalizeHabitIcon(row.querySelector('#habitEmojiInput').value);
     if (!icon) throw new Error('Choose exactly one emoji.');
     if (icon !== def.icon) changes.icon = icon;
@@ -12886,7 +13172,7 @@ function saveHabitEditorForm() {
         changes.unit = measurement.unit;
       }
     }
-    const rhythmType = row.querySelector('.eh-rhythm').value;
+    const rhythmType = row.querySelector('.eh-rhythm')?.value || 'none';
     const defaultRhythm = normalizeRhythmConfig(def.rhythm);
     if (isSystem && Object.hasOwn(existingOverrides[id] || {}, 'rhythm')) {
       changes.rhythm = existingOverrides[id].rhythm;
@@ -13218,7 +13504,10 @@ function saveExistingCustomHabit() {
 
 function resetHabitEditorDefaults() {
   if (!editingHabitId) return false;
-  if (!window.confirm('Restore this habit’s defaults? Saved emoji, name, description, repeat days, tracking, cue, preferred time, duration and habit parameter overrides will be removed. Daily schedule times stay unchanged. Recorded completion and amounts/counts are kept. If today has activity, tracking changes start tomorrow. Category assignment stays. Unsaved edits will be discarded.')) return false;
+  const sharedSchedule = ['wake','sleep'].includes(editingHabitId);
+  const resetFields = sharedSchedule ? 'emoji, name, description, repeat days and tracking' :
+    'emoji, name, description, repeat days, tracking, cue, preferred time, duration and habit parameter';
+  if (!window.confirm(`Restore this habit’s defaults? Saved ${resetFields} overrides will be removed. Daily schedule times stay unchanged. Recorded completion and amounts/counts are kept. If today has activity, tracking changes start tomorrow. Category assignment stays. Unsaved edits will be discarded.`)) return false;
   try {
     const resetDate = new Date();
     const categoryIds = categoryState.definitions.map(category => category.id);
@@ -13228,24 +13517,39 @@ function resetHabitEditorDefaults() {
     // The strict adapter also resolves legacy title-encoded clocks.
     const rawOverrides = localStorage.getItem(CUSTOM_HABITS_KEY);
     const overrides = normalizeCustomHabitOverrides(rawOverrides === null ? {} : JSON.parse(rawOverrides), DEFAULT_HABITS, true);
-    const sharedClock = ['wake','sleep'].includes(editingHabitId)
+    const saved = overrides[editingHabitId] || {};
+    const sharedClock = sharedSchedule
       ? buildRuntimeHabits(DEFAULT_HABITS, overrides).find(habit => habit.id === editingHabitId)?.params?.targetTime : null;
     delete overrides[editingHabitId];
-    if (sharedClock) overrides[editingHabitId] = { params:{targetTime:sharedClock} };
+    if (sharedClock) {
+      overrides[editingHabitId] = { params:{targetTime:sharedClock},
+        ...Object.fromEntries(['rhythm','preferenceWindow'].filter(field => Object.hasOwn(saved, field)).map(field => [field, saved[field]])) };
+    }
     const defaultHabit = buildRuntimeHabits(DEFAULT_HABITS, {}).find(habit => habit.id === editingHabitId);
     if (!defaultHabit) return false;
-    const policy = normalizeRecommendationPolicy(legacyRecommendationPolicy(defaultHabit, true));
-    const previous = recommendationState?.settings?.find(entry => entry.habitId === editingHabitId);
     const original = ALL_HABITS.find(habit => habit.id === editingHabitId).recommendationPolicy;
-    const history = previous?.history?.length ? JSON.parse(JSON.stringify(previous.history)) : [{ at:0, policy:original }];
-    const at = resetDate.getTime();
-    if (at <= history.at(-1).at) throw new Error('Device clock did not advance. Rules were not reset.');
-    history.push({ at, policy });
-    const entry = { habitId:editingHabitId, policy, history };
-    const nextRecommendationState = normalizeRecommendationState({ schemaVersion:1, settings:previous
-      ? recommendationState.settings.map(value => value.habitId === editingHabitId ? entry : value)
-      : [...(recommendationState?.settings || []), entry] }, recommendationKnownIds(habitCatalogState), DEFAULT_HABITS.map(h => [h.id,h.context?.afterCompletion || []]));
-    let nextHabitCatalog = normalizeHabitCatalogState(['wake','sleep'].includes(editingHabitId)
+    let nextRecommendationState = recommendationState;
+    if (!sharedSchedule) {
+      const preset = legacyRecommendationPolicy(defaultHabit, true);
+      if (editingHabitId === 'brush-teeth') {
+        const peers = (recommendationState?.settings || []).filter(entry => entry.habitId !== editingHabitId);
+        // Reset only Brush, applying the same legacy compatibility rule as load.
+        preset.afterAny = projectRecommendationCatalog(DEFAULT_HABITS, {settings:peers}, null)
+          .find(habit => habit.id === editingHabitId).recommendationPolicy.afterAny;
+      }
+      if (editingHabitId === 'beach') preset.setting = original.setting;
+      const policy = normalizeRecommendationPolicy(preset);
+      const previous = recommendationState?.settings?.find(entry => entry.habitId === editingHabitId);
+      const history = previous?.history?.length ? JSON.parse(JSON.stringify(previous.history)) : [{ at:0, policy:original }];
+      const at = resetDate.getTime();
+      if (at <= history.at(-1).at) throw new Error('Device clock did not advance. Rules were not reset.');
+      history.push({ at, policy });
+      const entry = { habitId:editingHabitId, policy, history };
+      nextRecommendationState = normalizeRecommendationState({ schemaVersion:1, settings:previous
+        ? recommendationState.settings.map(value => value.habitId === editingHabitId ? entry : value)
+        : [...(recommendationState?.settings || []), entry] }, recommendationKnownIds(habitCatalogState), recommendationEditorPresetLinks());
+    }
+    let nextHabitCatalog = normalizeHabitCatalogState(sharedSchedule
       ? habitCatalogState : stageSharedDurationCatalog(habitCatalogState, editingHabitId,
         { habitId:editingHabitId, durationMode:'planned', plannedDuration:defaultHabit.context?.duration ?? null }),
       DEFAULT_HABITS, categoryIds, dateKey(resetDate), true);
@@ -13271,7 +13575,7 @@ function resetHabitEditorDefaults() {
     const nextInsightHistory = normalizeInsightHistory(JSON.parse(JSON.stringify(insightHistory)), nextCatalog, true);
     normalizeInsightHistoryAgainstState(nextInsightHistory, nextState, true);
     commitStorageSnapshot(localStorage, {
-      [RECOMMENDATION_CONFIG_KEY]:JSON.stringify(nextRecommendationState),
+      [RECOMMENDATION_CONFIG_KEY]:nextRecommendationState ? JSON.stringify(nextRecommendationState) : null,
       [CUSTOM_HABITS_KEY]:Object.keys(overrides).length ? JSON.stringify(overrides) : null,
       [HABIT_CATALOG_KEY]:JSON.stringify(nextHabitCatalog),
       [CATEGORY_STATE_KEY]:JSON.stringify(categoryState),
@@ -13288,7 +13592,7 @@ function resetHabitEditorDefaults() {
     try { renderHabits(resetDate); }
     finally { renderingCommittedHabitEditorSnapshot = previousCommittedRender; }
     queueNativeNotificationSync();
-    document.getElementById('habitEditorHeading').textContent = 'Edit Habit';
+    document.getElementById('habitEditorHeading').textContent = 'Edit habit';
     habitEditorDirty = false;
     renderHabitEditorForm(editingHabitId);
     showToast('↻ Habit reset to defaults');
@@ -13303,22 +13607,12 @@ function saveHabitEditorPage() {
   const editorRow = document.querySelector('#habitEditorBody .edit-habit');
   if (editorRow) editorRow.dataset.validateAll = 'true';
   if (habitEditorMode !== 'create' && !updateHabitEditorValidity()) {
-    editorRow?.querySelector('[aria-invalid="true"]')?.focus();
-    editorRow?.querySelector('.eh-field-review')?.scrollIntoView({ block:'center', behavior:'instant' });
+    document.querySelector('#habitEditorValidationSummary .eh-error-link')?.click();
     return false;
   }
   if (habitEditorMode === 'create') {
     if (!updateHabitEditorValidity()) {
-      const row = document.querySelector('#habitEditorBody .edit-habit');
-      const category = row?.querySelector('.eh-category');
-      const name = row?.querySelector('.eh-text');
-      const days = row?.querySelectorAll('.eh-day[aria-checked="true"]') || [];
-      const measurement = row?.querySelector('.eh-measurement')?.value;
-      if (!category?.value) category?.focus();
-      else if (!name?.value.trim()) name?.focus();
-      else if (days.length === 0) row?.querySelector('.eh-day')?.focus();
-      else if (measurement === 'amount' && !row?.querySelector('.eh-unit')?.value.trim()) row?.querySelector('.eh-unit')?.focus();
-      else row?.querySelector('.eh-target')?.focus();
+      document.querySelector('#habitEditorValidationSummary .eh-error-link')?.click();
       showToast('Complete the required habit details');
       return false;
     }
@@ -13540,6 +13834,11 @@ async function importBackupFile(file, review = null) {
     const importedRecommendationState = payload.version >= 12 && payload.recommendationConfig !== null
       ? normalizeRecommendationState(payload.recommendationConfig, recommendationKnownIds(importedHabitCatalog),DEFAULT_HABITS.map(h=>[h.id,h.context?.afterCompletion || []])) : null;
     const importedCompleteHabits = buildCompleteHabitCatalog(DEFAULT_HABITS, customHabits, importedHabitCatalog, importedCustomNextWave, dateKey(importDate), importedRecommendationState);
+    for (const [id, { displayName }] of Object.entries(customHabits)) {
+      if (displayName && isBuiltInHabitDisplayNameTaken(displayName, id, importedCompleteHabits)) {
+        throw new Error('A habit with this name already exists. Choose a unique name.');
+      }
+    }
     const importedActiveHabits = getHabitsActiveOnDate(importedCompleteHabits, importedHabitCatalog, dateKey(importDate));
     const importedCategoryState = payload.version >= 6
       ? normalizeCategoryState(payload.categoryState, importedCompleteHabits, true, importedActiveHabits)
@@ -13722,17 +14021,17 @@ function setActiveView(view, scroll = true) {
 }
 
 // Dock exits are explicit history entries, not an asynchronous traversal of a nested stack.
-function navigatePrimaryView(view, after = null) {
+function navigatePrimaryView(view, after = null, section = null) {
   if (!['home','insights','settings'].includes(view)) return;
   const managing = document.documentElement.dataset.managementOpen === 'true';
   if (managing && !document.getElementById('habitEditorView').hidden && habitEditorDirty) {
-    showHabitDiscardDialog(() => navigatePrimaryView(view, after));
+    showHabitDiscardDialog(() => navigatePrimaryView(view, after, section));
     return;
   }
   if (managing && !document.getElementById('categoryEditorView').hidden && categoryEditorDirty) {
     if (!window.confirm('Discard unsaved changes?')) return;
   }
-  if (!managing && view === currentActiveView) return after?.();
+  if (!managing && view === currentActiveView && !section) return after?.();
   if (managing) closeManagementFlow(true);
   else {
     viewScrollPositions[currentActiveView] = window.scrollY;
@@ -13740,13 +14039,26 @@ function navigatePrimaryView(view, after = null) {
   }
   const mainState = { ...(history.state || {}), wavelengthMainView:view };
   delete mainState[MANAGEMENT_HISTORY_KEY];
+  delete mainState.wavelengthSettingsSection;
+  if (view === 'settings' && section === 'daily-schedule') mainState.wavelengthSettingsSection = section;
   managementHistoryPosition = (history.state?.wavelengthHistoryPosition || 0) + 1;
   mainState.wavelengthHistoryPosition = managementHistoryPosition;
   history.pushState(mainState, '', location.href);
   setActiveView(view, false);
+  focusPrimaryView(view, mainState.wavelengthSettingsSection);
+  after?.();
+}
+
+function focusPrimaryView(view, section) {
+  if (view === 'settings' && section === 'daily-schedule') {
+    const heading = document.getElementById('habitAnchorsHeading');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll:true });
+    heading.scrollIntoView({ block:'start', behavior:'instant' });
+    return;
+  }
   requestAnimationFrame(() => window.scrollTo({ top:viewScrollPositions[view], behavior:'auto' }));
   document.getElementById(`nav${view[0].toUpperCase()}${view.slice(1)}`).focus({ preventScroll:true });
-  after?.();
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -13780,7 +14092,16 @@ function init() {
   document.getElementById('categoriesBack').addEventListener('click', closeManagementFlow);
   document.getElementById('manageCategoryBack').addEventListener('click', goBackFromManageCategory);
   document.getElementById('habitEditorBack').addEventListener('click', requestLeaveHabitEditor);
-  document.getElementById('habitEditorSave').addEventListener('click', saveHabitEditorPage);
+  document.getElementById('habitEditorForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const row = document.querySelector('#habitEditorBody .edit-habit');
+    if (!row || row.habitSavePending || document.getElementById('habitEditorSave').disabled) return;
+    // A successful save can wait for a history traversal. Do not save the same draft again in that interval.
+    row.habitSavePending = true;
+    let saved = false;
+    try { saved = saveHabitEditorPage(); }
+    finally { if (!saved) row.habitSavePending = false; }
+  });
   document.getElementById('habitEditorArchive').addEventListener('click', openHabitArchiveDialog);
   document.getElementById('habitArchiveConfirm').addEventListener('click', archiveEditedHabit);
   document.getElementById('habitArchiveCancel').addEventListener('click', () => document.getElementById('habitArchiveDialog').close());
@@ -13969,10 +14290,7 @@ function init() {
     };
     if (committedReturn) renderCommittedHabitEditorReturn(restoreReturn);
     else restoreReturn();
-    if (!route) {
-      requestAnimationFrame(() => window.scrollTo({ top:viewScrollPositions[currentActiveView], behavior:'auto' }));
-      document.getElementById(`nav${currentActiveView[0].toUpperCase()}${currentActiveView.slice(1)}`).focus({ preventScroll:true });
-    }
+    if (!route) focusPrimaryView(currentActiveView, event.state?.wavelengthSettingsSection);
   });
 
   // Escape mirrors Back within the management hierarchy.

@@ -121,7 +121,7 @@ for (const [label, htmlPath] of builds) {
     `${label}: custom context is either default-manual or derived explicitly; actual off/opt-in semantics are tested by lifecycle and custom-runtime suites`);
 
   const openNewHabitEditorPage = extractFunction(html, 'openNewHabitEditorPage');
-  assert.match(openNewHabitEditorPage, /habitEditorMode = 'create'[\s\S]*habitEditorOrigin = safeOrigin[\s\S]*habitEditorHeading[^\n]*New Habit[\s\S]*habitEditorSave[^\n]*Add habit/,
+  assert.match(openNewHabitEditorPage, /habitEditorMode = 'create'[\s\S]*habitEditorOrigin = safeOrigin[\s\S]*habitEditorHeading[^\n]*New habit[\s\S]*habitEditorSave[^\n]*Add habit/,
     `${label}: Add a habit opens the existing editor shell with create-mode labels`);
   assert.match(html, /id="habitNameInput"[^>]*maxlength="30"[^>]*required/,
     `${label}: a newly authored custom name is required and limited to 30 characters`);
@@ -129,10 +129,10 @@ for (const [label, htmlPath] of builds) {
     `${label}: a newly authored custom description is optional and limited to 32 characters`);
   assert.match(html, /id="habitCategoryInput"[\s\S]*<option value="">Choose a category<\/option>/,
     `${label}: create mode exposes the required category placeholder`);
-  assert.match(html, /id="habitRhythmInput"[\s\S]*<option value="none">No cue<\/option>/,
+  assert.match(html, /id="habitRhythmInput"[\s\S]*?\(systemAnchor\?\.type \|\| 'none'\) === rt/,
     `${label}: create mode defaults the user-facing cue control to No cue`);
-  assert.match(html, /for="\$\{habitEditorMode === 'create' \? 'habitMeasurementInput' : `measurement-\$\{escapeHtml\(h\.id\)\}`\}"[\s\S]*id="habitMeasurementInput"/,
-    `${label}: create-mode measurement label targets the rendered select ID`);
+  assert.match(html, /id="habitTrackingHeading">How will you track it\?<\/h2>[\s\S]*?<select[^\n]*id="habitMeasurementInput"[^\n]*aria-labelledby="habitTrackingHeading"/,
+    `${label}: create-mode measurement select is labelled by the shared tracking question`);
   assert.match(html, /for="\$\{habitEditorMode === 'create' \? 'habitRhythmInput' : `rhythm-\$\{escapeHtml\(h\.id\)\}`\}"[\s\S]*id="habitRhythmInput"/,
     `${label}: create-mode rhythm label targets the rendered select ID`);
   assert.match(html, /id="habitEditorSave"[\s\S]*updateHabitEditorValidity/,
