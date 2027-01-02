@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const source=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const failures=[];
 function check(name,fn){try{fn();console.log('PASS',name);}catch(error){failures.push(name);console.error('FAIL',name,error.message);}}
-const settings=source.match(/<h2 id="habitAnchorsHeading">Daily schedule<\/h2>\s*<p>([^<]*)<\/p>/);
+const settings=source.match(/id="settingsSchedule"[^>]*>\s*<summary>[^\n]*<\/summary>\s*<div class="settings-row-body">\s*<p>([^<]*)<\/p>/);
 check('Daily schedule contains only approved shortened explanation',()=>assert.equal(settings?.[1],'Your scheduled wake time and bedtime guide suggestions. These times do not create notifications.'));
 const renderStart=source.indexOf('function renderRecommendationFields('),renderEnd=source.indexOf('\nfunction recommendationDraftFromEditor(',renderStart);
 const renderer=source.slice(renderStart,renderEnd);

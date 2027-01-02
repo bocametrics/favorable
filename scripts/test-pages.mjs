@@ -28,12 +28,12 @@ const files = new Map(await Promise.all([...media.keys()].map(async name => [nam
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const cacheFrom = bytes => bytes.toString().match(/const CACHE_NAME = '([^']+)'/)[1];
 const cacheName = cacheFrom(files.get('sw.js'));
-const expectedCache = 'favorable-web-v61';
+const expectedCache = 'favorable-web-v62';
 // Public deployment whose bytes were verified at the Pages project URL.
-const previousRelease = 'eaffedb0766020add48576af6d3b6136080a5810';
+const previousRelease = '2318ed3b8f8d5e84b6ad2263bd59c22ec26ae175';
 const previousHashes = {
-  'index.html':'28aa22428dc3f162cfbabb38ba599f5449c3c93ad27f94a977de6e57b24067ad',
-  'sw.js':'585cb29eec6860b2188e6dd245e07162333b05e25c6da2f6764de5e1a256390a',
+  'index.html':'03fe4d6c5469280aee9d13b7590382709b1db9fae046674a28da017f0c793bf1',
+  'sw.js':'55ad7bd265445eaf082f7be708defa91479b7126819cd068e179a3e3cdec1a55',
 };
 const oldShell = process.env.FAVORABLE_PAGES_PREVIOUS;
 const legacyFiles = new Map(await Promise.all(Object.entries(previousHashes).map(async ([name, expected]) => {
@@ -99,7 +99,7 @@ try {
   });
   const navigation = {waitUntil:'domcontentloaded', timeout:60_000};
   const legacyCache = cacheFrom(legacyFiles.get('sw.js'));
-  assert.equal(legacyCache, 'favorable-web-v60', 'the deployed baseline uses cache v60');
+  assert.equal(legacyCache, 'favorable-web-v61', 'the deployed baseline uses cache v61');
   assert.notEqual(sourceHash, previousHashes['index.html'], 'the candidate and baseline shells must be distinguishable');
   const siblingEntries = [
     ['sibling-pages-v1', '/sibling/data.json', 'other project data'],
@@ -111,7 +111,7 @@ try {
     ['favorable-web-v59-preview', `${pathPrefix}index.html`, 'not the retired Favorable cache'],
     ['favorable-web-v60-preview', `${pathPrefix}index.html`, 'not the deployed Favorable cache'],
   ];
-  const retiredEntries = ['favorable-web-v56', 'favorable-web-v57', 'favorable-web-v58', 'favorable-web-v59'].map(name =>
+  const retiredEntries = ['favorable-web-v56', 'favorable-web-v57', 'favorable-web-v58', 'favorable-web-v59', 'favorable-web-v60'].map(name =>
     [name, `${pathPrefix}older-cache-fixture`, 'older Favorable data']);
   const activeEntry = [expectedCache, `${pathPrefix}active-cache-fixture`, 'existing current cache data'];
   const siblingNames = siblingEntries.map(([name]) => name);
@@ -187,7 +187,7 @@ try {
       let before, siblingBefore, held, activeId;
       if (upgrade) {
         assert.deepEqual(await cacheNames(), [legacyCache]);
-        await assertCachedShell(legacyCache, previousHashes['index.html'], 'the deployed worker cached the exact v60 shell');
+        await assertCachedShell(legacyCache, previousHashes['index.html'], 'the deployed worker cached the exact v61 shell');
         await trackerReady(page);
         activeId = await page.evaluate(() => getScheduledHabits(HABITS, new Date())
           .find(habit => normalizeMeasurementConfig(habit).type === 'check')?.id);
@@ -202,7 +202,7 @@ try {
         for (const [i, client] of [page, held].entries()) {
           await client.bringToFront();
           const url = new URL(`?offline-before-upgrade=${i}`, projectURL).href;
-          await assertOffline(() => client.goto(url, navigation), previousHashes['index.html'], `client ${i}: exact v60 shell offline`);
+          await assertOffline(() => client.goto(url, navigation), previousHashes['index.html'], `client ${i}: exact v61 shell offline`);
           await trackerReady(client);
           assert.deepEqual(await storage(client), before, 'prior offline load retained every fixture storage value');
           assert.equal(await completion(client, activeId), true, 'prior offline tracker renders the saved completion');
@@ -245,12 +245,12 @@ try {
             throw new Error(`client ${i}: candidate did not take control: ${JSON.stringify(status)}`, {cause:error});
           });
         }
-        assert.equal(cacheName, expectedCache, 'the release worker installs cache v61');
+        assert.equal(cacheName, expectedCache, 'the release worker installs cache v62');
         const afterActivation = await cacheNames();
         assert.ok(!afterActivation.includes(legacyCache), `retired Pages cache ${legacyCache} cleared`);
         assert.deepEqual(afterActivation, expectedCaches, 'activation removes only the exact retired Favorable caches');
         assert.deepEqual(await readEntries(siblingNames), siblingBefore, 'activation retained unrelated cache contents');
-        await assertCachedShell(cacheName, sourceHash, 'v61 precached the exact candidate before any candidate page navigation');
+        await assertCachedShell(cacheName, sourceHash, 'v62 precached the exact candidate before any candidate page navigation');
         const current = await page.goto(new URL('?online-after-upgrade=1', projectURL).href, navigation);
         assert.equal(current.status(), 200, 'candidate is available online');
         assert.equal(current.fromServiceWorker(), true, 'candidate online navigation is controlled');
@@ -287,9 +287,9 @@ try {
       assert.equal(await page.title(), 'Favorable — Habits that adapt');
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
       if (upgrade) {
-        await assertOffline(() => page.reload(navigation), sourceHash, 'online-upgraded client reloads the exact v61 shell offline');
+        await assertOffline(() => page.reload(navigation), sourceHash, 'online-upgraded client reloads the exact v62 shell offline');
         await held.bringToFront();
-        await assertOffline(() => held.reload(navigation), sourceHash, 'held v60 client reloads the exact v61 shell without loading it online');
+        await assertOffline(() => held.reload(navigation), sourceHash, 'held v61 client reloads the exact v62 shell without loading it online');
         for (const client of [page, held]) {
           await trackerReady(client);
           assert.deepEqual(await storage(client), before, 'offline upgraded shell retains every fixture storage value');
@@ -348,6 +348,7 @@ try {
     for (const theme of ['light','dark']) await run('onboarding-first-run',theme,150_000);
     for (const theme of ['light','dark']) await run('dinner-window',theme,90_000);
     await run('next-up-fair-runtime','both',150_000,{NEXT_UP_RECEIPT:join(output,'pages-next-up.json')});
+    await run('settings-redesign','both',90_000,{FAVORABLE_BROWSER:executablePath});
     await run('consent-restore','both',90_000,{FAVORABLE_BROWSER:executablePath});
     await run('daylight-keyboard','both',90_000,{FAVORABLE_BROWSER:executablePath});
     await run('next-up-why','both',90_000,{FAVORABLE_BROWSER:executablePath});

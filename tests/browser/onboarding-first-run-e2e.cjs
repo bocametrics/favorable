@@ -361,6 +361,7 @@ const server = http.createServer((req, res) => {
       assert.equal((await snapshot()).audit.browserLocation,0);
       await page.click('#navSettings');
       assert.equal(await page.$eval('#starterWeatherSettings',e=>e.hidden),false);
+    if (!await page.$eval('#starterWeatherSettings', n=>n.open)) await page.click('#starterWeatherSettings > summary');
       await page.click('#starterWeatherToggle');
       await page.waitForFunction(()=>document.getElementById('starterWeatherStatus').textContent.includes('Location is unavailable'));
       const s=await snapshot();

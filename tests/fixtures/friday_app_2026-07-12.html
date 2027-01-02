@@ -255,6 +255,24 @@ function readFavorableStorageMode() {
     font-weight: 400;
   }
 
+  .header-week { margin-top: 2px; color: var(--text2); font-size: .75rem; line-height: 1.25; white-space: nowrap; }
+  #categoriesView .routines-intro { margin: 0 0 18px; }
+  #settingsView .settings-group { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 4px 14px; margin: 0 0 14px; min-width: 0; }
+  #settingsView .settings-group > h2 { margin: 10px 0 4px; font-size: .8rem; line-height: 1.35; color: var(--text2); }
+  #settingsView .settings-disclosure + .settings-disclosure,
+  #settingsView .settings-shortcut + .settings-shortcut { border-top: 1px solid var(--border); }
+  #settingsView .settings-disclosure > summary, #settingsView .settings-shortcut { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 2px; color: var(--text); text-align: left; font: inherit; font-weight: 650; cursor: pointer; list-style: none; }
+  #settingsView .settings-shortcut { background: none; border: 0; justify-content: space-between; }
+  #settingsView .settings-disclosure > summary::-webkit-details-marker { display: none; }
+  #settingsView .settings-disclosure > summary::after, #settingsView .settings-shortcut::after { content: ''; flex: none; width: 7px; height: 7px; border: solid var(--text2); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); margin: 0 3px; }
+  #settingsView .settings-disclosure[open] > summary::after { transform: rotate(45deg); }
+  #settingsView .settings-value { color: var(--text2); margin-inline-start: auto; text-align: right; font-size: .78rem; font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+  #settingsView .settings-value:empty { display: none; }
+  #settingsView .settings-row-body { padding: 0 2px 14px; color: var(--text2); min-width: 0; }
+  #settingsView .settings-row-body > p { line-height: 1.45; margin: 0 0 10px; }
+  #settingsView .settings-row-body .data-tools { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,125px),1fr)); gap: 8px; }
+  #settingsView .settings-row-body .data-tools button { min-height: 44px; }
+  #settingsView .settings-build { color: var(--text2); text-align: center; font-size: .75rem; padding-bottom: 12px; }
   .date-display {
     text-align: right;
   }
@@ -3308,6 +3326,7 @@ function readFavorableStorageMode() {
     </div>
     <div class="date-display">
       <div class="day" id="dateDay"></div>
+      <div class="header-week" id="headerWeek"></div>
     </div>
   </header>
 
@@ -3454,28 +3473,11 @@ function readFavorableStorageMode() {
       <p>Make Favorable feel like your own and keep your rhythm safe.</p>
     </div>
 
-    <section class="settings-card" aria-labelledby="firstNameHeading">
-      <h2 id="firstNameHeading">First name</h2>
-      <label class="settings-field" for="firstNameInput">
-        <span>Use your name in the daily greeting</span>
-        <input id="firstNameInput" type="text" maxlength="30" placeholder="Your name" autocomplete="given-name">
-      </label>
-    </section>
-
-    <section class="settings-card appearance-tools" aria-labelledby="appearanceHeading">
-      <div class="appearance-heading">
-        <strong id="appearanceHeading">Appearance</strong>
-        <span class="theme-status" id="themeStatus" role="status">Night mode</span>
-      </div>
-      <div class="theme-options" role="radiogroup" aria-label="Appearance">
-        <button class="theme-option" type="button" role="radio" data-theme-option="system" aria-checked="false">◐ System</button>
-        <button class="theme-option" type="button" role="radio" data-theme-option="light" aria-checked="false">☀ Day</button>
-        <button class="theme-option" type="button" role="radio" data-theme-option="dark" aria-checked="true">☾ Night</button>
-      </div>
-    </section>
-
-    <section class="settings-card" aria-labelledby="habitAnchorsHeading">
-      <h2 id="habitAnchorsHeading">Daily schedule</h2>
+    <section class="settings-group" aria-label="Your routine" data-settings-group>
+      <h2>Your routine</h2>
+      <details class="settings-disclosure" name="favorable-settings" id="settingsSchedule">
+        <summary><span id="habitAnchorsHeading">Daily schedule</span><span class="settings-value" id="settingsScheduleValue"></span></summary>
+        <div class="settings-row-body">
       <p>Your scheduled wake time and bedtime guide suggestions. These times do not create notifications.</p>
       <div class="daily-schedule-fields">
         <label class="settings-field daily-schedule-field" for="dailyWakeTime">Wake time<input id="dailyWakeTime" type="time" min="03:00" max="12:00" required aria-describedby="habitAnchorHelp"></label>
@@ -3486,12 +3488,13 @@ function readFavorableStorageMode() {
           <span id="dailyScheduleDirty" role="status" hidden>Unsaved changes</span>
         </div>
       </div>
-    </section>
-
-    <section class="settings-card" id="nativeNotificationCard" aria-labelledby="nativeNotificationHeading" hidden>
+        </div>
+      </details>
+      <details class="settings-disclosure" name="favorable-settings" id="nativeNotificationCard" hidden>
+        <summary><span id="nativeNotificationHeading">Daily reminder</span><span class="settings-value" id="settingsReminderValue"></span></summary>
+        <div class="settings-row-body">
       <div class="native-notification-heading">
         <div>
-          <h2 id="nativeNotificationHeading">Daily reminder</h2>
           <p>A quiet reminder to check in on your habits.</p>
         </div>
         <label class="native-switch" for="nextWaveNotificationsEnabled">
@@ -3504,27 +3507,61 @@ function readFavorableStorageMode() {
         <input id="nextWaveNotificationTime" type="time" value="11:00">
       </label>
       <p class="native-notification-status" id="nativeNotificationStatus" role="status" aria-live="polite">Off</p>
-    </section>
-
-    <section class="settings-card" id="starterWeatherSettings" aria-labelledby="starterWeatherHeading" hidden>
-      <h2 id="starterWeatherHeading">Local conditions</h2>
+        </div>
+      </details>
+      <details class="settings-disclosure" name="favorable-settings" id="starterWeatherSettings" hidden>
+        <summary><span id="starterWeatherHeading">Local conditions</span><span class="settings-value" id="settingsWeatherValue"></span></summary>
+        <div class="settings-row-body">
       <p>Location is optional. When local conditions are on and location is allowed, Favorable sends coordinates to Open-Meteo for weather and air quality.</p>
       <button class="modal-btn" id="starterWeatherToggle" type="button">Use local conditions</button>
       <p id="starterWeatherStatus" role="status"></p>
+        </div>
+      </details>
     </section>
-    <section class="settings-card" aria-labelledby="starterReplaySettingsHeading">
-      <h2 id="starterReplaySettingsHeading">Starter habits</h2>
-      <p>Find more habits to add. Your current habits and settings stay as they are.</p>
-      <button class="modal-btn" id="reviewStarterHabits" type="button">Review starter habits</button>
+    <section class="settings-group" aria-label="Habits" data-settings-group>
+      <h2>Habits</h2>
+      <button class="settings-shortcut" id="settingsManageHabits" type="button">Manage habits</button>
+      <button class="settings-shortcut" id="settingsRoutines" type="button">Routines</button>
+      <button class="settings-shortcut" id="reviewStarterHabits" type="button">Review starter habits</button>
     </section>
-    <section class="settings-card" aria-labelledby="backupHeading">
-      <h2 id="backupHeading">Backup</h2>
+    <section class="settings-group" aria-label="Personalization" data-settings-group>
+      <h2>Personalization</h2>
+      <details class="settings-disclosure" name="favorable-settings" id="settingsFirstName">
+        <summary><span id="firstNameHeading">First name</span><span class="settings-value" id="settingsFirstNameValue"></span></summary>
+        <div class="settings-row-body">
+      <label class="settings-field" for="firstNameInput">
+        <span>Use your name in the daily greeting</span>
+        <input id="firstNameInput" type="text" maxlength="30" placeholder="Your name" autocomplete="given-name">
+      </label>
+      <p class="eh-helper" id="settingsNameFeedback" role="status" hidden>Greeting updated.</p>
+        </div>
+      </details>
+      <details class="settings-disclosure" name="favorable-settings" id="settingsAppearance">
+        <summary><span id="appearanceHeading">Appearance</span><span class="settings-value" id="themeStatus" role="status">Night mode</span></summary>
+        <div class="settings-row-body">
+      <div class="theme-options" role="radiogroup" aria-label="Appearance">
+        <button class="theme-option" type="button" role="radio" data-theme-option="system" aria-checked="false">◐ System</button>
+        <button class="theme-option" type="button" role="radio" data-theme-option="light" aria-checked="false">☀ Day</button>
+        <button class="theme-option" type="button" role="radio" data-theme-option="dark" aria-checked="true">☾ Night</button>
+      </div>
+        </div>
+      </details>
+    </section>
+    <section class="settings-group" aria-label="Your data" data-settings-group>
+      <h2>Your data</h2>
+      <details class="settings-disclosure" name="favorable-settings" id="settingsBackup">
+        <summary><span id="backupHeading">Backup &amp; restore</span></summary>
+        <div class="settings-row-body">
+      <p>Review a backup before replacing your saved habit data. Nothing changes until you confirm.</p>
       <div class="data-tools" aria-label="Habit data tools">
-        <button class="modal-btn" id="exportBtn" type="button">⇧ Backup / Share</button>
-        <button class="modal-btn" id="importBtn" type="button">⇩ Import backup</button>
+        <button class="modal-btn" id="exportBtn" type="button">Export backup</button>
+        <button class="modal-btn" id="importBtn" type="button">Review a backup</button>
         <input type="file" id="importFile" accept="application/json,.json">
       </div>
+        </div>
+      </details>
     </section>
+    <p class="settings-build" id="settingsBuild" hidden></p>
   </section>
 
   <section class="management-view" id="categoriesView" aria-labelledby="categoriesHeading" hidden inert>
@@ -3533,7 +3570,7 @@ function readFavorableStorageMode() {
       <h1 id="categoriesHeading">Routines</h1>
       <span aria-hidden="true"></span>
     </div>
-    <p class="eh-helper">Group habits you like to see together. Each habit keeps its own schedule.</p>
+    <p class="eh-helper routines-intro">Group habits you like to see together. Each habit keeps its own schedule.</p>
     <div class="category-list" id="categoriesList"></div>
     <button class="start-category-btn" id="newCategoryBtn" type="button">Add a routine</button>
     <section class="archived-categories-group" id="archivedCategoriesGroup" aria-labelledby="archivedCategoriesHeading" hidden>
@@ -9653,6 +9690,8 @@ function saveNativeNotificationSettings() {
 function setNativeNotificationStatus(message) {
   const status = document.getElementById('nativeNotificationStatus');
   if (status) status.textContent = message;
+  const summary = document.getElementById('settingsReminderValue');
+  if (summary) summary.textContent = message;
 }
 
 function isOwnedNativeNotificationId(id) {
@@ -9898,6 +9937,7 @@ let manageCategory = 'all';
 let lastRenderedDateKey = null;
 let dateRolloverTimer = null;
 let managementOrigin = 'home';
+let settingsManageReturn = null;
 let managedCategoryId = 'all';
 let editingHabitId = null;
 let habitEditorMode = 'edit';
@@ -10061,6 +10101,8 @@ function showManagementView(viewId, pushHistory = true) {
 function closeManagementFlow(fromHistory = false) {
   const returningToHomeManage = document.documentElement.dataset.managementOpen === 'true' &&
     currentActiveView === 'home' && homeManageReturn?.flowId === managementFlowId;
+  const returningToSettings = document.documentElement.dataset.managementOpen === 'true' &&
+    currentActiveView === 'settings' && settingsManageReturn?.flowId === managementFlowId;
   committedHabitEditorReturn = null;
   habitEditorHistoryTarget = null;
   const nextUpReturn = document.getElementById('habitEditorView').hidden ? null : nextUpEditorOpener;
@@ -10097,6 +10139,10 @@ function closeManagementFlow(fromHistory = false) {
     window.scrollTo({ top:viewScrollPositions.home, behavior:'instant' });
     document.getElementById('homeManageBtn').focus({ preventScroll:true });
   }
+  if (returningToSettings) {
+    window.scrollTo({top:viewScrollPositions.settings, behavior:'instant'});
+    document.getElementById(settingsManageReturn.opener).focus({preventScroll:true});
+  }
   if (!fromHistory && history.state?.[MANAGEMENT_HISTORY_KEY]) history.back();
   if (nextUpReturn && currentActiveView === 'home') {
     const button = document.getElementById('nextUpWhyButton');
@@ -10111,7 +10157,7 @@ function closeManagementFlow(fromHistory = false) {
     });
     return true;
   }
-  return returningToHomeManage;
+  return returningToHomeManage || returningToSettings;
 }
 
 function setupHomeManage() {
@@ -11181,7 +11227,7 @@ function goBackFromManageCategory() {
   } else if (managementOrigin === 'categories') {
     renderCategoriesPage();
     showManagementView('categoriesView');
-  } else if (homeManageReturn?.flowId === managementFlowId) {
+  } else if (managementOrigin === 'settings' || homeManageReturn?.flowId === managementFlowId) {
     history.back();
   } else {
     closeManagementFlow();
@@ -11391,7 +11437,9 @@ function getIsoWeek(now) {
 function updateDateDisplay(now = new Date()) {
   document.getElementById('dateDay').textContent = todayStr(now);
   const { week, year } = getIsoWeek(now);
-  document.getElementById('dateLabel').textContent = `Week ${week} · ${year}`;
+  const weekText = `Week ${week} · ${year}`;
+  document.getElementById('dateLabel').textContent = weekText;
+  document.getElementById('headerWeek').textContent = weekText;
 }
 
 let lastLocalClockSignature = null;
@@ -14359,7 +14407,11 @@ async function importBackupFile(file, review = null) {
 
     firstName = importedFirstName;
     const firstNameInput = document.getElementById('firstNameInput');
-    if (firstNameInput) firstNameInput.value = firstName;
+    if (firstNameInput) {
+      firstNameInput.value = firstName;
+      document.getElementById('settingsFirstNameValue').textContent = firstName || 'Not set';
+      document.getElementById('settingsNameFeedback').hidden = true;
+    }
     updateGreeting(importDate);
     habitCatalogState = importedHabitCatalog;
     recommendationState = importedRecommendationState;
@@ -14411,6 +14463,9 @@ function updateDailyScheduleActions() {
   const dirty = isDailyScheduleDirty();
   document.getElementById('dailyScheduleSave').disabled = !dirty;
   document.getElementById('dailyScheduleDirty').hidden = !dirty;
+  const summary = document.getElementById('settingsScheduleValue');
+  if (summary) summary.textContent = dirty ? 'Unsaved changes' : dailyScheduleInitial
+    ? [dailyScheduleInitial.wake,dailyScheduleInitial.bedtime].map(formatSystemClockTime).join(' / ') : 'Unavailable';
   if (dirty) window.addEventListener('beforeunload', warnOnDailyScheduleUnload);
   else window.removeEventListener('beforeunload', warnOnDailyScheduleUnload);
 }
@@ -14461,6 +14516,7 @@ function saveDailySchedule() {
   if (invalid.length) {
     for (const [field] of invalid) field.setAttribute('aria-invalid', 'true');
     help.textContent = invalid.map(([,message]) => message).join(' ');
+    document.getElementById('settingsSchedule').open = true;
     invalid[0][0].focus();
     return false;
   }
@@ -14498,6 +14554,7 @@ function requestDailyScheduleDeparture(continueToDestination, scroll = window.sc
   if (dialog.open) return;
   const focus = lastDailyScheduleField || document.activeElement;
   const restoreFocus = () => {
+    if (focus?.closest('#settingsSchedule')) document.getElementById('settingsSchedule').open = true;
     focus?.focus({ preventScroll:true });
     window.scrollTo({ top:scroll, behavior:'instant' });
   };
@@ -14610,6 +14667,7 @@ function navigatePrimaryView(view, after = null, section = null) {
 
 function focusPrimaryView(view, section) {
   if (view === 'settings' && section === 'daily-schedule') {
+    document.getElementById('settingsSchedule').open = true;
     const heading = document.getElementById('habitAnchorsHeading');
     heading.tabIndex = -1;
     heading.focus({ preventScroll:true });
@@ -14624,6 +14682,15 @@ function focusPrimaryView(view, section) {
 // INIT
 // ═══════════════════════════════════════════════════════════════════
 function init() {
+  const native = window.WavelengthNative;
+  if (native?.isNative && typeof native.getInstalledVersion === 'function') {
+    Promise.resolve().then(() => native.getInstalledVersion()).then(({version, build}) => {
+      if (typeof version !== 'string' || !version || typeof build !== 'string' || !build) return;
+      const footer = document.getElementById('settingsBuild');
+      footer.textContent = `Version ${version} (${build})`;
+      footer.hidden = false;
+    }).catch(() => {});
+  }
   managementHistoryPosition = Number.isSafeInteger(history.state?.wavelengthHistoryPosition) ? history.state.wavelengthHistoryPosition : 0;
   history.replaceState({ ...(history.state || {}), wavelengthHistoryPosition:managementHistoryPosition }, '', location.href);
   reloadHabits();
@@ -14633,9 +14700,13 @@ function init() {
   const firstNameInput = document.getElementById('firstNameInput');
   if (firstNameInput) {
     firstNameInput.value = firstName;
+    document.getElementById('settingsFirstNameValue').textContent = firstName || 'Not set';
+    firstNameInput.addEventListener('input', () => { document.getElementById('settingsNameFeedback').hidden = true; });
     firstNameInput.addEventListener('change', () => {
       saveFirstName(firstNameInput.value);
       firstNameInput.value = firstName;
+      document.getElementById('settingsFirstNameValue').textContent = firstName || 'Not set';
+      document.getElementById('settingsNameFeedback').hidden = loadFirstName() !== firstName;
       updateGreeting();
     });
   }
@@ -14648,8 +14719,18 @@ function init() {
   // Dynamic category navigation and full-screen management.
   renderCategoryTabs();
   setupHomeManage();
+  const startSettingsManagement = (opener, open) => {
+    requestDailyScheduleDeparture(() => {
+      viewScrollPositions.settings = window.scrollY;
+      beginManagementFlow();
+      settingsManageReturn = {flowId:managementFlowId, opener};
+      open();
+    });
+  };
+  document.getElementById('settingsManageHabits').onclick = () => startSettingsManagement('settingsManageHabits', () => openManageCategoryPage('all','settings'));
+  document.getElementById('settingsRoutines').onclick = () => startSettingsManagement('settingsRoutines', () => openCategoriesPage(false,'settings'));
   document.getElementById('categoriesBack').addEventListener('click', event => {
-    if (managementOrigin === 'destination-recovery' || homeManageReturn?.flowId === managementFlowId) history.back();
+    if (managementOrigin === 'settings' || managementOrigin === 'destination-recovery' || homeManageReturn?.flowId === managementFlowId) history.back();
     else closeManagementFlow(event);
   });
   document.getElementById('manageCategoryBack').addEventListener('click', goBackFromManageCategory);
@@ -15133,6 +15214,7 @@ function updateStarterWeatherControls(message = '') {
   const enabled = preference === 'on';
   document.getElementById('starterWeatherToggle').textContent = enabled ? 'Turn off local conditions' : 'Use local conditions';
   document.getElementById('starterWeatherStatus').textContent = message || (enabled ? 'Enabled when device permission is available.' : 'Off');
+  document.getElementById('settingsWeatherValue').textContent = message || (enabled ? 'On' : 'Off');
 }
 
 function showStarterWeatherOffer() {
@@ -15147,6 +15229,7 @@ function showStarterWeatherOffer() {
   offer.querySelector('#starterWeatherEnable').onclick = () => changeStarterWeather(true);
   offer.querySelector('#starterWeatherSettings').onclick = () => navigatePrimaryView('settings', () => {
     requestAnimationFrame(() => {
+      document.getElementById('starterWeatherSettings').open = true;
       const heading = document.getElementById('starterWeatherHeading');
       heading.tabIndex = -1;
       heading.focus({ preventScroll:true });

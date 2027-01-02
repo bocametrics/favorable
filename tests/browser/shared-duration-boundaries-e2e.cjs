@@ -27,6 +27,7 @@ for (const [id, nondefault, defaultTime] of [['wake','07:15','06:30'],['sleep','
   for(const time of [nondefault,defaultTime]){
     await page.evaluate(()=>setActiveView('settings'));
     await page.evaluate(({id,time})=>{const input=document.getElementById(id==='wake'?'dailyWakeTime':'dailyBedtime');input.value=time;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));},{id,time});
+    if (!await page.$eval('#settingsSchedule', n=>n.open)) await page.click('#settingsSchedule > summary');
     await page.click('#dailyScheduleSave');assert.match(await page.$eval('#habitAnchorHelp',n=>n.textContent),/saved/i);
     assert.equal(await page.evaluate(id=>HABITS.find(h=>h.id===id).params.targetTime,id),time);
     await page.reload({waitUntil:'networkidle0'});

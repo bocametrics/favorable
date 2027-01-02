@@ -32,10 +32,20 @@ class WidgetSnapshotPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "publish", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "checkStartupEvidence", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "recordTrackerPresence", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "takeWidgetHabitLink", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "takeWidgetHabitLink", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getInstalledVersion", returnType: CAPPluginReturnPromise)
     ]
 
     private static let maximumSnapshotBytes = 64 * 1024
+
+    @objc func getInstalledVersion(_ call: CAPPluginCall) {
+        guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+              let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String else {
+            call.reject("Installed app version unavailable", "APP_VERSION_UNAVAILABLE")
+            return
+        }
+        call.resolve(["version": version, "build": build])
+    }
 
     @objc func checkStartupEvidence(_ call: CAPPluginCall) {
         let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: NativeStartupEvidence.appGroupIdentifier)

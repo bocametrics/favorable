@@ -17,6 +17,7 @@ async function test(name,fn){console.log('START',name);try{await fn();evidence.c
    const target=id==='wake'?'09:25':'23:35';
    if(encoding==='schedule-ui'){
     await b.$eval(id==='wake'?'#dailyWakeTime':'#dailyBedtime',(n,value)=>{n.value=value;for(const type of ['input','change'])n.dispatchEvent(new Event(type,{bubbles:true}));},target);
+    if (!await b.$eval('#settingsSchedule', n=>n.open)) await b.click('#settingsSchedule > summary');
     await b.click('#dailyScheduleSave');
     await b.waitForFunction(()=>document.getElementById('habitAnchorHelp').textContent==='Daily schedule saved.');
    }else await b.evaluate(({id})=>{const overrides=JSON.parse(localStorage.getItem(CUSTOM_HABITS_KEY)||'{}');overrides[id]={text:id==='wake'?'Wake at 9:25 AM':'In bed by 11:35 PM',note:'Keep shared time'};localStorage.setItem(CUSTOM_HABITS_KEY,JSON.stringify(overrides));},{id});

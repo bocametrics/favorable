@@ -8,6 +8,7 @@ const WidgetSnapshot = registerPlugin('WidgetSnapshot');
 window.WavelengthNative = {
   isNative,
   platform:Capacitor.getPlatform(),
+  getInstalledVersion: isNative && Capacitor.getPlatform() === 'ios' ? () => WidgetSnapshot.getInstalledVersion() : null,
   startupEvidence: isNative && Capacitor.getPlatform() === 'ios' ? {
     check: () => WidgetSnapshot.checkStartupEvidence(),
     recordTracker: () => WidgetSnapshot.recordTrackerPresence(),

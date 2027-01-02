@@ -123,6 +123,7 @@ const mode = process.argv[2] || 'all';
           assert.equal(off.countHidden,true);
           assert.deepEqual(off.requests,[]);
           await page.locator('#navSettings').click();
+    if (!await page.$eval('#starterWeatherSettings', n=>n.open)) await page.click('#starterWeatherSettings > summary');
           await page.evaluate(()=>document.querySelector('#starterWeatherToggle').scrollIntoView({block:'center'}));
           await page.locator('#starterWeatherToggle').click();
           await page.waitForFunction(()=>providerCalls.length===2 && !rhythmWeatherRefreshPromise && Number.isFinite(rhythmWeatherData?.weatherObservedAt));
