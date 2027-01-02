@@ -30,25 +30,23 @@ const SHOT_DIR = process.env.WAVELENGTH_SHOT_DIR || 'C:\\Temp';
         const button = document.getElementById(id);
         const rect = button.getBoundingClientRect();
         return {
-          label:button.getAttribute('aria-label'),
+          label:button.textContent.trim(),
           width:rect.width,
           height:rect.height,
-          hasIcon:!!button.querySelector('svg'),
         };
       };
       return {
         tabs:[...document.querySelectorAll('.cat-tab')].map(tab => tab.textContent),
         railPlus:!!document.querySelector('.manage-categories-btn'),
-        manage:control('manageBtn'),
-        categories:control('manageCategoriesBtn'),
+        manage:control('homeManageBtn'),
         count:document.getElementById('doneCount').textContent,
         width:{ document:document.documentElement.scrollWidth, viewport:innerWidth },
       };
     });
     assert.deepEqual(home.tabs, ['All','🌅 Morning','🏃 Movement','🧠 Mind','🥗 Fuel','🧼 Hygiene','🌙 Evening']);
     assert.equal(home.railPlus, false, 'category rail has no trailing plus');
-    assert.deepEqual(home.manage, { label:'Manage habits', width:44, height:44, hasIcon:true });
-    assert.deepEqual(home.categories, { label:'Manage categories', width:44, height:44, hasIcon:true });
+    assert.equal(home.manage.label, 'Manage');
+    assert.ok(home.manage.width >= 44 && home.manage.height >= 44);
     assert.match(home.count, /^\d+\/\d+$/, 'Home count uses compact completed/total formatting');
     assert.ok(home.width.document <= home.width.viewport, JSON.stringify(home.width));
     await page.screenshot({ path:path.join(SHOT_DIR, `wavelength-home-controls-${THEME}.png`), fullPage:false });
@@ -59,6 +57,7 @@ const SHOT_DIR = process.env.WAVELENGTH_SHOT_DIR || 'C:\\Temp';
     });
     assert.ok(originScroll > 0, 'Home has enough content to verify origin scroll restoration');
 
+    await page.click('#homeManageBtn');
     await page.click('#manageCategoriesBtn');
     await page.waitForFunction(() => !document.getElementById('categoriesView').hidden);
     const categories = await page.evaluate(() => ({
@@ -160,7 +159,7 @@ const SHOT_DIR = process.env.WAVELENGTH_SHOT_DIR || 'C:\\Temp';
     assert.equal(manageLayout.descriptionSize, '14px');
     assert.ok(manageLayout.rowGap >= 3, JSON.stringify(manageLayout));
     assert.equal(manageLayout.backLabel, 'Back');
-    assert.equal(manageLayout.optionsLabel, 'Category options');
+    assert.equal(manageLayout.optionsLabel, 'Routine options');
     assert.ok(manageLayout.width.document <= manageLayout.width.viewport, JSON.stringify(manageLayout.width));
 
     await page.click('#categoryOptionsBtn');
@@ -172,8 +171,8 @@ const SHOT_DIR = process.env.WAVELENGTH_SHOT_DIR || 'C:\\Temp';
       guidance:document.getElementById('categoryOptionsGuidance').textContent,
       text:document.getElementById('categoryOptionsSheet').textContent,
     }));
-    assert.equal(shippedOptions.edit, 'Edit category');
-    assert.equal(shippedOptions.removal, 'Archive category');
+    assert.equal(shippedOptions.edit, 'Edit routine');
+    assert.equal(shippedOptions.removal, 'Archive routine');
     assert.equal(shippedOptions.disabled, true);
     assert.match(shippedOptions.guidance, /^Move \d+ active habits first$/);
     assert.doesNotMatch(shippedOptions.text, /Pause|color/i);
@@ -191,7 +190,7 @@ const SHOT_DIR = process.env.WAVELENGTH_SHOT_DIR || 'C:\\Temp';
 
     await page.click('#categoryOptionsBtn');
     await page.waitForFunction(() => document.getElementById('categoryOptionsSheet').open);
-    assert.equal(await page.$eval('#categoryRemovalOption', button => button.textContent), 'Delete category');
+    assert.equal(await page.$eval('#categoryRemovalOption', button => button.textContent), 'Delete routine');
     assert.equal(await page.$eval('#categoryRemovalOption', button => button.disabled), false);
     await page.click('#categoryOptionsClose');
 
@@ -295,9 +294,9 @@ const SHOT_DIR = process.env.WAVELENGTH_SHOT_DIR || 'C:\\Temp';
       confirm:document.getElementById('categoryRemovalConfirm').textContent,
       red:document.getElementById('categoryRemovalConfirm').classList.contains('danger'),
     }));
-    assert.equal(removalDialog.heading, "Delete 'Rest & Restore'?");
-    assert.equal(removalDialog.message, 'This permanently removes the category. Your habits and history will not be deleted.');
-    assert.equal(removalDialog.confirm, 'Delete category');
+    assert.equal(removalDialog.heading, "Delete Rest & Restore?");
+    assert.equal(removalDialog.message, 'This permanently removes this empty routine.');
+    assert.equal(removalDialog.confirm, 'Delete routine');
     assert.equal(removalDialog.red, true);
     await page.click('#categoryRemovalConfirm');
     await page.waitForFunction(() => !document.getElementById('categoriesView').hidden);
@@ -374,7 +373,7 @@ const SHOT_DIR = process.env.WAVELENGTH_SHOT_DIR || 'C:\\Temp';
     await page.click('#categoryOptionsBtn');
     await page.waitForFunction(() => document.getElementById('categoryOptionsSheet').open);
     assert.equal(await page.$eval('#categoryRemovalOption', button => button.disabled), false);
-    assert.equal(await page.$eval('#categoryRemovalOption', button => button.textContent), 'Archive category');
+    assert.equal(await page.$eval('#categoryRemovalOption', button => button.textContent), 'Archive routine');
     await page.click('#categoryRemovalOption');
     await page.waitForFunction(() => document.getElementById('categoryRemovalDialog').open);
     const archiveDialog = await page.evaluate(() => ({
@@ -385,8 +384,8 @@ const SHOT_DIR = process.env.WAVELENGTH_SHOT_DIR || 'C:\\Temp';
     }));
     assert.deepEqual(archiveDialog, {
       heading:'Archive Hygiene?',
-      message:'This removes it from Home categories. You can restore it from Categories.',
-      confirm:'Archive category',
+      message:'This hides the routine on Home. You can restore it from Routines.',
+      confirm:'Archive routine',
       danger:false,
     });
     await page.click('#categoryRemovalConfirm');

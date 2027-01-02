@@ -113,7 +113,7 @@ const mode = process.argv[2] || 'all';
               stored:!!JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').done?.[dateKey(new Date())]?.beach,
               grouped:Boolean(node && (document.querySelector('.completed-divider')?.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING))};
           },control);
-          await page.focus('#manageBtn');
+          await page.focus('#homeManageBtn');
           let visited = false;
           for (let i = 0; i < 38; i++) {
             await page.keyboard.press('Tab');

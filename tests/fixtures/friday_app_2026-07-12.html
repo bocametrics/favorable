@@ -265,15 +265,23 @@ function readFavorableStorageMode() {
     color: var(--text);
   }
 
-  .date-display .label {
-    font-size: 0.7rem;
-    color: var(--text3);
+  .insights-week-label {
+    margin-top: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--text2);
     letter-spacing: 1px;
     text-transform: uppercase;
   }
 
   /* ── Greeting ── */
   .greeting {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
     margin-bottom: 28px;
   }
 
@@ -282,6 +290,26 @@ function readFavorableStorageMode() {
     font-weight: 500;
     margin-bottom: 0;
     color: var(--text);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .home-daily-total:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    color: var(--text2);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .home-daily-ring {
+    flex: 0 0 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: conic-gradient(var(--success-ring) var(--home-progress, 0%), var(--ring-track) 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
   }
 
   /* ── Streak Bar ── */
@@ -378,6 +406,7 @@ function readFavorableStorageMode() {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     margin-bottom: 14px;
   }
 
@@ -394,15 +423,8 @@ function readFavorableStorageMode() {
     align-items: baseline;
     flex-wrap: wrap;
     gap: 2px 6px;
-  }
-
-  .home-daily-total { display:inline-flex; gap:4px; white-space:nowrap; }
-  @media (max-width: 345px) {
-    .section-title-copy:has(#homeDailyScope:not([hidden])) {
-      flex-direction: column;
-      gap: 2px;
-    }
-    .section-title-copy:has(#homeDailyScope:not([hidden])) .section-title-separator { display: none; }
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .section-title-separator {
@@ -996,15 +1018,24 @@ function readFavorableStorageMode() {
     color: var(--text2);
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    margin-bottom: 12px;
+  }
+
+  .next-wave-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 8px;
+    margin-bottom: 6px;
   }
 
   .next-wave-card {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr);
     align-items: start;
-    gap: 14px;
+    gap: 10px 14px;
     padding: 18px;
+    container-type: inline-size;
     background: linear-gradient(135deg, var(--surface), var(--accent-faint));
     border: 1px solid var(--accent-border);
     border-radius: var(--radius);
@@ -1022,7 +1053,7 @@ function readFavorableStorageMode() {
     line-height: 1;
   }
 
-  .next-wave-body { min-width: 0; }
+  .next-wave-body { min-width: 0; overflow-wrap: anywhere; }
 
   .next-wave-eyebrow {
     color: var(--accent);
@@ -1087,8 +1118,9 @@ function readFavorableStorageMode() {
 
   .next-wave-action {
     min-height: 40px;
-    margin-top: 12px;
-    padding: 0 14px;
+    max-width: 100%;
+    padding: 4px 14px;
+    overflow-wrap: anywhere;
     border: 1px solid var(--accent-border-strong);
     border-radius: 20px;
     background: var(--accent-soft);
@@ -1102,14 +1134,18 @@ function readFavorableStorageMode() {
   .next-wave-action:hover { background: var(--accent-medium); }
   .next-wave-action[hidden] { display: none; }
   .next-wave-actions {
+    grid-column: 2;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 10px;
   }
+  .next-wave-actions:not(:has(.next-wave-action:not([hidden]))) { display: none; }
+  @container (max-width: 19rem) {
+    .next-wave-actions { grid-column: 1 / -1; }
+  }
   .next-wave-why {
     min-height: 44px;
-    margin-top: 10px;
     padding: 0 8px;
     border: 0;
     border-radius: 8px;
@@ -1134,7 +1170,8 @@ function readFavorableStorageMode() {
   .next-wave-why[aria-expanded="true"]::after { transform: translateY(1px) rotate(225deg); }
   .next-wave-why:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .next-wave-why-panel {
-    margin: 5px 0 0;
+    grid-column: 1 / -1;
+    margin: 0;
     padding: 8px 0 0;
     border-top: 1px solid var(--border2);
     color: var(--text2);
@@ -1142,17 +1179,19 @@ function readFavorableStorageMode() {
     line-height: 1.45;
     overflow-wrap: anywhere;
   }
+  .next-wave-why-panel a { color: inherit; text-decoration: underline; }
+  .next-wave-why-panel a span::after { content: '›'; margin-inline-start: .35em; }
   #nextWaveComplete:not([hidden]) + #nextWaveAction {
     border-color: var(--border2);
     background: transparent;
     color: var(--text2);
   }
   .next-up-completion {
+    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 10px;
-    margin-top: 8px;
     padding-top: 5px;
     border-top: 1px solid var(--border2);
     color: var(--text2);
@@ -1161,7 +1200,7 @@ function readFavorableStorageMode() {
   }
   .next-up-completion[hidden] { display: none; }
   .next-up-completion-status { flex: 1 1 100px; overflow-wrap:anywhere; }
-  #nextUpUndo { margin-top: 0; text-decoration: underline; }
+  #nextUpUndo { text-decoration: underline; }
   #nextUpUndo::after { content:none; }
   #nextWaveComplete { min-height: 44px; }
   html[data-theme="light"] :is(.next-wave-card, .next-wave-action) { border-color: var(--accent); }
@@ -1330,10 +1369,16 @@ function readFavorableStorageMode() {
   #settingsView .daily-schedule-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
   #settingsView .daily-schedule-field { grid-template-columns: minmax(0, 1fr); }
   #settingsView .daily-schedule-field input { box-sizing: border-box; }
+  #settingsView .daily-schedule-field input[aria-invalid="true"] { border-color: var(--rose); }
   #settingsView .settings-field { font-size: 0.875rem; line-height: 1.4; gap: 8px; }
   #settingsView .settings-field[for="firstNameInput"] { gap: var(--settings-control-gap); }
   #settingsView #habitAnchorHelp { margin: 0; }
   #settingsView #habitAnchorHelp:empty { display: none; }
+  .daily-schedule-actions { display: flex; align-items: center; gap: 8px; }
+  #dailyScheduleSave { flex: 1; }
+  #dailyScheduleSave:disabled { opacity: .48; cursor: default; }
+  #dailyScheduleDirty { color: var(--text2); font-size: .8125rem; }
+  #dailyScheduleLeaveDialog [data-schedule-action="save"] { grid-column: 1 / -1; }
 
   .native-notification-heading {
     display: flex;
@@ -1598,36 +1643,26 @@ function readFavorableStorageMode() {
   .home-habit-tools {
     display: flex;
     align-items: center;
-    gap: 4px;
+    flex-shrink: 0;
   }
 
-  .home-icon-control {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
+  .home-manage-control {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
     border: 0;
     border-radius: 12px;
     background: transparent;
-    color: var(--text2);
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
     cursor: pointer;
   }
 
-  .home-icon-control:hover,
-  .home-icon-control:focus-visible {
+  .home-manage-control:hover,
+  .home-manage-control:focus-visible {
     background: var(--surface-hover);
-    color: var(--accent);
-  }
-
-  .home-icon-control svg {
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
   }
 
   .management-back svg,
@@ -2132,6 +2167,17 @@ function readFavorableStorageMode() {
     font-weight: 400;
     line-height: 1.4;
   }
+
+  .category-editor-error {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--rose);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .category-editor-field + .category-editor-error:not(:empty) { margin-top: 6px; }
+  .category-editor-error:empty { position: absolute; }
 
   .category-editor-field input[aria-invalid="true"] { border-color: var(--rose); }
 
@@ -2843,7 +2889,6 @@ function readFavorableStorageMode() {
     body::-webkit-scrollbar { display: none; }
     header { margin-bottom: 24px; }
     .date-display .day { font-size: 0.96rem; }
-    .date-display .label { font-size: 0.62rem; }
     .greeting { margin-bottom: 22px; }
     .greeting h1 { font-size: 1.3rem; }
     .streak-bar { padding: 16px; gap: 13px; }
@@ -2902,7 +2947,6 @@ function readFavorableStorageMode() {
 
     /* Mobile-readable type scale */
     .date-display .day { font-size: 1rem; line-height: 1.25; }
-    .date-display .label { color: var(--text2); font-size: 0.75rem; font-weight: 500; line-height: 1.2; }
     .greeting h1 { font-size: 1.375rem; line-height: 1.25; }
     .greeting p { font-size: 0.875rem; line-height: 1.5; }
     .insights h3,
@@ -3181,6 +3225,14 @@ function readFavorableStorageMode() {
   #firstRunWelcome h1 { font-size:32px; margin:.35rem 0 .55rem; }
   .first-run-eyebrow { display:block; color:var(--accent); font-size:.75rem; font-weight:750; letter-spacing:.12em; margin-top:18px; }
   .first-run-helper { margin:0 0 18px; }
+  .first-run-welcome-progress { display:flex; gap:4px; margin-top:6px; }
+  .first-run-welcome-progress span { width:26px; height:4px; border-radius:4px; background:var(--border); }
+  .first-run-welcome-progress span:first-child { background:var(--accent); }
+  .first-run-extra { margin-block:12px; }
+  .first-run-extra .modal-btn, #onboardingDiscardDialog .modal-btn { min-height:44px; }
+  .first-run-extra-panel { margin-top:6px; padding:10px 12px; }
+  .first-run-extra-panel p, .first-run-extra-panel .modal-btn { margin-top:6px; }
+  .first-run-example-buttons { display:flex; flex-wrap:wrap; gap:6px; }
   .first-run-rows { display:grid; gap:8px; }
   .first-run-row { display:flex; align-items:center; gap:12px; width:100%; text-align:left; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
   .first-run-row[aria-pressed="true"] { border-color:var(--accent); }
@@ -3209,7 +3261,11 @@ function readFavorableStorageMode() {
   .first-run-clock svg { position:absolute; right:11px; width:19px; height:19px; color:var(--text2); pointer-events:none; }
   .first-run-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; }
   .first-run-toolbar button { min-height:44px; }
+  .first-run-fields [aria-invalid="true"] { border-color:var(--rose); }
+  .first-run-field-error { color:color-mix(in srgb, var(--rose) 80%, var(--text)); margin:0; }
+  .first-run-review-status { color:var(--text2); margin:0; }
   #onboardingError { margin:0; }
+  #onboardingError:empty { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
   #starterWeatherOffer { margin:10px 0; padding:12px; border:1px solid var(--border); border-radius:12px; }
   #starterWeatherOffer p { color:var(--text2); margin-bottom:8px; }
   #starterReplayDialog[open] { display:grid; grid-template-rows:minmax(0,1fr) auto; max-height:calc(100dvh - max(20px, env(safe-area-inset-top)) - max(20px, env(safe-area-inset-bottom))); }
@@ -3232,7 +3288,7 @@ function readFavorableStorageMode() {
     <div id="onboardingScreen"></div>
   </div>
   <div class="first-run-actions" id="onboardingActions">
-    <p id="onboardingError" role="alert" hidden></p>
+    <p id="onboardingError" role="alert" aria-atomic="true"></p>
     <div id="onboardingControls" style="display:grid;gap:6px"></div>
   </div>
 </main>
@@ -3252,7 +3308,6 @@ function readFavorableStorageMode() {
     </div>
     <div class="date-display">
       <div class="day" id="dateDay"></div>
-      <div class="label" id="dateLabel"></div>
     </div>
   </header>
 
@@ -3260,48 +3315,51 @@ function readFavorableStorageMode() {
     <!-- Greeting -->
     <div class="greeting">
       <h1 id="greeting">Good morning, Friend ☀️</h1>
+      <div class="home-daily-total" id="homeDailyTotal" role="group" tabindex="-1" aria-label="All today" hidden>
+        <span class="home-daily-ring" aria-hidden="true"></span>
+        <span aria-hidden="true"><span id="homeDailyScope">All today</span> · <span id="doneCount"></span></span>
+      </div>
     </div>
 
     <!-- Next Up -->
     <section class="insights" aria-labelledby="nextWaveHeading">
-      <h3 id="nextWaveHeading">🧭 Next Up</h3>
+      <div class="next-wave-heading">
+        <h3 id="nextWaveHeading">🧭 Next Up</h3>
+        <button type="button" class="next-wave-why" id="nextUpWhyButton" aria-expanded="false" aria-controls="nextUpWhyPanel" hidden>Why now?</button>
+      </div>
       <div class="next-wave-card" id="nextWaveCard" aria-live="polite" tabindex="-1">
         <div class="next-wave-icon" id="nextWaveIcon" aria-hidden="true">🧭</div>
         <div class="next-wave-body">
           <div class="next-wave-eyebrow" id="nextWaveEyebrow">Finding your next step</div>
           <div class="next-wave-title-row"><span class="next-wave-title" id="nextWaveTitle">Looking at today’s open habits…</span><span class="next-wave-target" id="nextWaveTarget" hidden></span></div>
           <div class="next-wave-detail" id="nextWaveDetail">Conditions stay in the background until they can help.</div>
-          <div class="next-wave-actions">
-            <button type="button" class="next-wave-action" id="nextWaveComplete" hidden>Mark done</button>
-            <button type="button" class="next-wave-action" id="nextWaveAction" hidden>View habit</button>
-            <button type="button" class="next-wave-why" id="nextUpWhyButton" aria-expanded="false" aria-controls="nextUpWhyPanel" hidden>Why now?</button>
-          </div>
-          <p class="next-wave-why-panel" id="nextUpWhyPanel" hidden><span id="nextUpWhyText"></span><br><a id="nextUpWhyEdit" href="#habitEditorView" style="color:inherit;text-decoration:underline">Edit habit</a></p>
-          <div class="next-up-completion" id="nextUpCompletion" hidden>
-            <span class="next-up-completion-status" id="nextUpCompletionStatus" role="status"></span>
-            <button class="next-wave-why" id="nextUpUndo" type="button" hidden>Undo</button>
-          </div>
+          <div class="next-wave-detail" id="nextUpMeasuredProgress" hidden></div>
+        </div>
+        <div class="next-wave-actions">
+          <button type="button" class="next-wave-action" id="nextWaveComplete" hidden>Mark done</button>
+          <button type="button" class="next-wave-action" id="nextWaveAction" hidden>View habit</button>
+        </div>
+        <p class="next-wave-why-panel" id="nextUpWhyPanel" hidden><span id="nextUpWhyText"></span><br><a id="nextUpWhyEdit" href="#habitEditorView">Edit habit<span aria-hidden="true"></span></a></p>
+        <div class="next-up-completion" id="nextUpCompletion" hidden>
+          <span class="next-up-completion-status" id="nextUpCompletionStatus" role="status"></span>
+          <button class="next-wave-why" id="nextUpUndo" type="button" hidden>Undo</button>
         </div>
       </div>
     </section>
 
     <!-- Category Tabs -->
     <div class="category-nav">
-      <div class="category-tabs" id="categoryTabRail" aria-label="Habit categories"></div>
+      <div class="category-tabs" id="categoryTabRail" role="group" aria-label="Filter today’s habits by routine"></div>
     </div>
 
     <!-- Habits -->
     <div class="section-title">
       <div class="section-title-copy">
-        <h2>Today's habits</h2>
-        <span class="section-title-separator" aria-hidden="true">·</span>
-        <span class="count home-daily-total" id="homeDailyTotal" role="group" aria-label="All today: 0 of 0 habits complete">
-          <span id="homeDailyScope" aria-hidden="true" hidden>All today</span><span id="doneCount" aria-hidden="true">0/0</span>
-        </span>
+        <h2 id="homeHabitsHeading" tabindex="-1">Today's habits</h2>
+        <span class="count" id="homeScopedProgress" role="group" hidden><span class="section-title-separator" aria-hidden="true">·</span> <span id="homeScopedCount" aria-hidden="true"></span></span>
       </div>
       <div class="home-habit-tools">
-        <button class="home-icon-control" id="manageBtn" type="button" aria-label="Manage habits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1.4 1.4L7.8 5M4 12l1.4 1.4L7.8 11M4 18l1.4 1.4L7.8 17"/></svg></button>
-        <button class="home-icon-control" id="manageCategoriesBtn" type="button" aria-label="Manage categories"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+        <button class="home-manage-control" id="homeManageBtn" type="button" aria-haspopup="dialog" aria-controls="homeManageDialog">Manage</button>
       </div>
     </div>
 
@@ -3309,7 +3367,7 @@ function readFavorableStorageMode() {
 
     <!-- Reset -->
     <div class="reset-area">
-      <button class="reset-btn" id="resetBtn">↻ Reset today</button>
+      <button class="reset-btn" id="resetBtn" type="button" hidden aria-haspopup="dialog">↻ Reset today</button>
     </div>
   </main>
 
@@ -3317,6 +3375,7 @@ function readFavorableStorageMode() {
     <div class="insights-intro">
       <h1 id="insightsHeading">Insights</h1>
       <p>See how your rhythm holds through changing days.</p>
+      <div class="insights-week-label" id="dateLabel"></div>
     </div>
 
     <!-- Streak and today's completion -->
@@ -3419,10 +3478,13 @@ function readFavorableStorageMode() {
       <h2 id="habitAnchorsHeading">Daily schedule</h2>
       <p>Your scheduled wake time and bedtime guide suggestions. These times do not create notifications.</p>
       <div class="daily-schedule-fields">
-        <label class="settings-field daily-schedule-field" for="dailyWakeTime">Wake time<input id="dailyWakeTime" type="time" required aria-describedby="habitAnchorHelp"></label>
-        <label class="settings-field daily-schedule-field" for="dailyBedtime">Bedtime<input id="dailyBedtime" type="time" required aria-describedby="habitAnchorHelp"></label>
+        <label class="settings-field daily-schedule-field" for="dailyWakeTime">Wake time<input id="dailyWakeTime" type="time" min="03:00" max="12:00" required aria-describedby="habitAnchorHelp"></label>
+        <label class="settings-field daily-schedule-field" for="dailyBedtime">Bedtime<input id="dailyBedtime" type="time" min="18:00" max="23:59" required aria-describedby="habitAnchorHelp"></label>
         <p id="habitAnchorHelp" class="eh-helper" role="status" aria-live="polite"></p>
-        <button type="button" class="modal-btn" id="dailyScheduleSave">Save daily schedule</button>
+        <div class="daily-schedule-actions">
+          <button type="button" class="modal-btn" id="dailyScheduleSave" disabled>Save daily schedule</button>
+          <span id="dailyScheduleDirty" role="status" hidden>Unsaved changes</span>
+        </div>
       </div>
     </section>
 
@@ -3468,13 +3530,14 @@ function readFavorableStorageMode() {
   <section class="management-view" id="categoriesView" aria-labelledby="categoriesHeading" hidden inert>
     <div class="management-header">
       <button class="management-back" id="categoriesBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-      <h1 id="categoriesHeading">Categories</h1>
+      <h1 id="categoriesHeading">Routines</h1>
       <span aria-hidden="true"></span>
     </div>
+    <p class="eh-helper">Group habits you like to see together. Each habit keeps its own schedule.</p>
     <div class="category-list" id="categoriesList"></div>
-    <button class="start-category-btn" id="newCategoryBtn" type="button">+ Add a Category</button>
+    <button class="start-category-btn" id="newCategoryBtn" type="button">Add a routine</button>
     <section class="archived-categories-group" id="archivedCategoriesGroup" aria-labelledby="archivedCategoriesHeading" hidden>
-      <h2 class="archived-categories-heading" id="archivedCategoriesHeading">Archived · <span id="archivedCategoriesCount">0</span></h2>
+      <h2 class="archived-categories-heading" id="archivedCategoriesHeading">Archived routines · <span id="archivedCategoriesCount">0</span></h2>
       <div class="archived-category-list" id="archivedCategoriesList"></div>
       <template id="archivedCategoryRowTemplate"><div class="archived-category-row category-row"><span class="category-row-icon"></span><span class="category-row-name"></span><button class="restore-category-btn" type="button">Restore</button></div></template>
     </section>
@@ -3483,8 +3546,8 @@ function readFavorableStorageMode() {
   <section class="management-view" id="manageCategoryView" aria-labelledby="manageCategoryHeading" hidden inert>
     <div class="management-header">
       <button class="management-back" id="manageCategoryBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-      <h1 id="manageCategoryHeading">Manage Habits</h1>
-      <button class="category-options-btn" id="categoryOptionsBtn" type="button" aria-label="Category options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.75" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.75" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.75" fill="currentColor" stroke="none"/></svg></button>
+      <h1 id="manageCategoryHeading">Manage habits</h1>
+      <button class="category-options-btn" id="categoryOptionsBtn" type="button" aria-label="Routine options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.75" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.75" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.75" fill="currentColor" stroke="none"/></svg></button>
     </div>
     <div class="manage-habit-list" id="manageCategoryList"></div>
     <div class="habit-lifecycle-actions" id="manageHabitLifecycleActions"></div>
@@ -3518,7 +3581,7 @@ function readFavorableStorageMode() {
     <p id="libraryFilter"></p>
     <div id="libraryHabitsList" aria-labelledby="browseHabitsHeading"></div>
     <div id="librarySelection" hidden>
-      <label id="libraryDestinationField" hidden>Category to add to
+      <label id="libraryDestinationField" hidden>Routine
         <select id="libraryHabitDestination"></select>
       </label>
       <button class="modal-btn primary library-confirm" id="confirmLibraryHabit" type="button">Add habit</button>
@@ -3539,25 +3602,29 @@ function readFavorableStorageMode() {
   <section class="management-view" id="categoryEditorView" aria-labelledby="categoryEditorHeading" hidden inert>
     <div class="management-header">
       <button class="management-back" id="categoryEditorBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-      <h1 id="categoryEditorHeading">New Category</h1>
+      <h1 id="categoryEditorHeading">New routine</h1>
       <span aria-hidden="true"></span>
     </div>
     <div class="category-editor-card">
-      <label class="category-editor-field" for="categoryNameInput">
-        <span>Category name</span>
-        <input id="categoryNameInput" type="text" maxlength="24" autocomplete="off" placeholder="e.g. Recovery">
-      </label>
-      <h2 class="category-icon-heading" id="categoryIconHeading">Category icon</h2>
+      <div>
+        <label class="category-editor-field" for="categoryNameInput">
+          <span>Routine name</span>
+          <input id="categoryNameInput" type="text" maxlength="24" autocomplete="off" aria-describedby="categoryNameError" placeholder="e.g. Recovery">
+        </label>
+        <p class="category-editor-error" id="categoryNameError" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <h2 class="category-icon-heading" id="categoryIconHeading">Routine icon</h2>
       <div class="category-icon-choices" id="categoryIconChoices" role="radiogroup" aria-labelledby="categoryIconHeading"></div>
       <div class="category-emoji-field">
         <label class="category-editor-field" for="categoryEmojiInput">
           <span>Choose another emoji</span>
-          <input id="categoryEmojiInput" type="text" maxlength="32" autocomplete="off" aria-describedby="categoryEmojiHelp" aria-invalid="false" placeholder="Use emoji keyboard">
+          <input id="categoryEmojiInput" type="text" maxlength="32" autocomplete="off" aria-describedby="categoryEmojiHelp categoryEmojiError" aria-invalid="false" placeholder="Use emoji keyboard">
         </label>
         <span class="category-emoji-preview" id="categoryEmojiPreview" aria-hidden="true">⭐</span>
         <p class="category-emoji-help" id="categoryEmojiHelp">Use your emoji keyboard to enter one emoji, or choose a quick pick above.</p>
+        <p class="category-editor-error" id="categoryEmojiError" aria-live="polite" aria-atomic="true"></p>
       </div>
-      <button class="category-editor-primary" id="categoryEditorSave" type="button" disabled>Add Category</button>
+      <button class="category-editor-primary" id="categoryEditorSave" type="button" disabled>Add routine</button>
     </div>
   </section>
 </div>
@@ -3605,12 +3672,21 @@ function readFavorableStorageMode() {
   </div>
 </dialog>
 
+<dialog class="management-dialog" id="homeManageDialog" aria-labelledby="homeManageHeading">
+  <div class="category-options-content">
+    <h2 id="homeManageHeading">Manage</h2>
+    <button class="category-option" id="manageBtn" type="button" autofocus>Manage habits</button>
+    <button class="category-option" id="manageCategoriesBtn" type="button">Manage routines</button>
+    <button class="category-option" id="homeManageCancel" type="button">Cancel</button>
+  </div>
+</dialog>
+
 <dialog class="management-dialog category-options-sheet" id="categoryOptionsSheet" aria-labelledby="categoryOptionsHeading">
   <div class="category-options-content">
-    <h2 id="categoryOptionsHeading">Category options</h2>
-    <button class="category-option" id="editCategoryOption" type="button">Edit category</button>
+    <h2 id="categoryOptionsHeading">Routine options</h2>
+    <button class="category-option" id="editCategoryOption" type="button">Edit routine</button>
     <div class="category-option-guidance-group">
-      <button class="category-option" id="categoryRemovalOption" type="button" aria-describedby="categoryOptionsGuidance">Archive category</button>
+      <button class="category-option" id="categoryRemovalOption" type="button" aria-describedby="categoryOptionsGuidance">Archive routine</button>
       <p class="category-options-guidance" id="categoryOptionsGuidance"></p>
     </div>
     <button class="category-option" id="categoryOptionsClose" type="button">Cancel</button>
@@ -3619,10 +3695,10 @@ function readFavorableStorageMode() {
 
 <dialog class="management-dialog" id="categoryRemovalDialog" aria-labelledby="categoryRemovalHeading">
   <div class="category-removal-content">
-    <h2 id="categoryRemovalHeading">Remove category?</h2>
+    <h2 id="categoryRemovalHeading">Remove routine?</h2>
     <p class="category-removal-message" id="categoryRemovalMessage"></p>
     <div class="category-removal-actions">
-      <button class="category-option category-removal-confirm" id="categoryRemovalConfirm" type="button">Archive category</button>
+      <button class="category-option category-removal-confirm" id="categoryRemovalConfirm" type="button">Archive routine</button>
       <button class="category-option" id="categoryRemovalCancel" type="button">Cancel</button>
     </div>
   </div>
@@ -3635,6 +3711,31 @@ function readFavorableStorageMode() {
     <div class="habit-lifecycle-dialog-actions">
       <button class="category-option" id="habitDiscardKeep" type="button" autofocus>Keep editing</button>
       <button class="category-option category-removal-confirm danger" id="habitDiscardConfirm" type="button">Discard changes</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="management-dialog" id="resetTodayDialog" aria-labelledby="resetTodayHeading" aria-describedby="resetTodayDate resetTodayMessage">
+  <div class="habit-lifecycle-dialog-content">
+    <h2 id="resetTodayHeading">Reset today for all habits?</h2>
+    <p id="resetTodayDate"></p>
+    <p class="habit-lifecycle-dialog-message" id="resetTodayMessage">Clear today’s checkoffs, measured progress and related Insights across all routines, including archived habits? Your habits and earlier days will stay. This can’t be undone.</p>
+    <p id="resetTodayError" role="alert"></p>
+    <div class="habit-lifecycle-dialog-actions">
+      <button class="category-option" id="resetTodayCancel" type="button" autofocus>Cancel</button>
+      <button class="category-option category-removal-confirm danger" id="resetTodayConfirm" type="button">Reset all of today</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="management-dialog" id="dailyScheduleLeaveDialog" aria-labelledby="dailyScheduleLeaveHeading" aria-describedby="dailyScheduleLeaveMessage">
+  <div class="habit-lifecycle-dialog-content">
+    <h2 id="dailyScheduleLeaveHeading">Unsaved daily schedule</h2>
+    <p class="habit-lifecycle-dialog-message" id="dailyScheduleLeaveMessage">Save your wake time and bedtime before continuing?</p>
+    <div class="habit-lifecycle-dialog-actions">
+      <button class="category-option" type="button" data-schedule-action="keep" autofocus>Keep editing</button>
+      <button class="category-option danger" type="button" data-schedule-action="discard">Discard changes</button>
+      <button class="category-option category-removal-confirm" type="button" data-schedule-action="save">Save changes</button>
     </div>
   </div>
 </dialog>
@@ -3652,14 +3753,14 @@ function readFavorableStorageMode() {
 
 <dialog class="management-dialog" id="restoreHabitCategoryDialog" aria-labelledby="restoreHabitCategoryHeading">
   <div class="habit-lifecycle-dialog-content">
-    <h2 id="restoreHabitCategoryHeading">Choose a category</h2>
-    <p class="habit-lifecycle-dialog-message">The habit’s previous category is archived. Choose an active category to add it.</p>
+    <h2 id="restoreHabitCategoryHeading">Choose a routine</h2>
+    <p class="habit-lifecycle-dialog-message">The habit’s previous routine is archived. Choose an active routine to restore it.</p>
     <label class="restore-category-field" for="restoreHabitCategoryInput">
-      <span>Category</span>
+      <span>Routine</span>
       <select id="restoreHabitCategoryInput"></select>
     </label>
     <div class="habit-lifecycle-dialog-actions">
-      <button class="category-option" id="restoreHabitCategoryConfirm" type="button">Add habit</button>
+      <button class="category-option" id="restoreHabitCategoryConfirm" type="button">Restore habit</button>
       <button class="category-option" id="restoreHabitCategoryCancel" type="button">Cancel</button>
     </div>
   </div>
@@ -5081,7 +5182,12 @@ function saveCustomHabits(overrides) {
   }
 }
 
+let trackingOverridesRead = null;
+
 function reloadHabits(now = new Date()) {
+  trackingOverridesRead = null;
+  try { trackingOverridesRead = {raw:localStorage.getItem(CUSTOM_HABITS_KEY)}; }
+  catch { /* A failed read cannot authorize a later progress write. */ }
   const overrides = loadCustomHabits();
   const categoryIds = categoryState.definitions.map(category => category.id);
   habitCatalogState = loadHabitCatalogState(DEFAULT_HABITS, categoryIds, dateKey(now));
@@ -7763,19 +7869,37 @@ function renderNextUpExplanation(suggestion) {
   const panel = document.getElementById('nextUpWhyPanel');
   const why = nextUpExplanation.get(suggestion);
   const available = Boolean(suggestion.habitId && why);
-  const expanded = available && button.dataset.habitId === suggestion.habitId && button.getAttribute('aria-expanded') === 'true';
+  const expanded = available && button.dataset.habitId === suggestion.habitId &&
+    button.dataset.reason === suggestion.reason && button.getAttribute('aria-expanded') === 'true';
   if (!available && (document.activeElement === button || panel.contains(document.activeElement))) {
     document.getElementById('nextWaveCard').focus({ preventScroll:true });
   } else if (!expanded && panel.contains(document.activeElement)) {
     button.focus({ preventScroll:true });
   }
   button.dataset.habitId = available ? suggestion.habitId : '';
+  button.dataset.reason = available ? suggestion.reason : '';
   button.hidden = !available;
   button.setAttribute('aria-expanded', String(expanded));
   panel.hidden = !expanded;
   const text = available ? why : '';
   const explanation = document.getElementById('nextUpWhyText');
   if (explanation.textContent !== text) explanation.textContent = text;
+}
+
+function getNextUpMeasurement(suggestion, now) {
+  if (!suggestion.action) return null;
+  const habit = HABITS.find(item => item.id === suggestion.habitId);
+  const measurement = normalizeMeasurementConfig(habit);
+  if (measurement.type === 'check') return null;
+  const day = dateKey(now);
+  const progress = getHabitProgress(state.done?.[day], state.progress?.[day], habit);
+  if (progress === null) return null;
+  const format = value => String(Number(value.toFixed(2)));
+  const goal = `${format(measurement.target)}${measurement.unit ? ` ${measurement.unit}` : ''}`;
+  const logged = `${format(progress)} of ${goal}`;
+  // Keep the recommendation detail intact, especially when it contains a deadline or warning.
+  const alreadyShown = suggestion.detail.includes(logged) || suggestion.detail.includes(`${format(progress)} / ${goal}`);
+  return { goal, copy:alreadyShown ? '' : `${logged} logged.` };
 }
 
 function renderNextWave(now = new Date()) {
@@ -7795,9 +7919,13 @@ function renderNextWave(now = new Date()) {
   icon.textContent = suggestion.icon;
   eyebrow.textContent = suggestion.eyebrow;
   title.textContent = suggestion.title;
+  const measurement = getNextUpMeasurement(suggestion, now);
   target.textContent = suggestion.targetLabel || '';
-  target.hidden = !suggestion.targetLabel;
+  target.hidden = !target.textContent || target.textContent === measurement?.goal;
   detail.textContent = suggestion.detail;
+  const progress = document.getElementById('nextUpMeasuredProgress');
+  progress.textContent = measurement?.copy || '';
+  progress.hidden = !measurement?.copy;
   action.hidden = !suggestion.action;
   action.textContent = suggestion.action || '';
   action.dataset.habitId = suggestion.habitId || '';
@@ -7807,16 +7935,17 @@ function renderNextWave(now = new Date()) {
   const homeVisible = !home.hidden;
   trackNextUpDisplay(now, selection, suggestion, title, action, home);
   const exposure = getInsightExposureSnapshot(suggestion, HABITS);
-  if (!renderingCommittedHabitEditorSnapshot && homeVisible && rhythmWeatherReadyGeneration === rhythmWeatherGeneration &&
-      recordInsightSuggestion(insightHistory, suggestion, rhythmWeatherData, now, exposure)) {
-    saveInsightHistory(now);
+  if (!renderingCommittedHabitEditorSnapshot && !renderingCommittedProgress && homeVisible && exposure &&
+      rhythmWeatherReadyGeneration === rhythmWeatherGeneration &&
+      saveCurrentInsightChange(now, history => recordInsightSuggestion(history, suggestion, rhythmWeatherData, now, exposure))) {
     renderAdaptiveInsights(now);
   }
-  publishWidgetSnapshot(now, suggestion);
+  if (window.WavelengthNative?.isNative && getCurrentTrackingWriteBase()) publishWidgetSnapshot(now, suggestion);
   scheduleNextWaveContextRefresh(now);
 }
 
 let nextUpUndo = null;
+let nextUpEditorOpener = null;
 let nextUpPressedHabitId = null;
 let nextUpSpaceHabitId = null;
 let nextUpStorageConflict = false;
@@ -7912,8 +8041,14 @@ function focusNextWaveHabit() {
   const habitId = document.getElementById('nextWaveAction')?.dataset.habitId;
   const habit = HABITS.find(item => item.id === habitId);
   if (!habit) return;
+  const suggestion = getNextWaveSuggestion(HABITS, state.done, state.progress, now, rhythmWeatherData,
+    recentCompletionCue, getPreferenceWindowsMap(HABITS), recentNextWaveProgressCue, createNextUpSelection(now));
+  if (suggestion.habitId !== habitId || !suggestion.action) {
+    renderNextWave(now);
+    return;
+  }
   nextWaveFocusCue = { habitId, dateKey:dateKey(now), focusedAt:now.getTime() };
-  if (markInsightViewed(insightHistory, habitId, now)) saveInsightHistory(now);
+  saveCurrentInsightChange(now, history => markInsightViewed(history, habitId, now));
   setActiveView('home', false);
   currentCat = habit.cat;
   document.querySelectorAll('.cat-tab').forEach(tab => {
@@ -7924,6 +8059,9 @@ function focusNextWaveHabit() {
   requestAnimationFrame(() => {
     const target = [...document.querySelectorAll('.habit[data-id]')].find(element => element.dataset.id === habitId);
     if (!target) return;
+    const focusTarget = target.querySelector('.habit-toggle') || target;
+    if (focusTarget === target) target.tabIndex = -1;
+    focusTarget.focus({ preventScroll:true });
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({ behavior:reduceMotion ? 'auto' : 'smooth', block:'center' });
     target.classList.add('next-wave-focus');
@@ -9262,11 +9400,19 @@ function getActiveHabitsForStateValidation() {
   );
 }
 
-function loadState(activeHabits) {
+function loadState(activeHabits, initialize = false) {
   const habits = activeHabits || getActiveHabitsForStateValidation();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return normalizeStoredState(JSON.parse(raw), habits, false);
+    const next = normalizeStoredState(raw === null ? {} : JSON.parse(raw), habits, false);
+    // Only bootstrap/normalize the document we actually read. Ordinary views
+    // derive their display values and never persist tracking state.
+    if (initialize && raw !== JSON.stringify(next)) {
+      try {
+        if (localStorage.getItem(IMPORT_JOURNAL_KEY) === null && localStorage.getItem(STORAGE_KEY) === raw) saveState(next);
+      } catch { /* The loaded view is usable even if initialization cannot write. */ }
+    }
+    return next;
   } catch(e) {}
   return normalizeStoredState({}, habits, false);
 }
@@ -9335,11 +9481,29 @@ function loadInsightHistory(activeHabits, storedState = state) {
   }
 }
 
-function saveInsightHistory(now = new Date()) {
-  pruneInsightHistory(insightHistory, now, 400);
-  insightHistory = normalizeInsightHistory(insightHistory, ALL_HABITS.length ? ALL_HABITS : DEFAULT_HABITS, false);
-  normalizeInsightHistoryAgainstState(insightHistory, state, false);
-  localStorage.setItem(INSIGHT_STORAGE_KEY, JSON.stringify(insightHistory));
+function saveInsightHistory(now = new Date(), candidate = insightHistory, writeBase = null) {
+  pruneInsightHistory(candidate, now, 400);
+  const next = normalizeInsightHistory(candidate, ALL_HABITS.length ? ALL_HABITS : DEFAULT_HABITS, false);
+  normalizeInsightHistoryAgainstState(next, state, false);
+  const bytes = JSON.stringify(next);
+  if (writeBase) {
+    // Recheck both exact documents just before the one-key evidence write.
+    // This is an optimistic check, not a cross-tab lock.
+    if (bytes === writeBase.get(INSIGHT_STORAGE_KEY) || localStorage.getItem(IMPORT_JOURNAL_KEY) !== null ||
+        [...writeBase].some(([key, raw]) => localStorage.getItem(key) !== raw)) return false;
+  }
+  localStorage.setItem(INSIGHT_STORAGE_KEY, bytes);
+  insightHistory = next;
+  return true;
+}
+
+function saveCurrentInsightChange(now, change) {
+  const writeBase = getCurrentTrackingWriteBase();
+  if (!writeBase) return false;
+  try {
+    const candidate = JSON.parse(JSON.stringify(insightHistory));
+    return change(candidate) && saveInsightHistory(now, candidate, writeBase);
+  } catch { return false; }
 }
 
 let conditionStatusTimer = null;
@@ -9606,14 +9770,16 @@ function setupNativeNotifications() {
   });
 
   native.notifications.addActionListener(() => {
-    setActiveView('home', false);
-    renderNextWave(new Date());
+    requestDailyScheduleDeparture(() => {
+      setActiveView('home', false);
+      renderNextWave(new Date());
+    });
   });
   syncNativeNotifications().catch(() => setNativeNotificationStatus('Unable to schedule reminders'));
 }
 
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+function saveState(next = state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   queueNativeNotificationSync();
 }
 
@@ -9745,6 +9911,8 @@ let habitEditorDirty = false;
 let editingCategoryId = null;
 let categoryEditorOrigin = 'categories';
 let categoryEditorDirty = false;
+let categoryEditorStart = null;
+let categoryNameInteracted = false;
 let selectedCategoryIconKey = 'star';
 let selectedCategoryEmoji = '';
 const MANAGEMENT_HISTORY_KEY = 'wavelengthManagementRoute';
@@ -9759,12 +9927,14 @@ const managementSessionId = (() => {
 })();
 let managementFlowSequence = 0;
 let managementFlowId = null;
+let homeManageReturn = null;
 let committedHabitEditorReturn = null;
 let habitEditorHistoryTarget = null;
 // Current-flow navigation ancestry, never committed-return authorization.
 const habitEditorHistoryTargets = new Map();
 
 function beginManagementFlow() {
+  homeManageReturn = null;
   committedHabitEditorReturn = null;
   habitEditorHistoryTarget = null;
   habitEditorHistoryTargets.clear();
@@ -9777,7 +9947,7 @@ function getCategoryDefinition(categoryId) {
 }
 
 function getCategoryDisplayName(categoryId) {
-  return categoryId === 'all' ? 'All' : (getCategoryDefinition(categoryId)?.name || 'Category');
+  return categoryId === 'all' ? 'All' : (getCategoryDefinition(categoryId)?.name || 'Routine');
 }
 
 // Move only the horizontal category strip; habit focus owns page scrolling.
@@ -9838,6 +10008,7 @@ function getManagementRoute(viewId) {
     habitId:editingHabitId,
     habitEditorMode,
     habitEditorOrigin,
+    ...(viewId === 'habitEditorView' && nextUpEditorOpener ? { fromNextUp:true } : {}),
     archivedHabitScope,
     archivedHabitOrigin,
     categoryEditorId:editingCategoryId,
@@ -9888,8 +10059,12 @@ function showManagementView(viewId, pushHistory = true) {
 }
 
 function closeManagementFlow(fromHistory = false) {
+  const returningToHomeManage = document.documentElement.dataset.managementOpen === 'true' &&
+    currentActiveView === 'home' && homeManageReturn?.flowId === managementFlowId;
   committedHabitEditorReturn = null;
   habitEditorHistoryTarget = null;
+  const nextUpReturn = document.getElementById('habitEditorView').hidden ? null : nextUpEditorOpener;
+  nextUpEditorOpener = null;
   const leavingAddHabit = !document.getElementById('addHabitView').hidden ||
     (!document.getElementById('habitEditorView').hidden && habitEditorOrigin === 'library');
   const leavingArchivedHabits = !document.getElementById('archivedHabitsView').hidden;
@@ -9917,7 +10092,56 @@ function closeManagementFlow(fromHistory = false) {
   if (leavingArchivedHabits && archivedExitOrigin === 'home') {
     focusArchivedHabitsLaunch(archivedExitOrigin, archivedExitScope);
   }
+  if (returningToHomeManage) {
+    document.getElementById('categoryTabRail').scrollTo({ left:homeManageReturn.railScroll, behavior:'instant' });
+    window.scrollTo({ top:viewScrollPositions.home, behavior:'instant' });
+    document.getElementById('homeManageBtn').focus({ preventScroll:true });
+  }
   if (!fromHistory && history.state?.[MANAGEMENT_HISTORY_KEY]) history.back();
+  if (nextUpReturn && currentActiveView === 'home') {
+    const button = document.getElementById('nextUpWhyButton');
+    const focus = button.hidden ? document.getElementById('nextWaveCard')
+      : button.dataset.habitId === nextUpReturn && button.getAttribute('aria-expanded') === 'true'
+        ? document.getElementById('nextUpWhyEdit') : button;
+    focus.focus({ preventScroll:true });
+    requestAnimationFrame(() => {
+      if (document.activeElement !== focus) return;
+      window.scrollTo({ top:viewScrollPositions.home, behavior:'auto' });
+      focus.scrollIntoView({ block:'nearest', behavior:'instant' });
+    });
+    return true;
+  }
+  return returningToHomeManage;
+}
+
+function setupHomeManage() {
+  const dialog = document.getElementById('homeManageDialog');
+  const trigger = document.getElementById('homeManageBtn');
+  const rail = document.getElementById('categoryTabRail');
+  trigger.addEventListener('click', () => {
+    if (dialog.open) return;
+    trigger.focus({ preventScroll:true });
+    dialog.showModal();
+  });
+  document.getElementById('homeManageCancel').addEventListener('click', () => dialog.close());
+  let backdropPress = false;
+  dialog.addEventListener('pointerdown', event => { backdropPress = event.target === dialog; });
+  dialog.addEventListener('click', event => {
+    if (backdropPress && event.target === dialog) dialog.close();
+    backdropPress = false;
+  });
+  const launch = (openPage, backId) => {
+    if (!dialog.open) return;
+    const railScroll = rail.scrollLeft;
+    dialog.close();
+    openPage();
+    homeManageReturn = { flowId:managementFlowId, railScroll };
+    document.getElementById(backId).focus({ preventScroll:true });
+  };
+  document.getElementById('manageBtn').addEventListener('click', () =>
+    launch(() => openManageCategoryPage(currentCat, 'home'), 'manageCategoryBack'));
+  document.getElementById('manageCategoriesBtn').addEventListener('click', () =>
+    launch(() => openCategoriesPage(), 'categoriesBack'));
 }
 
 function makeCategoryRow(category) {
@@ -10145,19 +10369,25 @@ function renderCategoriesPage() {
   });
 }
 
-function openCategoriesPage(beginFlow = true) {
+function openCategoriesPage(beginFlow = true, origin = 'home') {
   if (beginFlow) beginManagementFlow();
-  managementOrigin = 'home';
+  managementOrigin = origin;
   renderCategoriesPage();
   showManagementView('categoriesView');
 }
 
-function renderHabitLifecycleActions(categoryId, origin) {
+function renderHabitLifecycleActions(categoryId, origin, { hasDestination, showAll = false, now = new Date() }) {
+  if (!hasDestination) {
+    return '<button class="habit-lifecycle-primary" type="button" data-habit-lifecycle-action="categories">Create or restore a routine</button>';
+  }
   const safeCategoryId = escapeHtml(categoryId);
   const safeOrigin = escapeHtml(origin);
+  // A scoped archive can still reach the global inventory via View all archived habits.
+  const archiveCount = getArchivedHabits(dateKey(now)).length;
   return `
     <button id="${origin === 'home' ? 'homeAddHabit' : 'manageAddHabit'}" class="habit-lifecycle-primary" type="button" data-habit-lifecycle-action="create" data-category-id="${safeCategoryId}" data-origin="${safeOrigin}"><svg class="habit-lifecycle-icon habit-lifecycle-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a habit</button>
-    <button class="habit-lifecycle-secondary" type="button" data-habit-lifecycle-action="archived" data-category-id="${safeCategoryId}" data-origin="${safeOrigin}"><svg class="habit-lifecycle-icon habit-lifecycle-restore" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7v5h5"/><path d="M5.6 16a8 8 0 1 0 .3-8.3L4 12"/></svg>Add an archived habit</button>`;
+    ${showAll ? '<button class="habit-lifecycle-secondary" type="button" data-habit-lifecycle-action="all">View all habits</button>' : ''}
+    ${archiveCount ? `<button class="habit-lifecycle-secondary" type="button" data-habit-lifecycle-action="archived" data-category-id="${safeCategoryId}" data-origin="${safeOrigin}"><svg class="habit-lifecycle-icon habit-lifecycle-restore" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7v5h5"/><path d="M5.6 16a8 8 0 1 0 .3-8.3L4 12"/></svg>Archived habits (${archiveCount})</button>` : ''}`;
 }
 
 function bindHabitLifecycleActions(container, categoryId, origin) {
@@ -10169,6 +10399,14 @@ function bindHabitLifecycleActions(container, categoryId, origin) {
   });
   archivedAction?.addEventListener('click', () => {
     openArchivedHabitsPage(archivedAction.dataset.categoryId || categoryId, archivedAction.dataset.origin || origin);
+  });
+  container.querySelector('[data-habit-lifecycle-action="all"]')?.addEventListener('click', () => {
+    openManageCategoryPage('all', 'scoped-manage');
+    document.getElementById('manageCategoryBack').focus();
+  });
+  container.querySelector('[data-habit-lifecycle-action="categories"]')?.addEventListener('click', () => {
+    openCategoriesPage(origin === 'home', 'destination-recovery');
+    document.getElementById('categoriesBack').focus();
   });
 }
 
@@ -10249,14 +10487,13 @@ function renderLibrarySelection() {
   selection.hidden = !habitId;
   document.getElementById('libraryDestinationField').hidden = scope !== 'all';
   if (habitId && scope === 'all') {
-    select.replaceChildren(new Option('Choose a category', ''), ...activeCategories.map(category => new Option(category.name, category.id)));
+    select.replaceChildren(new Option('Choose a routine', ''), ...activeCategories.map(category => new Option(category.name, category.id)));
     select.value = target?.id || '';
     select.onchange = () => {
       addHabitRoute.destination = select.value;
       renderLibrarySelection();
     };
   }
-  confirm.textContent = scope !== 'all' && target ? `Add to ${target.name}` : 'Add habit';
   confirm.disabled = !habitId || !target;
   confirm.onclick = confirmLibraryHabit;
 }
@@ -10295,7 +10532,7 @@ function confirmLibraryHabit() {
     history.back();
     return true;
   } catch (error) {
-    showToast(error.message || 'Unable to add habit');
+    showToast(getRoutineErrorCopy(error.message) || 'Unable to add habit');
     return false;
   }
 }
@@ -10306,7 +10543,8 @@ function focusArchivedHabitsLaunch(origin, categoryId) {
       ? document.querySelector('.habits')
       : document.getElementById('manageHabitLifecycleActions');
     const launches = [...(container?.querySelectorAll('[data-habit-lifecycle-action="archived"]') || [])];
-    const launch = launches.find(button => button.dataset.categoryId === categoryId) || launches[0];
+    const launch = launches.find(button => button.dataset.categoryId === categoryId) || launches[0] ||
+      container?.querySelector('[data-habit-lifecycle-action="create"], [data-habit-lifecycle-action="categories"]');
     launch?.focus();
   });
 }
@@ -10318,16 +10556,23 @@ function renderManageCategoryPage() {
     openCategoriesPage(false);
     return;
   }
-  document.getElementById('manageCategoryHeading').textContent = isAll ? 'Manage All Habits' : `Manage ${category.name}`;
+  document.getElementById('manageCategoryHeading').textContent = isAll ? 'Manage habits' : `Manage ${category.name}`;
   document.getElementById('categoryOptionsBtn').hidden = isAll;
   const list = document.getElementById('manageCategoryList');
   list.replaceChildren();
   const habits = (isAll ? HABITS : HABITS.filter(habit => habit.cat === managedCategoryId))
     .slice().sort((a, b) => userOrder.indexOf(a.id) - userOrder.indexOf(b.id));
+  const hasDestination = getActiveCategoryDefinitions(categoryState).length > 0;
   if (habits.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'management-empty';
-    empty.textContent = 'No habits are assigned to this category yet. Open All habits to move an existing habit here.';
+    empty.textContent = !hasDestination ? 'Create or restore a routine first.'
+      : isAll ? 'No habits yet.' : `No habits in ${category.name} yet.`;
+    if (hasDestination && isAll) {
+      const guidance = document.createElement('p');
+      guidance.textContent = 'Create a habit or choose one from the library.';
+      empty.append(guidance);
+    }
     list.appendChild(empty);
   }
   habits.forEach(habit => {
@@ -10378,7 +10623,9 @@ function renderManageCategoryPage() {
     });
   }
   const manageHabitLifecycleActions = document.getElementById('manageHabitLifecycleActions');
-  manageHabitLifecycleActions.innerHTML = renderHabitLifecycleActions(managedCategoryId, 'manage');
+  manageHabitLifecycleActions.innerHTML = renderHabitLifecycleActions(managedCategoryId, 'manage', {
+    hasDestination, showAll:!isAll && habits.length === 0 && HABITS.length > 0,
+  });
   bindHabitLifecycleActions(manageHabitLifecycleActions, managedCategoryId, 'manage');
 }
 
@@ -10390,7 +10637,7 @@ function renderCategoryOptions() {
   const retainedHabitCount = ALL_HABITS.filter(habit => habit.cat === category.id && !isNeverAddedLibraryHabit(habit)).length;
   const archivedHabitCount = retainedHabitCount - activeHabitCount;
   const removal = document.getElementById('categoryRemovalOption');
-  removal.textContent = isShippedCategory ? 'Archive category' : 'Delete category';
+  removal.textContent = isShippedCategory ? 'Archive routine' : 'Delete routine';
   removal.classList.toggle('danger', !isShippedCategory);
   removal.disabled = isShippedCategory
     ? activeHabitCount !== 0
@@ -10406,8 +10653,8 @@ function renderCategoryOptions() {
     guidance = `Reassign ${archivedHabitCount} archived ${archivedHabitCount === 1 ? 'habit' : 'habits'} before deleting`;
   } else {
     guidance = isShippedCategory
-      ? 'Archive hides this empty category until you restore it.'
-      : 'Delete permanently removes this empty custom category.';
+      ? 'Archive hides this empty routine until you restore it.'
+      : 'Delete permanently removes this empty custom routine.';
   }
   document.getElementById('categoryOptionsGuidance').textContent = guidance;
   return true;
@@ -10427,12 +10674,12 @@ function openCategoryRemovalDialog() {
   if (!category || blockers.some(habit => habit.cat === category.id)) return false;
   document.getElementById('categoryRemovalHeading').textContent = isShippedCategory
     ? `Archive ${category.name}?`
-    : `Delete '${category.name}'?`;
+    : `Delete ${category.name}?`;
   document.getElementById('categoryRemovalMessage').textContent = isShippedCategory
-    ? 'This removes it from Home categories. You can restore it from Categories.'
-    : 'This permanently removes the category. Your habits and history will not be deleted.';
+    ? 'This hides the routine on Home. You can restore it from Routines.'
+    : 'This permanently removes this empty routine.';
   const confirmButton = document.getElementById('categoryRemovalConfirm');
-  confirmButton.textContent = isShippedCategory ? 'Archive category' : 'Delete category';
+  confirmButton.textContent = isShippedCategory ? 'Archive routine' : 'Delete routine';
   confirmButton.classList.toggle('danger', !isShippedCategory);
   const dialog = document.getElementById('categoryRemovalDialog');
   if (!dialog.open) dialog.showModal();
@@ -10496,7 +10743,7 @@ function openManageCategoryPage(categoryId, origin = 'categories') {
   showManagementView('manageCategoryView');
 }
 
-function openHabitEditorPage(habitId, origin = currentActiveView === 'settings' ? 'home' : 'manage') {
+function openHabitEditorPage(habitId, origin = currentActiveView === 'settings' ? 'home' : 'manage', fromNextUp = false) {
   const habit = HABITS.find(value => value.id === habitId);
   if (!habit) return;
   editingHabitId = habitId;
@@ -10507,6 +10754,7 @@ function openHabitEditorPage(habitId, origin = currentActiveView === 'settings' 
   document.getElementById('habitEditorHeading').textContent = 'Edit habit';
   document.getElementById('habitEditorSave').textContent = 'Save changes';
   if (!renderHabitEditorForm(habitId)) return;
+  nextUpEditorOpener = fromNextUp ? habitId : null;
   showManagementView('habitEditorView');
 }
 
@@ -10664,17 +10912,18 @@ function archiveEditedHabit() {
     returnFromHabitEditor();
     return true;
   } catch (error) {
-    showToast(error.message || 'Unable to archive habit');
+    showToast(getRoutineErrorCopy(error.message) || 'Unable to archive habit');
     return false;
   }
 }
 
+function getArchivedHabits(archiveDate) {
+  return ALL_HABITS.filter(habit =>
+    isHabitActiveOnDate(habitCatalogState, habit.id, archiveDate) === false && !isNeverAddedLibraryHabit(habit));
+}
+
 function renderArchivedHabitsPage() {
-  const archiveNow = new Date();
-  const archiveDate = dateKey(archiveNow);
-  const orderedArchived = ALL_HABITS
-    .filter(habit => isHabitActiveOnDate(habitCatalogState, habit.id, archiveDate) === false && !isNeverAddedLibraryHabit(habit))
-    .slice()
+  const orderedArchived = getArchivedHabits(dateKey(new Date()))
     .sort((left, right) => userOrder.indexOf(left.id) - userOrder.indexOf(right.id));
   const scoped = archivedHabitScope !== 'all';
   const scopeName = getCategoryDisplayName(archivedHabitScope);
@@ -10694,11 +10943,11 @@ function renderArchivedHabitsPage() {
           <span class="archived-habit-name">${escapeHtml(habit.text)}</span>
           <span class="archived-habit-meta">${escapeHtml(categoryName)} · ${escapeHtml(schedule)}</span>
         </span>
-        <button class="archived-habit-restore" type="button" data-restore-habit-id="${escapeHtml(habit.id)}">Add</button>
+        <button class="archived-habit-restore" type="button" data-restore-habit-id="${escapeHtml(habit.id)}">Restore habit</button>
       </div>`;
     }).join('')
     : scoped
-      ? `<div class="management-empty">No archived habits in ${escapeHtml(scopeName)}</div>`
+      ? `<div class="management-empty">No archived habits in ${escapeHtml(scopeName)}.</div>`
       : '<div class="management-empty"><p>No archived habits yet</p><p>Habits you archive will appear here.</p></div>';
   list.querySelectorAll('[data-restore-habit-id]').forEach(button => {
     button.addEventListener('click', () => restoreArchivedHabit(button.dataset.restoreHabitId));
@@ -10774,7 +11023,7 @@ function restoreArchivedHabit(habitId) {
     const activeCategories = getActiveCategoryDefinitions(categoryState);
     if (category.archived) {
       if (activeCategories.length === 0) {
-        showToast('Create or restore a category before adding this habit.');
+        showToast('Create or restore a routine before adding this habit.');
         return false;
       }
       restoringArchivedHabitId = habit.id;
@@ -10806,11 +11055,11 @@ function restoreArchivedHabit(habitId) {
     renderHabits(restoreNow);
     renderArchivedHabitsPage();
     const categoryName = getCategoryDisplayName(category.id);
-    showToast(`Habit added to ${categoryName}.`);
+    showToast(`Habit restored to ${categoryName}.`);
     focusArchivedRestoreControl(Math.max(0, previousIndex));
     return true;
   } catch (error) {
-    showToast(error.message || 'Unable to add habit');
+    showToast(getRoutineErrorCopy(error.message) || 'Unable to restore habit');
     return false;
   }
 }
@@ -10852,11 +11101,11 @@ function confirmRestoreHabitCategory() {
     document.getElementById('restoreHabitCategoryDialog').close();
     restoringArchivedHabitId = null;
     const categoryName = getCategoryDisplayName(category.id);
-    showToast(`Habit added to ${categoryName}.`);
+    showToast(`Habit restored to ${categoryName}.`);
     focusArchivedRestoreControl(Math.max(0, previousIndex));
     return true;
   } catch (error) {
-    showToast(error.message || 'Unable to add habit');
+    showToast(getRoutineErrorCopy(error.message) || 'Unable to restore habit');
     return false;
   }
 }
@@ -10867,9 +11116,10 @@ function restoreManagementRoute(route) {
   const leavingArchivedHabits = !document.getElementById('archivedHabitsView').hidden;
   const archivedExitOrigin = archivedHabitOrigin;
   const archivedExitScope = archivedHabitScope;
+  const leavingAllFromScope = managementOrigin === 'scoped-manage' &&
+    !document.getElementById('manageCategoryView').hidden;
   if (!route) {
-    closeManagementFlow(true);
-    return;
+    return closeManagementFlow(true);
   }
   if (route.flowId !== managementFlowId) {
     closeManagementFlow(true);
@@ -10881,6 +11131,7 @@ function restoreManagementRoute(route) {
   categoryEditorOrigin = route.categoryEditorOrigin || 'categories';
   habitEditorMode = route.habitEditorMode === 'create' ? 'create' : 'edit';
   habitEditorOrigin = ['home','library'].includes(route.habitEditorOrigin) ? route.habitEditorOrigin : 'manage';
+  nextUpEditorOpener = route.viewId === 'habitEditorView' && route.fromNextUp ? route.habitId : null;
   archivedHabitScope = route.archivedHabitScope || 'all';
   archivedHabitOrigin = route.archivedHabitOrigin === 'home' ? 'home' : 'manage';
   if (route.viewId === 'categoriesView') {
@@ -10889,6 +11140,7 @@ function restoreManagementRoute(route) {
   } else if (route.viewId === 'manageCategoryView') {
     renderManageCategoryPage();
     showManagementView('manageCategoryView', false);
+    if (leavingAllFromScope) document.querySelector('#manageHabitLifecycleActions [data-habit-lifecycle-action="all"]')?.focus();
     if (leavingAddHabit && addHabitRoute?.origin === 'manage') focusAddHabitLaunch('manage');
     if (leavingArchivedHabits && archivedExitOrigin === 'manage') {
       focusArchivedHabitsLaunch(archivedExitOrigin, archivedExitScope);
@@ -10924,9 +11176,13 @@ function restoreManagementRoute(route) {
 }
 
 function goBackFromManageCategory() {
-  if (managementOrigin === 'categories') {
+  if (managementOrigin === 'scoped-manage') {
+    history.back();
+  } else if (managementOrigin === 'categories') {
     renderCategoriesPage();
     showManagementView('categoriesView');
+  } else if (homeManageReturn?.flowId === managementFlowId) {
+    history.back();
   } else {
     closeManagementFlow();
   }
@@ -10943,29 +11199,49 @@ function createCustomCategoryId() {
   return id;
 }
 
+function getCategoryEditorNameError(name) {
+  if (!name) return 'Enter a routine name.';
+  if (name.length > CATEGORY_NAME_MAX) return `Use ${CATEGORY_NAME_MAX} characters or fewer.`;
+  const nameKey = name.toLocaleLowerCase('en-US');
+  if (nameKey === 'all') return 'Choose a name other than All.';
+  if (!/^[\p{L}\p{N}]/u.test(name)) return 'Start with a letter or number.';
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} &'’.\-]*$/u.test(name)) {
+    return 'Use letters, numbers, spaces, ampersands, apostrophes, periods or hyphens.';
+  }
+  const duplicate = categoryState.definitions.find(category =>
+    category.id !== editingCategoryId && category.name.toLocaleLowerCase('en-US') === nameKey);
+  if (duplicate?.archived) return `${duplicate.name} is archived. Restore it in Routines or choose another name.`;
+  if (duplicate) return 'A routine with that name already exists.';
+  return '';
+}
+
+function renderCategoryEditorFieldError(input, errorId, message) {
+  const error = document.getElementById(errorId);
+  // Keep an unchanged live message quiet while the user continues typing.
+  if (error.textContent !== message) error.textContent = message;
+  input.setAttribute('aria-invalid', String(!!message));
+}
+
 function updateCategoryEditorValidity() {
   const nameInput = document.getElementById('categoryNameInput');
   const emojiInput = document.getElementById('categoryEmojiInput');
-  const submit = document.getElementById('categoryEditorSave');
-  const rawName = nameInput.value;
-  const name = rawName.normalize('NFKC').trim().replace(/\s+/g, ' ');
-  const nameKey = name.toLocaleLowerCase('en-US');
-  const unsafeName = /[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(name);
-  const duplicateName = categoryState.definitions.some(category =>
-    category.id !== editingCategoryId && category.name.toLocaleLowerCase('en-US') === nameKey);
-  const validName = !!name && name.length <= CATEGORY_NAME_MAX && !unsafeName &&
-    /^[\p{L}\p{N}][\p{L}\p{N} &'’.\-]*$/u.test(name) && nameKey !== 'all' && !duplicateName;
+  const name = nameInput.value.normalize('NFKC').trim().replace(/\s+/g, ' ');
+  const nameError = getCategoryEditorNameError(name);
   const rawEmoji = emojiInput.value.trim();
   const emoji = normalizeCategoryEmoji(rawEmoji);
-  const validEmoji = !rawEmoji || !!emoji;
+  const emojiError = rawEmoji && !emoji ? 'Choose one emoji or select a suggested icon.' : '';
+  const icon = emoji || CATEGORY_ICON_MAP[selectedCategoryIconKey];
+  // Compare the rendered icon, not how it was selected. Invalid text is still a draft.
+  categoryEditorDirty = name !== categoryEditorStart.name || !!emojiError || icon !== categoryEditorStart.icon;
   selectedCategoryEmoji = emoji;
-  emojiInput.setAttribute('aria-invalid', String(!validEmoji));
-  nameInput.setAttribute('aria-invalid', String(!validName && rawName.length > 0));
-  document.getElementById('categoryEmojiPreview').textContent = emoji || (rawEmoji ? '—' : CATEGORY_ICON_MAP[selectedCategoryIconKey]);
+  renderCategoryEditorFieldError(nameInput, 'categoryNameError', name || categoryNameInteracted ? nameError : '');
+  renderCategoryEditorFieldError(emojiInput, 'categoryEmojiError', emojiError);
+  document.getElementById('categoryEmojiPreview').textContent = emojiError ? '—' : icon;
   document.querySelectorAll('#categoryIconChoices .category-icon-choice').forEach(choice =>
     choice.setAttribute('aria-checked', String(!emoji && choice.dataset.iconKey === selectedCategoryIconKey)));
-  submit.disabled = !(validName && validEmoji);
-  return !submit.disabled;
+  const valid = !nameError && !emojiError;
+  document.getElementById('categoryEditorSave').disabled = !valid;
+  return { name, emoji, emojiError, valid };
 }
 
 function renderCategoryIconChoices() {
@@ -10982,11 +11258,7 @@ function renderCategoryIconChoices() {
     button.textContent = icon;
     button.addEventListener('click', () => {
       selectedCategoryIconKey = iconKey;
-      selectedCategoryEmoji = '';
-      const emojiInput = document.getElementById('categoryEmojiInput');
-      emojiInput.value = '';
-      emojiInput.setAttribute('aria-invalid', 'false');
-      categoryEditorDirty = true;
+      document.getElementById('categoryEmojiInput').value = '';
       updateCategoryEditorValidity();
     });
     container.appendChild(button);
@@ -11000,13 +11272,14 @@ function openCategoryEditorPage(categoryId = null, origin = 'categories', pushHi
   categoryEditorOrigin = origin;
   selectedCategoryIconKey = category?.iconKey || 'star';
   selectedCategoryEmoji = normalizeCategoryEmoji(category?.emoji);
-  document.getElementById('categoryEditorHeading').textContent = category ? 'Edit Category' : 'New Category';
-  document.getElementById('categoryEditorSave').textContent = category ? 'Save Changes' : 'Add Category';
-  document.getElementById('categoryNameInput').value = category?.name || '';
+  categoryEditorStart = { name:category?.name || '', icon:getCategoryIcon(category) };
+  document.getElementById('categoryEditorHeading').textContent = category ? 'Edit routine' : 'New routine';
+  document.getElementById('categoryEditorSave').textContent = category ? 'Save changes' : 'Add routine';
+  document.getElementById('categoryNameInput').value = categoryEditorStart.name;
   document.getElementById('categoryEmojiInput').value = selectedCategoryEmoji;
+  categoryNameInteracted = false;
   renderCategoryIconChoices();
   updateCategoryEditorValidity();
-  categoryEditorDirty = false;
   showManagementView('categoryEditorView', pushHistory);
   return true;
 }
@@ -11028,13 +11301,11 @@ function requestLeaveCategoryEditor() {
 
 function saveCategoryEditor() {
   const input = document.getElementById('categoryNameInput');
-  const emojiInput = document.getElementById('categoryEmojiInput');
-  if (!updateCategoryEditorValidity()) {
-    (emojiInput.getAttribute('aria-invalid') === 'true' ? emojiInput : input).focus();
+  const { name, emoji, emojiError, valid } = updateCategoryEditorValidity();
+  if (!valid) {
+    (emojiError ? document.getElementById('categoryEmojiInput') : input).focus();
     return false;
   }
-  const name = input.value.normalize('NFKC').trim().replace(/\s+/g, ' ');
-  const emoji = normalizeCategoryEmoji(emojiInput.value);
   const categoryCatalogs = getCategoryValidationCatalogs();
   try {
     if (editingCategoryId) {
@@ -11056,7 +11327,7 @@ function saveCategoryEditor() {
     );
   } catch (error) {
     input.focus();
-    showToast(error.message || 'Choose a different category name');
+    showToast(getRoutineErrorCopy(error.message) || 'Choose a different routine name');
     return false;
   }
   categoryEditorDirty = false;
@@ -11075,7 +11346,7 @@ function saveCategoryEditor() {
     renderCategoriesPage();
     showManagementView('categoriesView');
   }
-  showToast('✓ Category saved');
+  showToast('Routine saved.');
   return true;
 }
 
@@ -11084,7 +11355,9 @@ function makeArchivedCategoryRow(category) {
   row.dataset.categoryId = category.id;
   row.querySelector('.category-row-icon').textContent = getCategoryIcon(category);
   row.querySelector('.category-row-name').textContent = category.name;
-  row.querySelector('.restore-category-btn').addEventListener('click', () => restoreArchivedCategory(category.id));
+  const restore = row.querySelector('.restore-category-btn');
+  restore.setAttribute('aria-label', `Restore ${category.name}`);
+  restore.addEventListener('click', () => restoreArchivedCategory(category.id));
   return row;
 }
 
@@ -11218,6 +11491,7 @@ function renderHabits(now = new Date()) {
   const todayStats = getDailyHabitStats(state.done || {}, HABITS, now, 5, state.progress || {});
   const todayDone = state.done[dateKey(now)] || {};
   const todayProgress = (state.progress && state.progress[dateKey(now)]) || {};
+  document.getElementById('resetBtn').hidden = !hasResettableProgress(dateKey(now));
 
   const filtered = currentCat === 'all'
     ? todayStats.scheduledHabits
@@ -11231,9 +11505,17 @@ function renderHabits(now = new Date()) {
   const preferenceWindows = getPreferenceWindowsMap(HABITS);
 
   document.getElementById('doneCount').textContent = `${todayStats.doneCount}/${todayStats.scheduledCount}`;
-  document.getElementById('homeDailyScope').hidden = currentCat === 'all';
-  document.getElementById('homeDailyTotal').setAttribute('aria-label',
+  const homeTotal = document.getElementById('homeDailyTotal');
+  homeTotal.hidden = todayStats.scheduledCount === 0;
+  homeTotal.style.setProperty('--home-progress', `${todayStats.pct}%`);
+  homeTotal.setAttribute('aria-label',
     `All today: ${todayStats.doneCount} of ${todayStats.scheduledCount} ${todayStats.scheduledCount === 1 ? 'habit' : 'habits'} complete`);
+  document.getElementById('homeHabitsHeading').textContent = currentCat === 'all' ? "Today's habits" : getCategoryDisplayName(currentCat);
+  const scopedProgress = document.getElementById('homeScopedProgress');
+  scopedProgress.hidden = currentCat === 'all' || filtered.length === 0;
+  const scopedDone = filtered.filter(habit => todayDone[habit.id] === true).length;
+  document.getElementById('homeScopedCount').textContent = `${scopedDone}/${filtered.length}`;
+  scopedProgress.setAttribute('aria-label', `${scopedDone} of ${filtered.length} complete`);
 
 
   const renderHabitCards = habits => habits.map(h => {
@@ -11281,14 +11563,17 @@ function renderHabits(now = new Date()) {
 
   const hasHabitsInScope = HABITS.some(habit => currentCat === 'all' || habit.cat === currentCat);
   const scopeName = escapeHtml(getCategoryDisplayName(currentCat));
+  const hasDestination = getActiveCategoryDefinitions(categoryState).length > 0;
   const emptyMarkup = !hasHabitsInScope
-    ? `<div class="management-empty">${currentCat === 'all' ? 'No habits yet.' : `No habits in ${scopeName} yet.`}</div>`
+    ? `<div class="management-empty">${!hasDestination ? 'Create or restore a routine first.' : currentCat === 'all' ? 'Start with one habit.' : `No habits in ${scopeName} yet.`}</div>`
     : shouldShowHabitEmptyState(currentCat, HABITS, sorted)
       ? `<div class="habit-empty">${currentCat === 'all' ? 'No habits scheduled today.' : `No ${scopeName} habits scheduled today.`}</div>`
       : '';
   const activeMarkup = renderHabitCards(grouped.active);
-  const lifecycleActionsMarkup = renderHabitLifecycleActions(currentCat, 'home');
-  const lifecycleActionsContainerMarkup = `<div class="habit-lifecycle-actions">${lifecycleActionsMarkup}</div>`;
+  const lifecycleActionsMarkup = renderHabitLifecycleActions(currentCat, 'home', { hasDestination, now });
+  const starterAction = !HABITS.length && currentCat === 'all' && hasDestination
+    ? '<button id="homeChooseStarterHabits" class="habit-lifecycle-secondary" type="button" aria-haspopup="dialog" aria-controls="starterReplayDialog">Choose starter habits</button>' : '';
+  const lifecycleActionsContainerMarkup = `<div class="habit-lifecycle-actions">${lifecycleActionsMarkup}${starterAction}</div>`;
   const completedMarkup = grouped.completed.length === 0
     ? ''
     : `<h3 class="completed-divider" aria-label="${getCompletedHabitsAriaLabel(grouped.completed.length)}">Completed · ${grouped.completed.length}</h3>
@@ -11298,6 +11583,7 @@ function renderHabits(now = new Date()) {
     : `${activeMarkup}${lifecycleActionsContainerMarkup}${completedMarkup}`;
   const lifecycleActions = list.querySelector('.habit-lifecycle-actions');
   bindHabitLifecycleActions(lifecycleActions, currentCat, 'home');
+  lifecycleActions.querySelector('#homeChooseStarterHabits')?.addEventListener('click', openStarterReplay);
 
   // Attach click-to-toggle on the habit card (skip clicks on handle, buttons, badge)
   list.querySelectorAll('.habit').forEach(el => {
@@ -11555,22 +11841,93 @@ function handlePointerUp(e) {
 // ═══════════════════════════════════════════════════════════════════
 // TOGGLE / STREAK / WEEKLY (unchanged)
 // ═══════════════════════════════════════════════════════════════════
+let renderingCommittedProgress = false;
+
+function getProgressWriteBase(now) {
+  const base = getCurrentTrackingWriteBase();
+  if (!base || !trackingOverridesRead) return null;
+  try {
+    const overrides = localStorage.getItem(CUSTOM_HABITS_KEY);
+    if (overrides !== trackingOverridesRead.raw) return null;
+    const catalog = localStorage.getItem(HABIT_CATALOG_KEY);
+    if (catalog === null) return null;
+    assertHabitCatalogStorageIntegrity(habitCatalogState, DEFAULT_HABITS,
+      categoryState.definitions.map(category => category.id), dateKey(now));
+    if (catalog !== localStorage.getItem(HABIT_CATALOG_KEY)) return null;
+    base.set(CUSTOM_HABITS_KEY, overrides);
+    base.set(HABIT_CATALOG_KEY, catalog);
+    return base;
+  } catch { return null; }
+}
+
+function stageProgressStreak(nextState, now) {
+  nextState.streak = calculateCurrentStreak(nextState.done, ALL_HABITS, now, 5, nextState.progress, habitCatalogState);
+  const longest = calculateLongestScheduledStreak(nextState.done, ALL_HABITS, now, 5, nextState.progress, habitCatalogState);
+  nextState.longestStreak = resolveLongestStreak(longest, nextState.streak);
+}
+
+function commitProgressChange(nextState, nextHistory, writeBase, now, reportError = showToast) {
+  stageProgressStreak(nextState, now);
+  try {
+    if ([CUSTOM_HABITS_KEY, HABIT_CATALOG_KEY].some(key => localStorage.getItem(key) !== writeBase.get(key))) {
+      throw new Error('Saved data changed. Reload Favorable before saving.');
+    }
+    commitStorageSnapshot(localStorage, {
+      [STORAGE_KEY]:JSON.stringify(nextState),
+      [INSIGHT_STORAGE_KEY]:JSON.stringify(nextHistory),
+    }, true, writeBase);
+  } catch (error) {
+    reportError(/^Saved data (needs recovery|changed)/.test(error?.message) ? error.message : 'Couldn’t save that change. Try again.');
+    return false;
+  }
+  state = nextState;
+  insightHistory = nextHistory;
+  nextUpUndo = null;
+  return true;
+}
+
+function renderCommittedProgress(now, refreshInsights = false) {
+  const previous = renderingCommittedProgress;
+  renderingCommittedProgress = true;
+  try {
+    renderHabits(now);
+    if (refreshInsights) renderInsights(now);
+  } finally { renderingCommittedProgress = previous; }
+  queueNativeNotificationSync();
+}
+
 function adjustMeasuredHabit(id, direction) {
   const now = new Date();
+  const writeBase = getProgressWriteBase(now);
+  if (!writeBase) {
+    showToast('Saved data changed or needs recovery. Reload Favorable before logging.');
+    return;
+  }
   if (!ensureCurrentRenderedDate(now)) return;
   const key = dateKey(now);
-  state.progress = state.progress || {};
-  const wasComplete = !!(state.done[key] && state.done[key][id]);
-  const change = updateMeasuredHabitState(state.done, state.progress, HABITS, now, id, direction);
+  const scheduled = getScheduledHabits(HABITS, now);
+  const habit = scheduled.find(item => item.id === id);
+  if (!habit || normalizeMeasurementConfig(habit).type === 'check' || ![-1, 1].includes(direction)) return;
+  const wasComplete = state.done[key]?.[id] === true;
+  const nextState = {
+    ...state,
+    done:{...state.done, [key]:{...state.done[key]}},
+    progress:{...state.progress, [key]:{...state.progress?.[key]}},
+  };
+  const change = updateMeasuredHabitState(nextState.done, nextState.progress, scheduled, now, id, direction);
   if (!change || !change.changed) return;
-  nextUpUndo = null;
+  const history = JSON.parse(JSON.stringify(insightHistory));
+  recordInsightCompletion(history, id, now, change.complete);
+  pruneInsightHistory(history, now, 400);
+  const nextHistory = normalizeInsightHistory(history, ALL_HABITS, false);
+  normalizeInsightHistoryAgainstState(nextHistory, nextState, false);
+  if (!commitProgressChange(nextState, nextHistory, writeBase, now)) return;
   const progressCue = createNextWaveProgressCue(nextWaveFocusCue, id, direction, change.complete, now);
   if (nextWaveFocusCue?.habitId === id) nextWaveFocusCue = null;
   const pauses=(recentNextWaveProgressCue?.pauses || (recentNextWaveProgressCue ? [recentNextWaveProgressCue] : [])).filter(cue=>cue.habitId!==id && isNextWaveProgressCueActive(cue,now));
   if(progressCue)pauses.push(progressCue);
   recentNextWaveProgressCue=pauses.length?{pauses}:null;
   scheduleNextWaveProgressCueRefresh(now);
-  const habit = HABITS.find(item => item.id === id);
   const display = getMeasurementDisplay(habit, change.progress);
   const stats = getDailyHabitStats(state.done || {}, HABITS, now, 5, state.progress || {});
   if (change.complete && !wasComplete) {
@@ -11578,10 +11935,7 @@ function adjustMeasuredHabit(id, direction) {
   } else if (!change.complete && wasComplete) {
     clearRecentCompletionCue(id);
   }
-  recordInsightCompletion(insightHistory, id, now, change.complete);
-  saveState();
-  saveInsightHistory(now);
-  renderHabits(now);
+  renderCommittedProgress(now);
   if (change.complete && !wasComplete && stats.scheduledCount > 0 && stats.doneCount === stats.scheduledCount) {
     showToast('🎉 ALL DONE! You crushed it today!');
     spawnConfetti();
@@ -11594,7 +11948,85 @@ function adjustMeasuredHabit(id, direction) {
   }
 }
 
-let renderingCommittedCheckOnce = false;
+let resetTodayRequest = null;
+let resetTodayHistoryOpen = false;
+
+function hasResettableProgress(key) {
+  return Object.values(state.done[key] || {}).some(value => value === true) ||
+    Object.values(state.progress?.[key] || {}).some(value => Number.isFinite(value) && value > 0);
+}
+
+function closeResetTodayDialog(fromHistory = false) {
+  const dialog = document.getElementById('resetTodayDialog');
+  resetTodayRequest = null;
+  if (dialog.open) {
+    dialog.close();
+    if (resetTodayHistoryOpen && !fromHistory) history.back();
+  }
+  if (fromHistory) resetTodayHistoryOpen = false;
+  const trigger = document.getElementById('resetBtn');
+  if (!trigger.hidden) trigger.focus({preventScroll:true});
+  else {
+    const homeTotal = document.getElementById('homeDailyTotal');
+    (homeTotal.hidden ? document.getElementById('homeHabitsHeading') : homeTotal).focus({preventScroll:true});
+  }
+}
+
+function openResetTodayDialog() {
+  const now = new Date();
+  const day = dateKey(now);
+  const clock = getLocalClockSignature(now);
+  if (resetTodayHistoryOpen || resetTodayRequest || !hasResettableProgress(day)) return;
+  const base = getProgressWriteBase(now);
+  if (!base) {
+    showToast('Saved data changed or needs recovery. Reload Favorable before resetting.');
+    return;
+  }
+  if (day !== lastRenderedDateKey || clock !== lastLocalClockSignature) {
+    showToast('The local date or time zone changed. Review today before resetting.');
+    return;
+  }
+  const dialog = document.getElementById('resetTodayDialog');
+  document.getElementById('resetTodayError').textContent = '';
+  document.getElementById('resetTodayDate').textContent = now.toLocaleDateString(undefined, {dateStyle:'full'});
+  try {
+    history.pushState({...history.state, favorableResetToday:true}, '');
+    resetTodayHistoryOpen = true;
+  } catch { /* Explicit Cancel and Escape still work without a history entry. */ }
+  resetTodayRequest = {day, clock, base};
+  dialog.showModal();
+}
+
+function confirmResetToday() {
+  const request = resetTodayRequest;
+  if (!request || !document.getElementById('resetTodayDialog').open) return;
+  const resetDate = new Date();
+  if (request.day !== dateKey(resetDate) || request.clock !== getLocalClockSignature(resetDate)) {
+    closeResetTodayDialog();
+    showToast('The local date or time zone changed. Nothing was reset.');
+    return;
+  }
+  const base = getProgressWriteBase(resetDate);
+  if (!base || [...request.base].some(([key, value]) => base.get(key) !== value)) {
+    closeResetTodayDialog();
+    showToast('Saved data changed or needs recovery. Nothing was reset. Reload Favorable before trying again.');
+    return;
+  }
+  const nextState = {...state, done:{...state.done}, progress:{...state.progress}};
+  const nextHistory = {...insightHistory, days:{...insightHistory.days}};
+  resetHabitDay(nextState, resetDate);
+  clearInsightDate(nextHistory, resetDate);
+  const status = document.getElementById('resetTodayError');
+  status.textContent = '';
+  if (!commitProgressChange(nextState, nextHistory, base, resetDate, message => { status.textContent = message; })) return;
+  clearRecentCompletionCue();
+  nextWaveFocusCue = null;
+  recentNextWaveProgressCue = null;
+  scheduleNextWaveProgressCueRefresh(resetDate);
+  renderCommittedProgress(resetDate, true);
+  closeResetTodayDialog();
+  showToast('Today’s progress was reset across all routines.');
+}
 
 function applyCheckOnceHabit(id, complete, now, options = {}) {
   const todayKey = dateKey(now);
@@ -11648,9 +12080,7 @@ function applyCheckOnceHabit(id, complete, now, options = {}) {
     previousCue, resultingCue:recentCompletionCue,
   };
   queueNativeNotificationSync();
-  renderingCommittedCheckOnce = true;
-  try { renderHabits(now); }
-  finally { renderingCommittedCheckOnce = false; }
+  renderHabits(now);
   return true;
 }
 
@@ -11818,12 +12248,6 @@ function updateStreak(now = new Date()) {
     `${longestStreak} day${longestStreak === 1 ? '' : 's'}`;
   document.getElementById('streakSub').textContent =
     getStreakStatusCopy(streak, todayStats.doneCount, todayStats.target) + ' ' + getDailyStreakTargetCopy(todayStats);
-
-  if (!renderingCommittedHabitEditorSnapshot && !renderingCommittedCheckOnce) {
-    state.longestStreak = resolveLongestStreak(historicalBest, streak);
-    state.streak = streak;
-    saveState();
-  }
 }
 
 function updateRing(now = new Date()) {
@@ -11964,6 +12388,38 @@ function renderLast30Days(now = new Date()) {
 // ═══════════════════════════════════════════════════════════════════
 // TOAST
 // ═══════════════════════════════════════════════════════════════════
+// Leave data-layer errors unchanged; translate only their exact messages at display sites.
+function getRoutineErrorCopy(message) {
+  switch (message) {
+    case 'Choose an active category.':
+    case 'Choose an active real category.':
+    case 'Choose an active real category for the custom habit.': return 'Choose an active routine.';
+    case 'Choose a real category.': return 'Choose a routine.';
+    case 'Category settings must be an object.':
+    case 'Category settings contain unsupported fields.':
+    case 'Category settings are not compatible with this version.': return 'Routine settings are not compatible with this version.';
+    case 'Category count is outside the supported range.': return 'Routine count is outside the supported range.';
+    case 'Each category must be an object.':
+    case 'A category contains unsupported fields.':
+    case 'Category IDs must be unique and supported.': return 'The data contains an unsupported routine.';
+    case 'Category names must be concise plain text.': return 'Routine names must be concise plain text.';
+    case 'Category names must be unique and cannot be All.': return 'Routine names must be unique and cannot be All.';
+    case 'Category icon or archive state is invalid.': return 'A routine has an invalid icon or archive setting.';
+    case 'A custom category icon must be exactly one emoji.': return 'A custom routine icon must be exactly one emoji.';
+    case 'Shipped categories cannot be removed.': return 'Built-in routines cannot be deleted.';
+    case 'Category order must contain every category exactly once.': return 'Routine order must include each routine exactly once.';
+    case 'Category assignments exceed the habit catalog.':
+    case 'Each category assignment must be an object.':
+    case 'A category assignment contains unsupported fields.':
+    case 'Category assignments must reference unique known habits and real categories.': return 'The data contains invalid routine assignments.';
+    case 'Every retained habit must belong to a known real category.': return 'Every saved habit must belong to a routine.';
+    case 'Every active habit must belong to an active real category; reassign it before restoring or archiving its category.':
+      return 'Move active habits to another active routine before archiving their routine.';
+    case 'Saved categories changed. Reload Favorable before adding habits.': return 'Saved routines changed. Reload Favorable before adding habits.';
+    default: return message;
+  }
+}
+
 let toastTimer = null;
 
 function showToast(msg) {
@@ -12092,7 +12548,7 @@ function getManageScope() {
   const scoped = manageCategory !== 'all';
   return {
     habits: scoped ? HABITS.filter(habit => habit.cat === manageCategory) : HABITS,
-    title: scoped ? `Manage ${CATEGORY_NAMES[manageCategory] || manageCategory}` : 'Manage All Habits',
+    title: scoped ? `Manage ${CATEGORY_NAMES[manageCategory] || manageCategory}` : 'Manage habits',
     scoped,
   };
 }
@@ -12382,6 +12838,7 @@ function updateHabitEditorValidity() {
   const activeCategoryIds = getActiveCategoryDefinitions(categoryState).map(category => category.id);
   const allowSystemName = isSystem;
   const errors = getHabitEditorValidationErrors(draft, existingDefinition, { isSystem, allowSystemName, activeCategoryIds, knownHabits:ALL_HABITS });
+  if (errors.cat) errors.cat = getRoutineErrorCopy(errors.cat);
   if (['hydrate','gratitude'].includes(editingHabitId) && !row.habitTargetResolution &&
       habitCatalogState.fieldSettings?.find(entry => entry.habitId === editingHabitId)?.targetMode !== 'standard') {
     const authored = buildCompleteHabitCatalog(DEFAULT_HABITS, loadCustomHabits() || {}, habitCatalogState, customNextWaveState, null, recommendationState)
@@ -12607,7 +13064,7 @@ function updateHabitEditorSummaries(row) {
     if (summary) summary.textContent = text;
   };
   const offset = (amount, direction) => amount === '' ? 'Choose an adjustment' : Number(amount) ? `${amount} min ${direction}` : 'No adjustment';
-  set('category', option('.eh-category') || 'Choose a category');
+  set('category', option('.eh-category') || 'Choose a routine');
   set('description', value('.eh-note').trim() || 'Optional');
   const h = value('.eh-duration-hours'), m = value('.eh-duration-minutes');
   set('duration', !control('.eh-duration-minutes') ? 'Not applicable' : row.habitDurationReview ? 'Saved goal and duration need review' : control('.eh-duration-minutes').readOnly
@@ -12810,7 +13267,7 @@ function renderHabitEditorForm(habitId) {
             <label class="eh-name-field"><span class="eh-label-row"><span>Habit name</span>${isSystem && !editableSystemName ? '' : `<span id="habitNameCount" aria-live="polite">${h.text.length} / ${HABIT_NAME_MAX}</span>`}</span>${isSystem ? `<span class="eh-system-name"><textarea class="eh-text" rows="1" ${editableSystemName ? `maxlength="${Math.max(HABIT_NAME_MAX, h.text.length)}"` : 'readonly'} aria-label="Habit name">${escapeHtml(h.text)}</textarea></span>` : habitEditorMode === 'create' ? `<input type="text" id="habitNameInput" maxlength="30" required class="eh-text" value="${escapeHtml(h.text)}" aria-label="Habit name" autocomplete="off">` : h.text.length > HABIT_NAME_MAX ? `<textarea id="habitNameInput" class="eh-text" aria-label="Habit name" rows="1" maxlength="${h.text.length}" aria-describedby="habitNameLegacyHelp">${escapeHtml(h.text)}</textarea><span id="habitNameLegacyHelp" class="eh-helper" data-legacy-field="text">Unchanged saved name may stay. If you edit it, use 30 characters or fewer.</span>` : `<input type="text" id="habitNameInput" class="eh-text" aria-label="Habit name" maxlength="${HABIT_NAME_MAX}" value="${escapeHtml(h.text)}">`}</label>
           </div>
           <div id="habitEmojiPicker" class="eh-emoji-picker" hidden><div class="category-icon-choices" role="group" aria-label="Habit emoji quick picks">${['⭐','💧','🧘','🚣','🏋️','📖','✍️','🎯','🌙'].map(emoji => `<button type="button" class="category-icon-choice" data-habit-emoji="${emoji}" aria-label="Choose ${emoji}">${emoji}</button>`).join('')}</div><label class="eh-form-field"><span>Custom emoji</span><input type="text" id="habitEmojiInput" class="eh-emoji-input" maxlength="32" autocomplete="off" value="${escapeHtml(h.icon)}" aria-describedby="habitEmojiHelp"></label><p id="habitEmojiHelp" class="eh-helper">Use your emoji keyboard to enter one emoji, or choose a quick pick above.</p><button type="button" class="modal-btn" id="habitEmojiDone">Done</button></div>
-            ${renderHabitEditorDisclosure('category', 'Category', `<label class="eh-category-field"><span>Category</span><select ${habitEditorMode === 'create' ? 'id="habitCategoryInput" required' : ''} class="eh-category">${habitEditorMode === 'create' ? '<option value="">Choose a category</option>' : ''}${getActiveCategoryDefinitions(categoryState).map(category => `<option value="${escapeHtml(category.id)}" ${h.cat === category.id ? 'selected' : ''}>${escapeHtml(getCategoryIcon(category))} ${escapeHtml(category.name)}</option>`).join('')}</select></label>`)}
+            ${renderHabitEditorDisclosure('category', 'Routine', `<label class="eh-category-field"><span>Routine</span><select ${habitEditorMode === 'create' ? 'id="habitCategoryInput" required' : ''} class="eh-category">${habitEditorMode === 'create' ? '<option value="">Choose a routine</option>' : ''}${getActiveCategoryDefinitions(categoryState).map(category => `<option value="${escapeHtml(category.id)}" ${h.cat === category.id ? 'selected' : ''}>${escapeHtml(getCategoryIcon(category))} ${escapeHtml(category.name)}</option>`).join('')}</select></label>`)}
             ${renderHabitEditorDisclosure('description', 'Card description', `<label class="eh-note-field"><span class="eh-label-row"><span>Card description</span><span class="eh-note-count" aria-live="polite">${h.note.length} / ${HABIT_CARD_NOTE_MAX}</span></span>${habitEditorMode === 'create' ? `<input type="text" id="habitNoteInput" maxlength="32" class="eh-note" value="${escapeHtml(h.note)}" aria-label="Card description">` : `${h.note.length > HABIT_CARD_NOTE_MAX || /[\r\n]/.test(h.note) ? `<textarea class="eh-note" rows="1" maxlength="${Math.max(HABIT_CARD_NOTE_MAX, h.note.length)}" aria-label="Card description" ${h.note.length > HABIT_CARD_NOTE_MAX ? 'aria-describedby="habitNoteLegacyHelp"' : ''}>${escapeHtml(h.note)}</textarea>${h.note.length > HABIT_CARD_NOTE_MAX ? '<span id="habitNoteLegacyHelp" class="eh-helper" data-legacy-field="note">Unchanged saved description may stay. If you edit it, use 32 characters or fewer.</span>' : ''}` : `<input type="text" class="eh-note" maxlength="${HABIT_CARD_NOTE_MAX}" value="${escapeHtml(h.note)}" aria-label="Card description">`}`}</label>`)}
           </section>
           <section class="eh-section" data-editor-section="tracking" aria-labelledby="habitTrackingHeading">
@@ -13507,7 +13964,7 @@ function resetHabitEditorDefaults() {
   const sharedSchedule = ['wake','sleep'].includes(editingHabitId);
   const resetFields = sharedSchedule ? 'emoji, name, description, repeat days and tracking' :
     'emoji, name, description, repeat days, tracking, cue, preferred time, duration and habit parameter';
-  if (!window.confirm(`Restore this habit’s defaults? Saved ${resetFields} overrides will be removed. Daily schedule times stay unchanged. Recorded completion and amounts/counts are kept. If today has activity, tracking changes start tomorrow. Category assignment stays. Unsaved edits will be discarded.`)) return false;
+  if (!window.confirm(`Restore this habit’s defaults? Saved ${resetFields} overrides will be removed. Daily schedule times stay unchanged. Recorded completion and amounts/counts are kept. If today has activity, tracking changes start tomorrow. Routine assignment stays. Unsaved edits will be discarded.`)) return false;
   try {
     const resetDate = new Date();
     const categoryIds = categoryState.definitions.map(category => category.id);
@@ -13622,7 +14079,7 @@ function saveHabitEditorPage() {
       returnFromHabitEditor(false, true);
       return true;
     } catch (error) {
-      showToast(error.message || 'Unable to add habit');
+      showToast(getRoutineErrorCopy(error.message) || 'Unable to add habit');
       updateHabitEditorValidity();
       const summary = document.getElementById('habitEditorValidationSummary');
       summary.hidden = false;
@@ -13636,7 +14093,7 @@ function saveHabitEditorPage() {
       returnFromHabitEditor(false, true);
       return true;
     } catch (error) {
-      showToast(error.message || 'Unable to save habit');
+      showToast(getRoutineErrorCopy(error.message) || 'Unable to save habit');
       updateHabitEditorValidity();
       const summary = document.getElementById('habitEditorValidationSummary');
       summary.hidden = false;
@@ -13725,7 +14182,7 @@ async function exportBackup(notify = showToast) {
     }
     json = JSON.stringify(createBackupPayload(), null, 2);
   } catch (err) {
-    notify(`Export failed: ${err.message || 'invalid data'}`);
+    notify(`Export failed: ${getRoutineErrorCopy(err.message) || 'invalid data'}`);
     return;
   }
   const filename = `favorable-backup-${dateKey(new Date())}.json`;
@@ -13921,65 +14378,164 @@ async function importBackupFile(file, review = null) {
     }
     renderCategoryTabs();
     if (document.documentElement.dataset.managementOpen === 'true') renderCategoriesPage();
+    if (currentActiveView === 'settings') renderDailySchedule();
     showToast('✓ Backup imported');
   } catch (err) {
-    showToast(`Import failed: ${err.message || 'invalid file'}`);
+    showToast(`Import failed: ${getRoutineErrorCopy(err.message) || 'invalid file'}`);
+  }
+}
+
+const DAILY_SCHEDULE_SAVED_MESSAGE = 'Daily schedule saved.';
+let dailyScheduleInitial = null;
+let lastDailyScheduleField = null;
+let pendingScheduleHistoryReversal = null;
+
+function dailyScheduleFields() {
+  return [document.getElementById('dailyWakeTime'), document.getElementById('dailyBedtime')];
+}
+
+function isDailyScheduleDirty() {
+  if (!dailyScheduleInitial) return false;
+  const [wake, bed] = dailyScheduleFields();
+  return wake.value !== dailyScheduleInitial.wake || bed.value !== dailyScheduleInitial.bedtime;
+}
+
+// Same-document Back gets the in-app dialog. A reload or cross-document
+// exit can only use the browser's confirmation, and only while dirty.
+function warnOnDailyScheduleUnload(event) {
+  event.preventDefault();
+  event.returnValue = true;
+}
+
+function updateDailyScheduleActions() {
+  const dirty = isDailyScheduleDirty();
+  document.getElementById('dailyScheduleSave').disabled = !dirty;
+  document.getElementById('dailyScheduleDirty').hidden = !dirty;
+  if (dirty) window.addEventListener('beforeunload', warnOnDailyScheduleUnload);
+  else window.removeEventListener('beforeunload', warnOnDailyScheduleUnload);
+}
+
+function clearDailyScheduleFeedback() {
+  for (const field of dailyScheduleFields()) field.removeAttribute('aria-invalid');
+  document.getElementById('habitAnchorHelp').textContent = '';
+  const toast = document.getElementById('toast');
+  if (toast.textContent === DAILY_SCHEDULE_SAVED_MESSAGE) {
+    toast.classList.remove('show');
+    toast.textContent = '';
   }
 }
 
 function renderDailySchedule() {
-  const wake = document.getElementById('dailyWakeTime');
-  const bed = document.getElementById('dailyBedtime');
-  const help = document.getElementById('habitAnchorHelp');
+  if (isDailyScheduleDirty()) return;
+  const [wake, bed] = dailyScheduleFields();
   try {
     const raw = localStorage.getItem(CUSTOM_HABITS_KEY);
+    if (dailyScheduleInitial?.raw === raw) return;
     const overrides = raw === null ? {} : JSON.parse(raw);
     const validatedOverrides = normalizeCustomHabitOverrides(overrides, DEFAULT_HABITS, true);
-    // The complete catalog deliberately includes archived anchor identities.
-    // Use the pure legacy adapter's projection while retaining raw saved bytes.
+    // The complete catalog includes archived anchors and the legacy-title projection.
     const complete = buildCompleteHabitCatalog(DEFAULT_HABITS, validatedOverrides, habitCatalogState, customNextWaveState, null, recommendationState);
     wake.value = complete.find(h => h.id === 'wake').params.targetTime;
     bed.value = complete.find(h => h.id === 'sleep').params.targetTime;
-    wake.scheduleSnapshot = { raw, wake:wake.value, bedtime:bed.value };
-    help.textContent = '';
+    dailyScheduleInitial = { raw, wake:wake.value, bedtime:bed.value };
+    clearDailyScheduleFeedback();
   } catch (error) {
-    wake.scheduleSnapshot = null;
+    dailyScheduleInitial = null;
     wake.value = ''; bed.value = '';
-    help.textContent = 'Saved schedule could not be read. Reload or import a valid backup before editing.';
+    document.getElementById('habitAnchorHelp').textContent = 'Saved schedule could not be read. Reload or import a valid backup before editing.';
   }
+  updateDailyScheduleActions();
 }
+
 function saveDailySchedule() {
-  const wake = document.getElementById('dailyWakeTime');
-  const bed = document.getElementById('dailyBedtime');
+  const [wake, bed] = dailyScheduleFields();
   const help = document.getElementById('habitAnchorHelp');
+  const initial = dailyScheduleInitial;
+  if (!initial) return false;
+  if (!isDailyScheduleDirty()) return true;
+  clearDailyScheduleFeedback();
+  const invalid = [
+    [wake, 'Choose a wake time between 3:00 AM and noon.'],
+    [bed, 'Choose a bedtime between 6:00 PM and 11:59 PM.'],
+  ].filter(([field]) => parseSystemClockTime(field.value) === null || !field.validity.valid);
+  if (invalid.length) {
+    for (const [field] of invalid) field.setAttribute('aria-invalid', 'true');
+    help.textContent = invalid.map(([,message]) => message).join(' ');
+    invalid[0][0].focus();
+    return false;
+  }
+  let raw;
   try {
-    const initial = wake.scheduleSnapshot;
-    if (!initial || localStorage.getItem(CUSTOM_HABITS_KEY) !== initial.raw) throw new Error('Saved habits changed. Reload before editing the daily schedule.');
-    if (parseSystemClockTime(wake.value) === null || parseSystemClockTime(bed.value) === null) throw new Error('Choose a wake time and bedtime.');
+    if (localStorage.getItem(CUSTOM_HABITS_KEY) !== initial.raw) throw new Error('Saved habits changed. Reload before editing the daily schedule.');
     const overrides = initial.raw === null ? {} : JSON.parse(initial.raw);
-    normalizeCustomHabitOverrides(overrides, DEFAULT_HABITS, true);
     assertHabitCatalogStorageIntegrity(habitCatalogState, DEFAULT_HABITS, categoryState.definitions.map(c => c.id), dateKey(new Date()));
     assertRecommendationIntegrity(habitCatalogState);
-    if (wake.value === initial.wake && bed.value === initial.bedtime) return true;
-    // Reuse existing authoritative clock parameters and the existing journal.
-    // No new storage key/schema, lifecycle migration, or history rewrite is needed.
+    // Both clock changes are one journaled write, conditional on the bytes read for the draft.
     for (const [id, value, old] of [['wake',wake.value,initial.wake],['sleep',bed.value,initial.bedtime]]) {
       if (value !== old) overrides[id] = { ...overrides[id], params:{ ...overrides[id]?.params, targetTime:value } };
     }
     normalizeCustomHabitOverrides(overrides, DEFAULT_HABITS, true);
-    commitStorageSnapshot(localStorage, { [CUSTOM_HABITS_KEY]:JSON.stringify(overrides) });
-    reloadHabits();
-    const previousGuard = renderingCommittedHabitEditorSnapshot;
-    renderingCommittedHabitEditorSnapshot = true;
-    try { renderHabits(new Date()); } finally { renderingCommittedHabitEditorSnapshot = previousGuard; }
-    queueNativeNotificationSync();
-    renderDailySchedule();
-    help.textContent = 'Daily schedule saved.';
-    return true;
+    raw = JSON.stringify(overrides);
+    commitStorageSnapshot(localStorage, { [CUSTOM_HABITS_KEY]:raw }, true, new Map([[CUSTOM_HABITS_KEY,initial.raw]]));
   } catch (error) {
     help.textContent = error.message || 'Daily schedule was not saved.';
     return false;
   }
+  dailyScheduleInitial = { raw, wake:wake.value, bedtime:bed.value };
+  updateDailyScheduleActions();
+  help.textContent = DAILY_SCHEDULE_SAVED_MESSAGE;
+  reloadHabits();
+  const previousGuard = renderingCommittedHabitEditorSnapshot;
+  renderingCommittedHabitEditorSnapshot = true;
+  try { renderHabits(new Date()); } finally { renderingCommittedHabitEditorSnapshot = previousGuard; }
+  queueNativeNotificationSync();
+  return true;
+}
+
+function requestDailyScheduleDeparture(continueToDestination, scroll = window.scrollY) {
+  if (currentActiveView !== 'settings' || !isDailyScheduleDirty()) return continueToDestination();
+  const dialog = document.getElementById('dailyScheduleLeaveDialog');
+  if (dialog.open) return;
+  const focus = lastDailyScheduleField || document.activeElement;
+  const restoreFocus = () => {
+    focus?.focus({ preventScroll:true });
+    window.scrollTo({ top:scroll, behavior:'instant' });
+  };
+  const finish = action => {
+    dialog.onclose = null;
+    dialog.close();
+    if (action === 'keep') return restoreFocus();
+    if (action === 'save') {
+      if (!saveDailySchedule()) {
+        if (!dailyScheduleFields().some(field => field.getAttribute('aria-invalid') === 'true')) restoreFocus();
+        return;
+      }
+      showToast(DAILY_SCHEDULE_SAVED_MESSAGE);
+    }
+    if (action === 'discard') {
+      const [wake, bed] = dailyScheduleFields();
+      wake.value = dailyScheduleInitial.wake;
+      bed.value = dailyScheduleInitial.bedtime;
+      clearDailyScheduleFeedback();
+      updateDailyScheduleActions();
+      renderDailySchedule();
+    }
+    continueToDestination();
+  };
+  for (const button of dialog.querySelectorAll('[data-schedule-action]')) {
+    button.onclick = () => finish(button.dataset.scheduleAction);
+  }
+  dialog.oncancel = event => { event.preventDefault(); finish('keep'); };
+  dialog.onclose = restoreFocus;
+  let pressedBackdrop = false;
+  const outside = event => {
+    const rect = dialog.getBoundingClientRect();
+    return event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom);
+  };
+  dialog.onpointerdown = event => { pressedBackdrop = outside(event); };
+  dialog.onclick = event => { if (pressedBackdrop && outside(event)) finish('keep'); };
+  dialog.showModal();
 }
 
 const viewScrollPositions = { home:0, insights:0, settings:0 };
@@ -14032,6 +14588,9 @@ function navigatePrimaryView(view, after = null, section = null) {
     if (!window.confirm('Discard unsaved changes?')) return;
   }
   if (!managing && view === currentActiveView && !section) return after?.();
+  if (view !== 'settings' && currentActiveView === 'settings' && isDailyScheduleDirty()) {
+    return requestDailyScheduleDeparture(() => navigatePrimaryView(view, after, section));
+  }
   if (managing) closeManagementFlow(true);
   else {
     viewScrollPositions[currentActiveView] = window.scrollY;
@@ -14068,7 +14627,7 @@ function init() {
   managementHistoryPosition = Number.isSafeInteger(history.state?.wavelengthHistoryPosition) ? history.state.wavelengthHistoryPosition : 0;
   history.replaceState({ ...(history.state || {}), wavelengthHistoryPosition:managementHistoryPosition }, '', location.href);
   reloadHabits();
-  state = loadState(ALL_HABITS);
+  state = loadState(ALL_HABITS, true);
   insightHistory = loadInsightHistory(ALL_HABITS, state);
   firstName = loadFirstName();
   const firstNameInput = document.getElementById('firstNameInput');
@@ -14088,8 +14647,11 @@ function init() {
 
   // Dynamic category navigation and full-screen management.
   renderCategoryTabs();
-  document.getElementById('manageCategoriesBtn').addEventListener('click', openCategoriesPage);
-  document.getElementById('categoriesBack').addEventListener('click', closeManagementFlow);
+  setupHomeManage();
+  document.getElementById('categoriesBack').addEventListener('click', event => {
+    if (managementOrigin === 'destination-recovery' || homeManageReturn?.flowId === managementFlowId) history.back();
+    else closeManagementFlow(event);
+  });
   document.getElementById('manageCategoryBack').addEventListener('click', goBackFromManageCategory);
   document.getElementById('habitEditorBack').addEventListener('click', requestLeaveHabitEditor);
   document.getElementById('habitEditorForm').addEventListener('submit', event => {
@@ -14115,6 +14677,13 @@ function init() {
     restoringArchivedHabitId = null;
   });
   document.getElementById('habitEditorReset').addEventListener('click', resetHabitEditorDefaults);
+  for (const field of dailyScheduleFields()) {
+    field.addEventListener('focus', () => { lastDailyScheduleField = field; });
+    for (const type of ['input','change']) field.addEventListener(type, () => {
+      if (dailyScheduleInitial) clearDailyScheduleFeedback();
+      updateDailyScheduleActions();
+    });
+  }
   document.getElementById('dailyScheduleSave').addEventListener('click', saveDailySchedule);
   document.getElementById('reviewStarterHabits').addEventListener('click', openStarterReplay);
   document.getElementById('starterReplayConfirm').addEventListener('click', confirmStarterReplay);
@@ -14139,14 +14708,16 @@ function init() {
   document.getElementById('categoryEditorSave').addEventListener('click', saveCategoryEditor);
   const categoryNameInput = document.getElementById('categoryNameInput');
   categoryNameInput.addEventListener('input', () => {
-    categoryEditorDirty = true;
+    categoryNameInteracted = true;
+    updateCategoryEditorValidity();
+  });
+  categoryNameInput.addEventListener('blur', () => {
+    if (categoryNameInteracted || document.getElementById('categoryEditorView').hidden) return;
+    categoryNameInteracted = true;
     updateCategoryEditorValidity();
   });
   const categoryEmojiInput = document.getElementById('categoryEmojiInput');
-  categoryEmojiInput.addEventListener('input', () => {
-    categoryEditorDirty = true;
-    updateCategoryEditorValidity();
-  });
+  categoryEmojiInput.addEventListener('input', updateCategoryEditorValidity);
   document.getElementById('categoryEditorBack').addEventListener('click', requestLeaveCategoryEditor);
   document.getElementById('nextWaveAction').addEventListener('click', focusNextWaveHabit);
   const nextUpMark = document.getElementById('nextWaveComplete');
@@ -14186,13 +14757,14 @@ function init() {
     const expanded = whyButton.getAttribute('aria-expanded') !== 'true';
     whyButton.setAttribute('aria-expanded', String(expanded));
     document.getElementById('nextUpWhyPanel').hidden = !expanded;
+    whyButton.focus({ preventScroll:true });
   });
   document.getElementById('nextUpWhyEdit').addEventListener('click', event => {
     event.preventDefault();
     const shown = whyButton.dataset.habitId;
     if (!shown || whyButton.getAttribute('aria-expanded') !== 'true' || !ensureCurrentRenderedDate(new Date())) return;
     renderNextWave();
-    if (whyButton.dataset.habitId === shown && whyButton.getAttribute('aria-expanded') === 'true') openHabitEditorPage(shown, 'home');
+    if (whyButton.dataset.habitId === shown && whyButton.getAttribute('aria-expanded') === 'true') openHabitEditorPage(shown, 'home', true);
   });
   document.getElementById('navHome').addEventListener('click', () => navigatePrimaryView('home'));
   document.getElementById('navInsights').addEventListener('click', () => navigatePrimaryView('insights'));
@@ -14210,38 +14782,28 @@ function init() {
       targetView = dockViews[(currentIndex + direction + dockViews.length) % dockViews.length];
     }
     navigatePrimaryView(targetView);
-    document.getElementById(`nav${targetView[0].toUpperCase()}${targetView.slice(1)}`).focus();
   });
 
-  // Reset
-  document.getElementById('resetBtn').addEventListener('click', () => {
-    const resetDate = new Date();
-    resetHabitDay(state, resetDate);
-    nextUpUndo = null;
-    if (!ensureCurrentRenderedDate(resetDate)) { /* refresh already happened */ }
-    clearInsightDate(insightHistory, resetDate);
-    saveState();
-    saveInsightHistory(resetDate);
-    renderHabits(resetDate);
-    renderInsights(resetDate);
-    showToast('↻ Today reset. Fresh start.');
-  });
-
-  // Full-screen scoped habit management.
-  document.getElementById('manageBtn').addEventListener('click', () => openManageCategoryPage(currentCat, 'home'));
+  document.getElementById('resetBtn').addEventListener('click', openResetTodayDialog);
+  const resetDialog = document.getElementById('resetTodayDialog');
+  document.getElementById('resetTodayCancel').addEventListener('click', () => closeResetTodayDialog());
+  document.getElementById('resetTodayConfirm').addEventListener('click', confirmResetToday);
+  resetDialog.addEventListener('cancel', event => { event.preventDefault(); closeResetTodayDialog(); });
 
   // Backup and restore across devices
   document.getElementById('exportBtn').addEventListener('click', () => exportBackup());
   const importButton = document.getElementById('importBtn');
   const importInput = document.getElementById('importFile');
-  importButton.addEventListener('click', () => importInput.click());
-  importInput.addEventListener('change', async () => {
+  importButton.addEventListener('click', () => requestDailyScheduleDeparture(() => importInput.click()));
+  importInput.addEventListener('change', () => {
     const file = importInput.files?.[0];
     importInput.value = '';
     if (!file || importButton.disabled) return;
-    importButton.disabled = true;
-    try { await importBackupFile(file, confirmBackupRestore); }
-    finally { importButton.disabled = false; importButton.focus({ preventScroll:true }); }
+    requestDailyScheduleDeparture(async () => {
+      importButton.disabled = true;
+      try { await importBackupFile(file, confirmBackupRestore); }
+      finally { importButton.disabled = false; importButton.focus({ preventScroll:true }); }
+    });
   });
 
   setupOfflineStatus();
@@ -14251,7 +14813,19 @@ function init() {
 
   // Back follows the full-screen hierarchy and protects an unsaved editor draft.
   window.addEventListener('popstate', event => {
+    if (resetTodayHistoryOpen && !event.state?.favorableResetToday) {
+      closeResetTodayDialog(true);
+      return;
+    }
+    if (event.state?.favorableResetToday) return;
     const destinationPosition = event.state?.wavelengthHistoryPosition ?? 0;
+    if (pendingScheduleHistoryReversal) {
+      const { delta, scroll } = pendingScheduleHistoryReversal;
+      pendingScheduleHistoryReversal = null;
+      managementHistoryPosition = destinationPosition;
+      requestDailyScheduleDeparture(() => history.go(delta), scroll);
+      return;
+    }
     if (pendingHabitHistoryReversal) {
       const pending = pendingHabitHistoryReversal;
       pendingHabitHistoryReversal = null;
@@ -14263,6 +14837,14 @@ function init() {
     const committedReturn = consumeCommittedHabitEditorReturn(route);
     if (suppressNextManagementPop) {
       suppressNextManagementPop = false;
+      return;
+    }
+    if (currentActiveView === 'settings' && isDailyScheduleDirty()) {
+      const delta = destinationPosition - managementHistoryPosition;
+      if (!delta) return;
+      // Restore the Settings history entry before asking, as with the habit editor.
+      pendingScheduleHistoryReversal = { delta, scroll:window.scrollY };
+      history.go(-delta);
       return;
     }
     if (!document.getElementById('habitEditorView').hidden && habitEditorDirty) {
@@ -14286,11 +14868,10 @@ function init() {
     const restoreReturn = () => {
       const mainView = event.state?.wavelengthMainView;
       if (['home','insights','settings'].includes(mainView)) setActiveView(mainView, false);
-      restoreManagementRoute(route);
+      return restoreManagementRoute(route);
     };
-    if (committedReturn) renderCommittedHabitEditorReturn(restoreReturn);
-    else restoreReturn();
-    if (!route) focusPrimaryView(currentActiveView, event.state?.wavelengthSettingsSection);
+    const focusRestored = committedReturn ? renderCommittedHabitEditorReturn(restoreReturn) : restoreReturn();
+    if (!route && !focusRestored) focusPrimaryView(currentActiveView, event.state?.wavelengthSettingsSection);
   });
 
   // Escape mirrors Back within the management hierarchy.
@@ -14343,6 +14924,7 @@ const STARTER_AREAS = [
   ['hygiene','Hygiene','Everyday care',['floss','brush-teeth'],'<path d="M12 5.5c3-2.5 7-1.5 7 2.8 0 2.8-1.6 4.4-2 7-.3 2.5-.8 4.7-2.4 4.7-1.8 0-1-6-2.6-6s-.8 6-2.6 6c-1.6 0-2.1-2.2-2.4-4.7-.4-2.6-2-4.2-2-7C5 4 9 3 12 5.5Z"/>'],
 ];
 const STARTER_CLOCKS = { daylight:['wake','Wake time'], dinner:['dinner','Finish by'], winddown:['sleep','Bedtime'] };
+const STARTER_WATER_UNITS = ['oz','mL','L','cups'];
 const STARTER_WEATHER_IDS = new Set(['daylight','hydrate','beach','sunscreen']);
 let starterDraft;
 let starterCommitting = false;
@@ -14373,7 +14955,7 @@ function starterReplayEmptyCopy(areas) {
         (hasArchive ? ' You can restore archived habits from Archived habits.' : '');
     }
     if (neverAdded.every(habit => getCategoryDefinition(habit.cat)?.archived === true)) {
-      return `The remaining starter habits for ${scope} are in archived categories. You can browse other habits from Home.`;
+      return `The remaining starter habits for ${scope} are in archived routines. You can browse other habits from Home.`;
     }
   }
   return 'No starter habits are available in this selection. You can browse other habits from Home.';
@@ -14432,7 +15014,7 @@ function openStarterReplay() {
     document.getElementById('starterReplayHeading').focus({preventScroll:true});
   } catch (error) {
     starterReplay = null;
-    showToast(error.message || 'Starter habits could not be opened.');
+    showToast(getRoutineErrorCopy(error.message) || 'Starter habits could not be opened.');
   }
 }
 
@@ -14479,7 +15061,7 @@ function confirmStarterReplay() {
     commitStorageSnapshot(localStorage,{[HABIT_CATALOG_KEY]:JSON.stringify(nextCatalog)},true);
     habitCatalogState = nextCatalog;
   } catch (error) {
-    setStarterReplayError(error.message || 'Could not add starter habits.');
+    setStarterReplayError(getRoutineErrorCopy(error.message) || 'Could not add starter habits.');
     return;
   }
   document.getElementById('starterReplayDialog').close();
@@ -14559,9 +15141,18 @@ function showStarterWeatherOffer() {
   offer.setAttribute('aria-label','Optional local conditions');
   offer.innerHTML = `<p>To check local conditions, Favorable can send coordinates to Open-Meteo for weather and air quality. You can turn this on later in Settings.</p>
     ${starterButton('starterWeatherEnable','Use local conditions',true)} ${starterButton('starterWeatherLater','Not now')}
+    ${starterButton('starterWeatherSettings','Settings → Local conditions')}
     <p id="starterWeatherOfferStatus" role="status"></p>`;
-  document.getElementById('nextWaveCard').closest('.insights').after(offer);
+  document.getElementById('habitList').after(offer);
   offer.querySelector('#starterWeatherEnable').onclick = () => changeStarterWeather(true);
+  offer.querySelector('#starterWeatherSettings').onclick = () => navigatePrimaryView('settings', () => {
+    requestAnimationFrame(() => {
+      const heading = document.getElementById('starterWeatherHeading');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll:true });
+      heading.scrollIntoView({ block:'start', behavior:'instant' });
+    });
+  });
   offer.querySelector('#starterWeatherLater').onclick = () => {
     if (readStarterWeather() !== 'on') starterWeatherRevision++;
     offer.remove();
@@ -14635,12 +15226,77 @@ function writeStarterDraft() {
 
 function showStarterError(message) {
   const error = document.getElementById('onboardingError');
-  error.hidden = !message;
-  error.textContent = message;
+  if (error.textContent !== message) error.textContent = message;
 }
 
 function starterChoiceIds(draft) {
   return starterOffers(draft.areas).filter(id => draft.choices[id] === true);
+}
+
+function validateStarterFields(draft) {
+  const errors = new Map();
+  for (const habitId of starterChoiceIds(draft)) {
+    if (habitId === 'hydrate') {
+      validateStarterWater(draft, errors);
+      continue;
+    }
+    if (!STARTER_CLOCKS[habitId]) continue;
+    const [id,label] = STARTER_CLOCKS[habitId];
+    const { min,max } = SYSTEM_HABIT_PARAMETER_DEFS[id].targetTime;
+    const value = draft.values[id];
+    if (parseSystemClockTime(value) === null || value < min || value > max) {
+      errors.set(id, `${label}: choose a time between ${formatSystemClockTime(min)} and ${formatSystemClockTime(max)}.`);
+    }
+  }
+  return errors;
+}
+
+function starterWaterMeasurement(draft) {
+  const { target,step,unit = 'oz' } = draft.values;
+  if (!draft.water || (!target && !step)) return null;
+  return { measurement:'amount', target:Number(target), step:Number(step), unit };
+}
+
+function validateStarterWater(draft, errors) {
+  const measurement = starterWaterMeasurement(draft);
+  if (!measurement) return;
+  const { target,step,unit } = measurement;
+  const validAmount = value => normalizeMeasurementConfig({ measurement:'amount', target:value, step:value, unit:'oz' }).type === 'amount';
+  if (!STARTER_WATER_UNITS.includes(unit)) errors.set('unit','Choose a unit for your amounts.');
+  if (!validAmount(target)) errors.set('target','Enter a daily goal from 0.01 to 1,000,000, with up to two decimal places.');
+  if (!validAmount(step)) errors.set('step','Enter an amount per tap from 0.01 to 1,000,000, with up to two decimal places.');
+  else if (!errors.has('target') && step > target) errors.set('step','Add per tap must be no larger than the daily goal.');
+}
+
+function showStarterFieldErrors(errors, focusFirst = false) {
+  const inputs = [...document.querySelectorAll('#onboardingScreen [data-onboarding-value]')];
+  for (const input of inputs) {
+    const message = document.getElementById(`${input.id}-error`);
+    if (!message) continue;
+    const error = errors.get(input.dataset.onboardingValue);
+    if (error) input.setAttribute('aria-invalid','true');
+    else input.removeAttribute('aria-invalid');
+    const descriptions = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== message.id);
+    input.setAttribute('aria-describedby', [...descriptions, ...(error ? [message.id] : [])].join(' '));
+    message.textContent = error || '';
+    message.hidden = !error;
+  }
+  const count = errors.size;
+  showStarterError(count ? `Check ${count} ${count === 1 ? 'field' : 'fields'}.` : '');
+  const first = focusFirst && inputs.find(input => errors.has(input.dataset.onboardingValue));
+  if (first) {
+    first.focus({ preventScroll:true });
+    first.scrollIntoView({ block:'center', inline:'nearest' });
+  }
+}
+
+function refreshStarterFieldErrors() {
+  if (document.querySelector('#onboardingScreen [aria-invalid="true"]')) showStarterFieldErrors(validateStarterFields(starterDraft));
+  else showStarterError('');
+}
+
+function starterFieldError(id) {
+  return `<small class="first-run-field-error" id="${id}-error" hidden></small>`;
 }
 
 function buildStarterActivation(draft, today, skip) {
@@ -14652,21 +15308,12 @@ function buildStarterActivation(draft, today, skip) {
   catalog.status = DEFAULT_HABITS.map(habit => ({ habitId:habit.id, initialActive:false,
     changes:chosen.has(habit.id) ? [{ date:today, active:true }] : [] }));
   for (const clock of Object.keys(STARTER_CLOCKS).filter(id => chosen.has(id))) {
-    const [id, label] = STARTER_CLOCKS[clock];
-    const targetTime = draft.values[id];
-    const { min,max } = SYSTEM_HABIT_PARAMETER_DEFS[id].targetTime;
-    if (parseSystemClockTime(targetTime) === null || targetTime < min || targetTime > max) {
-      throw new Error(`${label}: choose a time between ${formatSystemClockTime(min)} and ${formatSystemClockTime(max)}, or uncheck the habit.`);
-    }
-    overrides[id] = { params:{ targetTime } };
+    const [id] = STARTER_CLOCKS[clock];
+    overrides[id] = { params:{ targetTime:draft.values[id] } };
   }
   if (chosen.has('hydrate')) {
-    if (draft.water && (draft.values.target || draft.values.step)) {
-      const { target,step,unit = 'oz' } = draft.values;
-      const measurement = { measurement:'amount', target:Number(target), step:Number(step), unit };
-      if (normalizeMeasurementConfig(measurement).type !== 'amount') throw new Error('Enter a water target and an increment no larger than the target, or turn off amount tracking.');
-      overrides.hydrate = measurement;
-    }
+    const measurement = starterWaterMeasurement(draft);
+    if (measurement) overrides.hydrate = measurement;
     // A fresh profile has no legacy quantity goal. Use check-off if no goal was supplied.
     catalog.fieldSettings.push({ habitId:'hydrate', durationMode:'planned', plannedDuration:2, targetMode:'standard' });
   }
@@ -14684,33 +15331,51 @@ function starterButton(id, label, primary = false, disabled = false) {
 function starterClockField(habitId) {
   const [id,label] = STARTER_CLOCKS[habitId];
   const field = SYSTEM_HABIT_PARAMETER_DEFS[id].targetTime;
-  const value = starterDraft.values[id] || '';
+  const saved = starterDraft.values[id];
+  const value = parseSystemClockTime(saved) === null ? '' : saved;
+  const help = { wake:'Sets your daily schedule. No alarm.', sleep:'Sets your daily schedule. No reminder.', dinner:'For dinner suggestions only. You can still log later.' }[id];
   return `<label for="starterClock-${id}">${label}</label><div class="first-run-clock" data-empty="${!value}">
-    <input id="starterClock-${id}" type="time" data-onboarding-value="${id}" min="${field.min}" max="${field.max}" value="${escapeHtml(value)}">
+    <input id="starterClock-${id}" type="time" data-onboarding-value="${id}" min="${field.min}" max="${field.max}" aria-describedby="starterClock-${id}-help" value="${escapeHtml(value)}">
     <span class="first-run-clock-cue" aria-hidden="true">Choose a time</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-  </div>`;
+  </div>${starterFieldError(`starterClock-${id}`)}<small id="starterClock-${id}-help">${help}</small>`;
 }
 
 function starterWaterFields() {
-  const { target = '', step = '', unit: savedUnit } = starterDraft.values;
-  const units = ['oz','mL','L','cups'];
-  const unit = units.includes(savedUnit) ? savedUnit : 'oz';
-  return `<button id="onboardingWaterToggle" class="modal-btn" type="button" aria-expanded="${starterDraft.water}">Optional: track an amount</button>
+  const { target = '', step = '', unit: savedUnit = 'oz' } = starterDraft.values;
+  const unit = STARTER_WATER_UNITS.includes(savedUnit) ? savedUnit : '';
+  return `<button id="onboardingWaterToggle" class="modal-btn" type="button" aria-controls="onboardingWaterFields" aria-expanded="${starterDraft.water}">${starterWaterToggleLabel()}</button>
     <div class="first-run-fields" style="padding:0" ${starterDraft.water ? '' : 'hidden'} id="onboardingWaterFields">
-      <label for="onboardingWaterGoal">Total daily goal</label>
-      <div class="first-run-amount-entry"><input id="onboardingWaterGoal" type="number" inputmode="decimal" min="0.01" step="0.01" data-onboarding-value="target" aria-describedby="onboardingWaterGoalUnit" value="${escapeHtml(target)}"><span id="onboardingWaterGoalUnit" data-onboarding-water-unit>${unit}</span></div>
-      <label for="onboardingWaterStep">Amount per tap</label>
-      <div class="first-run-amount-entry"><input id="onboardingWaterStep" type="number" inputmode="decimal" min="0.01" step="0.01" data-onboarding-value="step" aria-describedby="onboardingWaterStepHelp onboardingWaterStepUnit" value="${escapeHtml(step)}"><span id="onboardingWaterStepUnit" data-onboarding-water-unit>${unit}</span></div>
+      <label for="onboardingWaterUnit">Unit</label>
+      <select id="onboardingWaterUnit" data-onboarding-value="unit">${unit ? '' : '<option value="" selected disabled>Choose a unit</option>'}${STARTER_WATER_UNITS.map(value => `<option${value === unit ? ' selected' : ''}>${value}</option>`).join('')}</select>
+      ${starterFieldError('onboardingWaterUnit')}
+      <label for="onboardingWaterGoal">Daily goal</label>
+      <div class="first-run-amount-entry"><input id="onboardingWaterGoal" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" data-onboarding-value="target" aria-describedby="onboardingWaterGoalUnit" value="${escapeHtml(target)}"><span id="onboardingWaterGoalUnit" data-onboarding-water-unit>${unit}</span></div>
+      ${starterFieldError('onboardingWaterGoal')}
+      <label for="onboardingWaterStep">Add per tap</label>
+      <div class="first-run-amount-entry"><input id="onboardingWaterStep" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" data-onboarding-value="step" aria-describedby="onboardingWaterStepHelp onboardingWaterStepUnit" value="${escapeHtml(step)}"><span id="onboardingWaterStepUnit" data-onboarding-water-unit>${unit}</span></div>
+      ${starterFieldError('onboardingWaterStep')}
       <small id="onboardingWaterStepHelp">Each tap on the habit adds this amount toward your daily goal.</small>
-      <label>Unit<select data-onboarding-value="unit">${units.map(value => `<option${value === unit ? ' selected' : ''}>${value}</option>`).join('')}</select></label>
-      <small>Leave both amounts blank to use simple check-off. You can start tracking amounts later.</small>
+      <small>Leave both amounts blank to use Check once.</small>
     </div>`;
 }
 
+function starterWaterToggleLabel() {
+  return starterDraft.water ? 'Use Check once' : 'Track an amount instead';
+}
+
 function syncStarterCount() {
-  const count = starterChoiceIds(starterDraft).length;
-  document.getElementById('onboardingCount').textContent = count ? `${count} ${count === 1 ? 'habit' : 'habits'} to add` : 'No habits to add';
+  const selected = starterChoiceIds(starterDraft);
+  const count = selected.length;
+  const pending = selected.filter(id => STARTER_CLOCKS[id] && parseSystemClockTime(starterDraft.values[STARTER_CLOCKS[id][0]]) === null).length;
+  const update = (id, text) => {
+    const node = document.getElementById(id);
+    if (node.textContent !== text) node.textContent = text;
+    return node;
+  };
+  update('onboardingCount', `${count} selected`);
+  update('onboardingFinish', count ? `Add ${count} ${count === 1 ? 'habit' : 'habits'}` : 'Start with no habits');
+  update('onboardingTimeCount', pending ? `${pending} ${pending === 1 ? 'time' : 'times'} to choose` : '').hidden = !pending;
   document.getElementById('onboardingClear').disabled = !count;
 }
 
@@ -14744,15 +15409,19 @@ function bindStarterKeyboardLayout() {
       if (!editing) return;
       const bounds = body.getBoundingClientRect();
       const input = field.getBoundingClientRect();
+      const error = document.getElementById(`${field.id}-error`);
+      const end = error && !error.hidden ? error.getBoundingClientRect().bottom : input.bottom;
       const top = Math.max(bounds.top, viewport.offsetTop) + 8;
       const bottom = Math.min(bounds.bottom, viewport.offsetTop + height) - 8;
-      if (input.bottom > bottom) body.scrollTop += input.bottom - bottom;
+      if (end > bottom && end - input.top <= bottom - top) body.scrollTop += end - bottom;
+      else if (input.bottom > bottom) body.scrollTop += input.bottom - bottom;
       else if (input.top < top) body.scrollTop -= top - input.top;
     });
   }
   viewport.addEventListener('resize', update);
   welcome.addEventListener('focusin', update);
   welcome.addEventListener('focusout', update);
+  welcome.addEventListener('input', update);
 }
 
 function renderStarterSetup({ focusTitle = true } = {}) {
@@ -14760,67 +15429,133 @@ function renderStarterSetup({ focusTitle = true } = {}) {
   const controls = document.getElementById('onboardingControls');
   showStarterError('');
   if (starterDraft.screen === 'areas') {
-    screen.innerHTML = `<span class="first-run-eyebrow">WELCOME</span><h1 id="firstRunTitle" tabindex="-1">What would you like help with?</h1>
-      <p class="first-run-helper">Select one or more areas. You’ll review the suggested habits before anything is added.</p>
+    screen.innerHTML = `<span class="first-run-eyebrow">Step 1 of 2</span><div class="first-run-welcome-progress" aria-hidden="true"><span></span><span></span></div>
+      <h1 id="firstRunTitle" tabindex="-1">What would you like help with?</h1>
+      <p class="first-run-helper">Pick one or more areas. Next Up suggests one habit at a time based on your schedule and progress.</p>
+      <div class="first-run-extra">
+        <button class="modal-btn" id="onboardingExampleToggle" type="button" aria-expanded="false" aria-controls="onboardingExample">Try a Next Up example</button>
+        <div id="onboardingExample" class="first-run-review-card first-run-extra-panel" hidden>
+          <strong>Example</strong>
+          <p role="status"><strong id="onboardingExampleHabit">Breakfast</strong><span id="onboardingExampleReason" hidden><br>Suggested because you finished breakfast.</span></p>
+          <div class="first-run-example-buttons">
+            ${starterButton('onboardingExampleDone','Mark breakfast done')}
+            <button class="modal-btn" id="onboardingExampleRetry" type="button" hidden>Try again</button>
+            ${starterButton('onboardingExampleClose','Close')}
+          </div>
+        </div>
+      </div>
       <div class="first-run-rows" role="group" aria-label="Areas of interest">${STARTER_AREAS.map(([id,title,sub,,glyph]) => {
         const picked = starterDraft.areas.includes(id);
         return `<button type="button" class="first-run-row" data-onboarding-area="${id}" aria-pressed="${picked}"><span class="first-run-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${glyph}</svg></span><span><strong>${title}</strong><small>${sub}</small></span><span class="first-run-tick" aria-hidden="true">${picked ? '✓' : ''}</span></button>`;
-      }).join('')}</div>`;
-    controls.innerHTML = starterButton('onboardingContinue','Continue',true,!starterDraft.areas.length) + starterButton('onboardingSkip','Skip setup');
+      }).join('')}</div>
+      <p class="first-run-note">No account needed. Your habits are saved locally.</p>
+      <div class="first-run-extra">
+        <button class="modal-btn" id="onboardingBackupToggle" type="button" aria-expanded="false" aria-controls="onboardingBackup">Already have a backup?</button>
+        <p class="first-run-review-card first-run-extra-panel" id="onboardingBackup" hidden>Export from Settings → Backup → Backup / Share. To restore on this device, start with no habits, then go to Settings → Backup → Import backup. Review what will be replaced before confirming.</p>
+      </div>
+      <dialog class="management-dialog" id="onboardingDiscardDialog" aria-labelledby="onboardingDiscardTitle" aria-describedby="onboardingDiscardDetail">
+        <div class="category-options-content">
+          <h2 id="onboardingDiscardTitle">Discard your setup choices?</h2>
+          <p id="onboardingDiscardDetail">Your draft will be removed and no habits will be added.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn" id="onboardingDiscardKeep" type="button" autofocus>Keep choices</button>
+          ${starterButton('onboardingDiscardConfirm','Discard and start empty',true)}
+        </div>
+      </dialog>`;
+    controls.innerHTML = starterButton('onboardingContinue','',true) + starterButton('onboardingSkip','Start with no habits');
+    const continueButton = document.getElementById('onboardingContinue');
+    const updateOfferCount = () => {
+      const count = starterOffers(starterDraft.areas).length;
+      continueButton.textContent = `Review ${count} suggested ${count === 1 ? 'habit' : 'habits'}`;
+      continueButton.disabled = !starterDraft.areas.length;
+    };
+    updateOfferCount();
+    const example = document.getElementById('onboardingExample');
+    const exampleToggle = document.getElementById('onboardingExampleToggle');
+    const exampleDone = document.getElementById('onboardingExampleDone');
+    const exampleRetry = document.getElementById('onboardingExampleRetry');
+    const setExampleStep = done => {
+      document.getElementById('onboardingExampleHabit').textContent = done ? 'Brush teeth' : 'Breakfast';
+      document.getElementById('onboardingExampleReason').hidden = !done;
+      exampleDone.hidden = done;
+      exampleRetry.hidden = !done;
+    };
+    const setExampleOpen = open => {
+      example.hidden = !open;
+      exampleToggle.setAttribute('aria-expanded', String(open));
+      if (!open) setExampleStep(false);
+    };
+    exampleToggle.onclick = () => setExampleOpen(example.hidden);
+    exampleDone.onclick = () => { setExampleStep(true); exampleRetry.focus(); };
+    exampleRetry.onclick = () => { setExampleStep(false); exampleDone.focus(); };
+    document.getElementById('onboardingExampleClose').onclick = () => { setExampleOpen(false); exampleToggle.focus(); };
+    document.getElementById('onboardingBackupToggle').onclick = event => {
+      const detail = document.getElementById('onboardingBackup');
+      detail.hidden = !detail.hidden;
+      event.currentTarget.setAttribute('aria-expanded', String(!detail.hidden));
+    };
     screen.querySelectorAll('[data-onboarding-area]').forEach(button => button.addEventListener('click', () => {
       const id = button.dataset.onboardingArea;
       const picked = !starterDraft.areas.includes(id);
       if (picked) starterDraft.areas.push(id);
-      else {
-        starterDraft.areas = starterDraft.areas.filter(area => area !== id);
-        const remaining = starterOffers(starterDraft.areas);
-        for (const choice of Object.keys(starterDraft.choices)) if (!remaining.includes(choice)) starterDraft.choices[choice] = false;
-      }
+      // Keep choices for removed areas in the draft; only current offers are active.
+      else starterDraft.areas = starterDraft.areas.filter(area => area !== id);
       button.setAttribute('aria-pressed', String(picked));
       button.querySelector('.first-run-tick').textContent = picked ? '✓' : '';
-      document.getElementById('onboardingContinue').disabled = !starterDraft.areas.length;
+      updateOfferCount();
       writeStarterDraft();
     }));
-    document.getElementById('onboardingContinue').onclick = () => {
+    continueButton.onclick = () => {
       for (const id of starterOffers(starterDraft.areas)) if (!Object.hasOwn(starterDraft.choices, id)) starterDraft.choices[id] = id !== 'sunscreen';
       starterDraft.screen = 'review';
       renderStarterSetup();
       writeStarterDraft();
     };
-    document.getElementById('onboardingSkip').onclick = () => finishStarterSetup(true);
+    const discard = document.getElementById('onboardingDiscardDialog');
+    document.getElementById('onboardingDiscardKeep').onclick = () => discard.close();
+    document.getElementById('onboardingDiscardConfirm').onclick = () => { discard.close(); finishStarterSetup(true); };
+    document.getElementById('onboardingSkip').onclick = () => {
+      const hasChoices = starterDraft.areas.length || Object.keys(starterDraft.choices).length || Object.values(starterDraft.values).some(Boolean) || starterDraft.water;
+      if (hasChoices) discard.showModal();
+      else finishStarterSetup(true);
+    };
   } else {
     const offers = starterOffers(starterDraft.areas);
-    screen.innerHTML = `<span class="first-run-eyebrow">YOUR STARTERS</span><h1 id="firstRunTitle" tabindex="-1">Review your starter habits</h1>
-      <p class="first-run-helper">Uncheck anything you don’t want. You can always add habits later.</p>
+    screen.innerHTML = `<span class="first-run-eyebrow">Step 2 of 2</span><h1 id="firstRunTitle" tabindex="-1">Review your habits</h1>
+      <p class="first-run-helper">Keep just the ones you want. You can change days and timing in Edit habit.</p>
       <div class="first-run-toolbar"><span id="onboardingCount" role="status"></span>${starterButton('onboardingClear','Clear all')}</div>
       <div class="first-run-rows">${offers.map(id => {
         const habit = DEFAULT_HABITS.find(item => item.id === id);
         if (!habit) throw new Error('A suggested habit is unavailable.');
-        const groups = STARTER_AREAS.filter(area => starterDraft.areas.includes(area[0]) && area[3].includes(id));
-        const context = groups.map(area => area[1]).join(' · ');
+        const sharedDinner = id === 'dinner' && starterDraft.areas.includes('meal') && starterDraft.areas.includes('rest');
         const fields = STARTER_CLOCKS[id] ? starterClockField(id) : id === 'hydrate' ? starterWaterFields() : '';
-        const note = id === 'brush-teeth' ? `<small>${escapeHtml(habit.note)}</small>` : '';
-        return `<div class="first-run-review-card"><label class="first-run-row"><input type="checkbox" data-onboarding-habit="${id}"${starterDraft.choices[id] ? ' checked' : ''}><span><strong>${escapeHtml(habit.text)}</strong><small>${escapeHtml(context)}</small>${note}</span></label>
+        const note = sharedDinner ? 'Meals and wind down · Added once' : id === 'hydrate' ? 'Check once, or set an amount.' : habit.note;
+        return `<div class="first-run-review-card"><label class="first-run-row"><input type="checkbox" data-onboarding-habit="${id}"${starterDraft.choices[id] ? ' checked' : ''}><span><strong>${escapeHtml(habit.text)}</strong>${note ? `<small>${escapeHtml(note)}</small>` : ''}</span></label>
           ${fields ? `<div class="first-run-fields" ${starterDraft.choices[id] ? '' : 'hidden'}>${fields}</div>` : ''}</div>`;
       }).join('')}</div>`;
-    controls.innerHTML = starterButton('onboardingFinish','Finish setup',true) + starterButton('onboardingEditAreas','‹ Edit areas');
+    controls.innerHTML = '<p class="first-run-review-status" id="onboardingTimeCount" hidden></p>' + starterButton('onboardingFinish','',true) + starterButton('onboardingEditAreas','‹ Edit areas');
     syncStarterCount();
     screen.querySelectorAll('[data-onboarding-habit]').forEach(input => input.addEventListener('change', () => {
       starterDraft.choices[input.dataset.onboardingHabit] = input.checked;
       const fields = input.closest('.first-run-review-card').querySelector('.first-run-fields');
       if (fields) fields.hidden = !input.checked;
-      showStarterError('');
+      refreshStarterFieldErrors();
       syncStarterCount();
       writeStarterDraft();
     }));
     screen.querySelectorAll('[data-onboarding-value]').forEach(input => {
       const store = () => {
-        starterDraft.values[input.dataset.onboardingValue] = input.value;
+        // Number controls report bad keyboard input as an empty value. Keep it
+        // distinct from an intentional blank, including after a draft reload.
+        starterDraft.values[input.dataset.onboardingValue] = input.validity.badInput || input.value.length > 24 ? 'invalid' : input.value;
         if (input.type === 'time') input.parentElement.dataset.empty = String(!input.value);
         if (input.dataset.onboardingValue === 'unit') {
           for (const label of screen.querySelectorAll('[data-onboarding-water-unit]')) label.textContent = input.value;
         }
-        showStarterError(''); writeStarterDraft();
+        refreshStarterFieldErrors();
+        if (input.type === 'time') syncStarterCount();
+        writeStarterDraft();
       };
       input.addEventListener('input', store);
       input.addEventListener('change', store);
@@ -14828,17 +15563,19 @@ function renderStarterSetup({ focusTitle = true } = {}) {
     screen.querySelector('#onboardingWaterToggle')?.addEventListener('click', event => {
       starterDraft.water = !starterDraft.water;
       event.currentTarget.setAttribute('aria-expanded', String(starterDraft.water));
+      event.currentTarget.textContent = starterWaterToggleLabel();
       screen.querySelector('#onboardingWaterFields').hidden = !starterDraft.water;
+      refreshStarterFieldErrors();
       writeStarterDraft();
     });
     document.getElementById('onboardingClear').onclick = () => {
+      for (const id of Object.keys(starterDraft.choices)) starterDraft.choices[id] = false;
       for (const input of screen.querySelectorAll('[data-onboarding-habit]:checked')) {
         input.checked = false;
-        starterDraft.choices[input.dataset.onboardingHabit] = false;
         const fields = input.closest('.first-run-review-card').querySelector('.first-run-fields');
         if (fields) fields.hidden = true;
       }
-      showStarterError('');
+      refreshStarterFieldErrors();
       syncStarterCount();
       document.getElementById('onboardingFinish').focus({ preventScroll:true });
       writeStarterDraft();
@@ -14862,6 +15599,14 @@ function finishStarterSetup(skip) {
   let activation;
   try {
     if (!['empty','draft'].includes(readFavorableStorageMode())) throw new Error('Saved data changed. Reopen Favorable before continuing.');
+    if (!skip) {
+      const errors = validateStarterFields(starterDraft);
+      if (errors.size) {
+        starterCommitting = false;
+        showStarterFieldErrors(errors, true);
+        return;
+      }
+    }
     activation = buildStarterActivation(starterDraft, dateKey(new Date()), skip);
     commitStorageSnapshot(localStorage, {
       [HABIT_CATALOG_KEY]:JSON.stringify(activation.catalog),
@@ -14873,7 +15618,7 @@ function finishStarterSetup(skip) {
     }, true);
   } catch (error) {
     starterCommitting = false;
-    showStarterError(error.name === 'QuotaExceededError' ? 'Setup could not be saved. No habits were added. Try again after freeing storage.' : error.message || 'Setup could not be saved.');
+    showStarterError(error.name === 'QuotaExceededError' ? 'Setup could not be saved. No habits were added. Try again after freeing storage.' : getRoutineErrorCopy(error.message) || 'Setup could not be saved.');
     return;
   }
   document.getElementById('firstRunWelcome').hidden = true;
@@ -14882,7 +15627,8 @@ function finishStarterSetup(skip) {
   const greeting = document.getElementById('greeting');
   greeting.tabIndex = -1;
   greeting.focus({ preventScroll:true });
-  showToast('Setup complete');
+  const added = activation.ids.length;
+  if (added) showToast(`${added} ${added === 1 ? 'habit' : 'habits'} added.`);
 }
 
 function showFavorableHold(title, detail = 'No setup changes were made.') {

@@ -368,7 +368,7 @@ for (const [label, htmlPath] of builds) {
     `${label}: prospective evidence uses its own local-only storage domain`);
   assert.match(html, /let insightHistory = normalizeInsightHistory\(null, DEFAULT_HABITS\)/,
     `${label}: evidence starts empty and never backfills historical weather`);
-  assert.match(html, /function saveInsightHistory\(now = new Date\(\)\)[\s\S]*pruneInsightHistory\(insightHistory, now, 400\)[\s\S]*localStorage\.setItem\(INSIGHT_STORAGE_KEY/,
+  assert.match(extractFunction(html, 'saveInsightHistory'), /pruneInsightHistory\(candidate, now, 400\)[\s\S]*normalizeInsightHistory\(candidate,[\s\S]*localStorage\.setItem\(INSIGHT_STORAGE_KEY/,
     `${label}: persisted evidence is normalized and retention-bounded`);
   assert.match(html, /let rhythmWeatherReadyGeneration = -1/,
     `${label}: partial environmental responses are not ready for evidence`);
@@ -378,9 +378,9 @@ for (const [label, htmlPath] of builds) {
     `${label}: successful forecast snapshots carry their acquisition timestamp`);
   assert.match(html, /const aqiObservedAt = Date\.now\(\)[\s\S]*updateRhythmAnchors\(\{ \.\.\.rhythmWeatherData, aqi, aqiObservedAt \}, now\)/,
     `${label}: successful AQI snapshots carry their acquisition timestamp`);
-  assert.match(html, /function renderNextWave\(now = new Date\(\)\)[\s\S]*rhythmWeatherReadyGeneration === rhythmWeatherGeneration[\s\S]*recordInsightSuggestion\(insightHistory, suggestion, rhythmWeatherData, now, exposure\)/,
+  assert.match(extractFunction(html, 'renderNextWave'), /homeVisible && exposure &&[\s\S]*rhythmWeatherReadyGeneration === rhythmWeatherGeneration[\s\S]*saveCurrentInsightChange\(now, history => recordInsightSuggestion\(history, suggestion, rhythmWeatherData, now, exposure\)/,
     `${label}: only the stable final recommendation and its cue snapshot are recorded`);
-  assert.match(html, /!document\.getElementById\('homeView'\)\.hidden[\s\S]*recordInsightSuggestion/,
+  assert.match(extractFunction(html, 'renderNextWave'), /const home = document\.getElementById\('homeView'\);\s*const homeVisible = !home\.hidden;/,
     `${label}: contextual evidence requires a visible Home recommendation`);
   assert.match(html, /function setActiveView\(view,[^)]*\)[\s\S]*activeView === 'home'[\s\S]*renderNextWave\(viewNow\)/,
     `${label}: returning Home reconsiders a finalized candidate only after it becomes visible`);
@@ -397,16 +397,16 @@ for (const [label, htmlPath] of builds) {
     `${label}: check-once toggles reject stale rendered dates`);
   assert.match(html, /function adjustMeasuredHabit\(id, direction\)[\s\S]*if \(!ensureCurrentRenderedDate\(now\)\) return/,
     `${label}: measured controls reject stale rendered dates`);
-  assert.match(html, /function focusNextWaveHabit\(\)[\s\S]*markInsightViewed\(insightHistory, habitId, now\)[\s\S]*saveInsightHistory\(now\)/,
+  assert.match(extractFunction(html, 'focusNextWaveHabit'), /saveCurrentInsightChange\(now, history => markInsightViewed\(history, habitId, now\)\)/,
     `${label}: View habit records an explicit view timestamp`);
   assert.match(html, /function applyCheckOnceHabit\(id, complete, now,[\s\S]*recordInsightCompletion\(history, id, now, complete\)[\s\S]*commitStorageSnapshot\(localStorage, \{[\s\S]*\[INSIGHT_STORAGE_KEY\]:JSON\.stringify\(nextHistory\)/,
     `${label}: both directions use the same journaled ledger update`);
   assert.match(html, /function undoNextUpHabit\(\)[\s\S]*applyCheckOnceHabit\(entry\.id, false, now, \{ undo:entry \}\)/,
     `${label}: Next Up Undo routes to the inverse of the shared check-once transition`);
-  assert.match(html, /function adjustMeasuredHabit\(id, direction\)[\s\S]*recordInsightCompletion\(insightHistory, id, now, change\.complete\)/,
-    `${label}: measured completion synchronizes prospective evidence`);
-  assert.match(html, /resetHabitDay\(state, resetDate\)[\s\S]*clearInsightDate\(insightHistory, resetDate\)[\s\S]*renderInsights\(resetDate\)/,
-    `${label}: Reset today removes the date's evidence and requires a fresh finalized cue`);
+  assert.match(extractFunction(html, 'adjustMeasuredHabit'), /recordInsightCompletion\(history, id, now, change\.complete\)[\s\S]*commitProgressChange\(nextState, nextHistory, writeBase, now\)/,
+    `${label}: measured completion stages prospective evidence before committing`);
+  assert.match(extractFunction(html, 'confirmResetToday'), /resetHabitDay\(nextState, resetDate\)[\s\S]*clearInsightDate\(nextHistory, resetDate\)[\s\S]*commitProgressChange\(nextState, nextHistory, base, resetDate,[\s\S]*clearRecentCompletionCue\(\)[\s\S]*renderCommittedProgress\(resetDate, true\)/,
+    `${label}: Reset today removes the date's evidence before committing, clears the cue and then renders`);
   const systemHabitSave = extractFunction(html, 'saveHabitEditorForm');
   assert.match(systemHabitSave, /stageTrackingCatalog[\s\S]*dateKey\(editDate\)[\s\S]*const nextState = JSON\.parse\(JSON\.stringify\(state\)\)[\s\S]*normalizeInsightHistoryAgainstState\(nextInsightHistory, nextState, true\)[\s\S]*commitStorageSnapshot/,
     `${label}: Manage stages date-effective settings and validates retained completion evidence before committing`);

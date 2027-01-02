@@ -54,6 +54,7 @@ async function target(selector) {
   return point;
 }
 async function click(selector) { const p = await target(selector); await page.mouse.click(p.x, p.y); await sleep(80); }
+async function openHomeManage() { await click('#homeManageBtn'); await click('#manageBtn'); }
 async function type(selector, value) {
   await click(selector); await page.keyboard.down('Control'); await page.keyboard.press('KeyA'); await page.keyboard.up('Control');
   await page.keyboard.press('Backspace'); await page.keyboard.type(value);
@@ -220,7 +221,7 @@ async function archive(id, screenshot=false) {
     });
     await scenario(4,'Manage scoped and All create origin/return',async()=>{
       for(const cat of ['morning','all']) {
-        await category(cat); await click('#manageBtn'); await view('manageCategoryView');
+        await category(cat); await openHomeManage(); await view('manageCategoryView');
         check(`${cat}: lifecycle scope`,await page.$eval(manageAction('create'),n=>n.dataset.categoryId),cat);
         if(cat==='morning') await shot('manage-scoped',manageAction('create'));
         await click(manageAction('create')); await view('habitEditorView');
@@ -242,7 +243,7 @@ async function archive(id, screenshot=false) {
       const before=await snapshot(id); await page.reload({waitUntil:'networkidle0'}); await settled(); check('Reload retains new ID/config/order',await snapshot(id),before);
       await category('hygiene'); await click(`.habit[data-id="${id}"]`); check('Actual completion persisted',await page.evaluate(id=>state.done[dateKey(new Date())][id],id));
       const completed=await snapshot(id); check('Completion evidence nonempty',Object.values(completed.evidence).some(x=>x.completion));
-      await click('#manageBtn'); await view('manageCategoryView');
+      await openHomeManage(); await view('manageCategoryView');
       const scopedBefore=await page.$$eval('#manageCategoryList [data-habit-id]',ns=>ns.map(n=>n.dataset.habitId));
       const selector=`#manageCategoryList [data-habit-id="${id}"] .manage-habit-grip`; await target(selector); await page.focus(selector); await page.keyboard.press('ArrowUp');
       const reordered=await snapshot(id); check('Keyboard ArrowUp changes persisted canonical order',reordered.orderBytes!==completed.orderBytes);
@@ -256,7 +257,7 @@ async function archive(id, screenshot=false) {
       await click(`.habit[data-id="${completed}"]`); await click('.habit[data-id="floss"]');
       // A real measured tap produces retained partial progress for the incomplete case.
       await click(`.habit[data-id="${incomplete}"] .progress-plus`);
-      await category('all'); await click('#manageBtn'); await view('manageCategoryView'); const before=[];
+      await category('all'); await openHomeManage(); await view('manageCategoryView'); const before=[];
       for(const id of ['floss','sunscreen',completed,incomplete]) before.push(await archive(id,id==='floss'));
       await page.reload({waitUntil:'networkidle0'}); await settled();
       for(const retained of before) { check(`${retained.id}: retained data after reload`,await snapshot(retained.id),retained); check(`${retained.id}: still inactive after reload`,await page.evaluate(id=>HABITS.some(h=>h.id===id),retained.id),false); }
@@ -268,7 +269,7 @@ async function archive(id, screenshot=false) {
         window.WavelengthNative={isNative:true,widgets:{publish:async s=>__phase12WidgetBeforeAfter.push(s)}};renderHabits(new Date());});
       try{
         check('Before archive real widget recommends the same candidate',await page.evaluate(()=>__phase12WidgetBeforeAfter.at(-1)?.nextWave.habitId),candidate);
-        await click('.habit[data-id="floss"]');await click('#manageBtn');await view('manageCategoryView');await archive('floss');await archive(candidate);
+        await click('.habit[data-id="floss"]');await openHomeManage();await view('manageCategoryView');await archive('floss');await archive(candidate);
         await click('#manageCategoryBack');await home();
         check('After actual UI archive Home recommendation changes',await page.$eval('#nextWaveAction',(n,id)=>n.dataset.habitId!==id,candidate));
         check('After actual UI archive published widget recommendation changes',await page.evaluate(id=>__phase12WidgetBeforeAfter.at(-1)?.nextWave.habitId!==id,candidate));
@@ -318,7 +319,7 @@ async function archive(id, screenshot=false) {
     });
     await scenario(8,'Restore active category and archived-category reassignment with atomic rollback',async()=>{
       const customId=await create('Restored completed custom');await click(`.habit[data-id="${customId}"]`);
-      await click('.habit[data-id="floss"]'); await click('#manageBtn'); await view('manageCategoryView'); const before=await archive('floss');
+      await click('.habit[data-id="floss"]'); await openHomeManage(); await view('manageCategoryView'); const before=await archive('floss');
       const customBefore=await archive(customId);
       await click(manageAction('archived')); await view('archivedHabitsView'); await click('[data-restore-habit-id="floss"]');
       check('Direct restore keeps Archived page open',await isVisible('#archivedHabitsView')); check('Direct restore active',await page.evaluate(()=>HABITS.some(h=>h.id==='floss')));
@@ -341,8 +342,8 @@ async function archive(id, screenshot=false) {
       evidence.fixtures.push({scenario:8,kind:'runtime hard edge',detail:'Retained archived medication with nonempty previous-day completion history assigned to archived Legacy care via real lifecycle/category/insight model helpers.'});
       const retained=await snapshot('medication');check('Archived-category fixture has nonempty retained completion evidence',Object.values(retained.evidence).some(x=>x.completion));
       await click('[data-restore-habit-id="medication"]'); check('Archived-category chooser opens',await page.$eval('#restoreHabitCategoryDialog',n=>n.open));
-      check('Chooser guidance uses Add language',await page.$eval('#restoreHabitCategoryDialog .habit-lifecycle-dialog-message',n=>n.textContent),'The habit’s previous category is archived. Choose an active category to add it.');
-      check('Chooser confirmation uses Add language',await page.$eval('#restoreHabitCategoryConfirm',n=>n.textContent),'Add habit');
+      check('Chooser guidance explains moving to an active routine',await page.$eval('#restoreHabitCategoryDialog .habit-lifecycle-dialog-message',n=>n.textContent),'The habit’s previous routine is archived. Choose an active routine to restore it.');
+      check('Chooser confirmation uses Restore language',await page.$eval('#restoreHabitCategoryConfirm',n=>n.textContent),'Restore habit');
       check('Chooser excludes archived categories',await page.$$eval('#restoreHabitCategoryInput option',ns=>ns.every(n=>n.value!=='cat_deadbeef'))); await shot('restore-category-chooser');
       await page.keyboard.press('Escape'); check('Chooser Escape cancels',await page.$eval('#restoreHabitCategoryDialog',n=>!n.open)); check('Escape clears restoring identity',await page.evaluate(()=>restoringArchivedHabitId),null); check('Escape leaves retained data',await snapshot('medication'),retained);
       await click('[data-restore-habit-id="medication"]'); await select('#restoreHabitCategoryInput','movement');
@@ -370,10 +371,10 @@ async function archive(id, screenshot=false) {
       check('Scoped empty copy exact',await page.$eval('#archivedHabitsList',n=>n.textContent.trim()),'No archived habits in Morning');
       check('View all when archive exists elsewhere',await isVisible('#viewAllArchivedHabits'));await click('#viewAllArchivedHabits');
       check('Global archive contains shipped medication',await page.$$eval('[data-archived-habit-id]',ns=>ns.map(n=>n.dataset.archivedHabitId)),['medication']);
-      check('Archived row action uses Add language',await page.$eval('[data-restore-habit-id="medication"]',n=>n.textContent),'Add');await shot('archived-populated');
+      check('Archived row action uses Restore language',await page.$eval('[data-restore-habit-id="medication"]',n=>n.textContent),'Restore habit');await shot('archived-populated');
       check('Global hides View all',await isVisible('#viewAllArchivedHabits'),false);await click('[data-restore-habit-id="medication"]');
       check('Global empty headline exact',await page.$eval('.management-empty p:first-child',n=>n.textContent),'No archived habits yet');check('Global empty guidance exact',await page.$eval('.management-empty p:last-child',n=>n.textContent),'Habits you archive will appear here.');await shot('archived-empty');
-      await click('#archivedHabitsBack');await home();await category('all');await click('#manageBtn');await view('manageCategoryView');
+      await click('#archivedHabitsBack');await home();await category('all');await openHomeManage();await view('manageCategoryView');
       await archive('sunscreen');await archive('floss');await click(manageAction('archived'));await view('archivedHabitsView');
       check('Archived rows in canonical order',await page.$$eval('[data-archived-habit-id]',ns=>ns.map(n=>n.dataset.archivedHabitId)),await page.evaluate(()=>userOrder.filter(id=>['sunscreen','floss'].includes(id))));
       await click('#archivedHabitsBack');await view('manageCategoryView');await click('#manageCategoryBack');await home();await category('hygiene');await click(homeAction('archived'));await view('archivedHabitsView');check('No View all when all archives within scope',await isVisible('#viewAllArchivedHabits'),false);
@@ -393,7 +394,7 @@ async function archive(id, screenshot=false) {
       check('Create Escape cancellation retains typed draft',await page.$eval('#habitNameInput',n=>n.value),'Escape unsaved create');
       await page.keyboard.press('Escape');await respondDiscard(true,'Create Escape acceptance prompts');await home();
       check('Create Escape discard never persists identity',await page.evaluate(()=>ALL_HABITS.some(h=>h.text==='Escape unsaved create')),false);
-      await click('#manageBtn');await view('manageCategoryView');await editor('daylight');await type('.eh-note','Unsaved edit');await confirmLeave('#habitEditorBack',false);check('Dismiss dirty edit retains draft',await page.$eval('.eh-note',n=>n.value),'Unsaved edit');
+      await openHomeManage();await view('manageCategoryView');await editor('daylight');await type('.eh-note','Unsaved edit');await confirmLeave('#habitEditorBack',false);check('Dismiss dirty edit retains draft',await page.$eval('.eh-note',n=>n.value),'Unsaved edit');
       await page.goBack();await respondDiscard(false,'Dirty edit browser Back cancellation prompts');
       await page.waitForFunction(()=>history.state?.[MANAGEMENT_HISTORY_KEY]?.viewId==='habitEditorView'&&!suppressNextManagementPop);
       check('Dirty edit browser Back cancellation retains typed draft',await page.$eval('.eh-note',n=>n.value),'Unsaved edit');
@@ -436,7 +437,7 @@ async function archive(id, screenshot=false) {
       await page.evaluate(()=>document.querySelector('.habits').classList.add('reorder-mode'));
       try{check('Home reorder CSS hides lifecycle actions',await isVisible(homeAction('create')),false);}finally{await page.evaluate(()=>document.querySelector('.habits').classList.remove('reorder-mode'));}
       evidence.fixtures.push({scenario:12,kind:'runtime CSS fixture',detail:'Legacy .habits.reorder-mode has no exposed launch; visibility tested explicitly, separately from actual Manage grip interaction.'});
-      await category('hygiene');await click('#manageBtn');await view('manageCategoryView');check('Manage lifecycle controls outside drag list',await page.$$eval('#manageHabitLifecycleActions [data-habit-lifecycle-action]',ns=>ns.every(n=>!n.closest('#manageCategoryList, .manage-habit-row'))));
+      await category('hygiene');await openHomeManage();await view('manageCategoryView');check('Manage lifecycle controls outside drag list',await page.$$eval('#manageHabitLifecycleActions [data-habit-lifecycle-action]',ns=>ns.every(n=>!n.closest('#manageCategoryList, .manage-habit-row'))));
       const point=await target('#manageCategoryList .manage-habit-grip');
       const cdp=await page.target().createCDPSession();
       try{

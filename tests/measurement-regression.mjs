@@ -692,7 +692,7 @@ for (const [label, htmlPath] of builds) {
   assert.match(html, /id=["']habitNameInput["'][^>]*maxlength=["']30["']/, `${label}: newly authored habit titles use the approved 30-character budget`);
   assert.match(html, /const HABIT_CARD_NOTE_MAX = 32;/, `${label}: newly authored card descriptions use the approved 32-character budget`);
   assert.match(html, /id=["']habitNoteInput["'][^>]*maxlength=["']32["']/, `${label}: create mode applies the new card-description limit`);
-  assert.match(html, /const resetDate = new Date\(\);\s*resetHabitDay\(state, resetDate\);/, `${label}: Reset today captures one date for completion and progress`);
+  assert.match(extractFunction(html, 'confirmResetToday'), /const resetDate = new Date\(\);[\s\S]*?request\.day !== dateKey\(resetDate\)[\s\S]*?resetHabitDay\(nextState, resetDate\);\s*clearInsightDate\(nextHistory, resetDate\);/, `${label}: confirmed Reset revalidates one date for completion, progress and Insights`);
   assert.match(html, /RHYTHM_TYPES.*'sunrise'.*'sunset'.*'temp-above'.*'uv-above'.*'aqi-below'/s, `${label}: rhythm anchor types include sunrise, sunset, temp, UV, and air quality`);
   assert.match(html, /class=["']eh-rhythm["']/, `${label}: Manage modal exposes a rhythm anchor selector`);
   assert.match(html, /class=["']eh-rhythm-note["']/, `${label}: Manage modal exposes an optional rhythm note field`);
@@ -712,7 +712,7 @@ for (const [label, htmlPath] of builds) {
   await assertStaleEnvironmentalResponses(html, label);
   assertClockReconciliation(html, label);
   assert.match(html, /function toggleHabit\(id\) \{\s*const now = new Date\(\);\s*if \(!ensureCurrentRenderedDate\(now\)\) return;\s*const todayKey = dateKey\(now\);[\s\S]*renderHabits\(now\)/, `${label}: toggle threads its transaction timestamp through the rerender`);
-  assert.match(html, /function adjustMeasuredHabit\(id, direction\) \{\s*const now = new Date\(\);\s*if \(!ensureCurrentRenderedDate\(now\)\) return;\s*const key = dateKey\(now\);[\s\S]*renderHabits\(now\)/, `${label}: measured adjustments thread the transaction timestamp through the rerender`);
+  assert.match(html, /function adjustMeasuredHabit\(id, direction\) \{\s*const now = new Date\(\);\s*const writeBase = getProgressWriteBase\(now\);[\s\S]*?if \(!ensureCurrentRenderedDate\(now\)\) return;\s*const key = dateKey\(now\);[\s\S]*?renderCommittedProgress\(now\)/, `${label}: measured adjustments reject stale state and thread the transaction timestamp through the rerender`);
   assert.match(html, /case 'uv-above':[\s\S]*!Number\.isFinite\(data\.uv\)[\s\S]*Sun protection at UV \$\{rhythm\.threshold\}\+[\s\S]*data\.uv >= rhythm\.threshold/, `${label}: partial forecast data keeps the configured UV threshold visible`);
   assert.match(html, /case 'aqi-below':[\s\S]*!Number\.isFinite\(data\.aqi\)[\s\S]*Outdoor range · AQI \$\{rhythm\.threshold\} or lower[\s\S]*data\.aqi <= rhythm\.threshold/, `${label}: partial air-quality data keeps the configured AQI threshold visible`);
   assert.match(html, /normalizeRhythmConfig/, `${label}: rhythm config is normalized for validation and rendering`);

@@ -32,6 +32,7 @@ const SHOT_DIR = process.env.WAVELENGTH_SHOT_DIR || 'C:\\Temp';
       return { width:rect.width, left:rect.left, right:rect.right };
     });
 
+    await page.click('#homeManageBtn');
     await page.click('#manageCategoriesBtn');
     await page.waitForFunction(() => !document.getElementById('categoriesView').hidden);
     const openingHeaderTop = await page.$eval(
@@ -128,7 +129,7 @@ const SHOT_DIR = process.env.WAVELENGTH_SHOT_DIR || 'C:\\Temp';
     assert.deepEqual({ label:editor.backLabel, text:editor.backText, icon:editor.backIcon }, { label:'Back', text:'', icon:true });
     assert.equal(editor.headerSave, false);
     assert.equal(editor.submitInCard, true);
-    assert.equal(editor.submitText, 'Add Category');
+    assert.equal(editor.submitText, 'Add routine');
     assert.equal(editor.submitDisabled, true);
     assert.equal(editor.inputFont, '16px');
     assert.equal(editor.emojiInputFont, '16px');

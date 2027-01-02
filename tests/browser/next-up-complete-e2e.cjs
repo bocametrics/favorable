@@ -62,6 +62,7 @@ const server = createServer((req,res) => {
           if (mode !== 'amount') setRecentCompletionCue('affirm',new Date(now.getTime()-120000));
           currentCat='all';
           rhythmWeatherReadyGeneration = rhythmWeatherGeneration;
+          saveState();
           saveInsightHistory(now);
           renderHabits(now);
           window.widgetWrites.length=0;

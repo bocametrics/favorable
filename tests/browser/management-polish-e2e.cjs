@@ -86,8 +86,9 @@ async function waitForHome(page) {
   });
   await page.reload({ waitUntil:'networkidle0' });
   await page.waitForSelector('.habit[data-id]');
+  await page.click('#homeManageBtn');
   await page.click('#manageBtn');
-  await page.waitForFunction(() => document.getElementById('manageCategoryHeading').textContent === 'Manage All Habits');
+  await page.waitForFunction(() => document.getElementById('manageCategoryHeading').textContent === 'Manage habits');
   const freshFlowId = await page.evaluate(() => history.state?.[MANAGEMENT_HISTORY_KEY]?.flowId);
   assert.notEqual(freshFlowId, 1,
     'a reload gives the new management flow a collision-proof session identity');
@@ -139,6 +140,7 @@ async function waitForHome(page) {
 
   // A scoped category opened directly from Home follows that actual origin.
   await page.click('.cat-tab[data-cat="morning"]');
+  await page.click('#homeManageBtn');
   await page.click('#manageBtn');
   await page.waitForFunction(() => document.getElementById('manageCategoryHeading').textContent === 'Manage Morning');
   await page.click('#manageCategoryBack');
@@ -147,6 +149,7 @@ async function waitForHome(page) {
     'Home-origin scoped management returns to Home');
 
   // A scoped category opened from Categories returns to Categories, including after Habit Editor.
+  await page.click('#homeManageBtn');
   await page.click('#manageCategoriesBtn');
   await page.waitForFunction(() => !document.getElementById('categoriesView').hidden);
   const addCategoryStyle = await page.$eval('#newCategoryBtn', button => {

@@ -314,6 +314,7 @@ async function suite(browser,origin,theme,scenario){
    await check('Categories dock exit to Settings does not consume an unseen turn',async()=>{
     const first=await state(), initial=await turns();
     assert.equal(initial.id,first.id);
+    await page.click('#homeManageBtn');
     await page.click('#manageCategoriesBtn');
     await page.waitForSelector('#categoriesHeading',{visible:true});
     await page.evaluate(()=>{window.reviewClock=new Date('2026-12-19T09:11:00').getTime();});

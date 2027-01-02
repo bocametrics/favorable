@@ -26,6 +26,7 @@ let browser;
   const openStretch = async () => {
     if (await page.$('#habitEditorView:not([hidden])')) return;
     if (!await page.$('#manageCategoryView:not([hidden])')) {
+      await page.click('#homeManageBtn');
       await page.click('#manageBtn');
       await page.waitForFunction(() => !document.getElementById('manageCategoryView').hidden);
     }
