@@ -59,7 +59,8 @@ test('iOS has a replaced opaque square icon and matching updated launch assets',
 
 test('worker refreshes the unchanged branding URLs during cache migration', () => {
   const sw = text('sw.js');
-  assert.match(sw, /const CACHE_NAME = 'favorable-web-v60';/);
+  assert.match(sw, /const CACHE_NAME = 'favorable-web-v61';/);
+  assert.match(sw, /const RETIRED_CACHES = \['favorable-web-v56', 'favorable-web-v57', 'favorable-web-v58', 'favorable-web-v59', 'favorable-web-v60'\];/);
   assert.match(sw, /cache\.addAll\(APP_SHELL\.map\(url => new Request\(url, \{ cache: 'reload' \}\)\)\)/);
   for (const name of ['manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/favicon.ico', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']) assert.ok(sw.includes(`'./${name}'`), name);
 });

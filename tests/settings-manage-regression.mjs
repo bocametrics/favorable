@@ -99,7 +99,7 @@ for (const [label, htmlPath] of builds) {
   const renderManage = extractFunction(html, 'renderManageCategoryPage');
   assert.match(renderManage, /isAll \? HABITS : HABITS\.filter\(habit => habit\.cat === managedCategoryId\)/,
     `${label}: Manage Category includes every assigned habit independently of today's schedule`);
-  assert.match(renderManage, /isAll \? 'Manage All Habits' : `Manage \$\{category\.name\}`/,
+  assert.match(renderManage, /isAll \? 'Manage habits' : `Manage \$\{category\.name\}`/,
     `${label}: Manage titles identify All or the selected real category`);
   assert.match(extractFunction(html, 'openManageCategoryPage'), /managedCategoryId = categoryId[\s\S]*manageCategory = categoryId/,
     `${label}: Home and Categories share one scoped full-page Manage implementation`);
@@ -120,7 +120,7 @@ for (const [label, htmlPath] of builds) {
   `${label}: resetting a visible habit removes only that habit's override`);
   assert.match(extractFunction(html, 'saveHabitEditorForm'), /mergeVisibleManageOverrides\(existingOverrides, visibleOverrides, visibleIds\)/,
     `${label}: focused Manage save preserves unrelated habit overrides`);
-  assert.match(html, /getElementById\('manageBtn'\)\.addEventListener\('click', \(\) => openManageCategoryPage\(currentCat, 'home'\)\)/,
+  assert.match(extractFunction(html, 'setupHomeManage'), /getElementById\('manageBtn'\)\.addEventListener\('click', \(\) =>\s*launch\(\(\) => openManageCategoryPage\(currentCat, 'home'\), 'manageCategoryBack'\)\)/,
     `${label}: Manage starts from the active Home category without sharing mutable scope`);
   assert.doesNotMatch(renderManage, /currentCat\s*=\s*'all'/,
     `${label}: aggregate Manage never changes the Home category`);

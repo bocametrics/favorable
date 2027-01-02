@@ -37,8 +37,8 @@ for (const [label, htmlPath] of builds) {
   const renderHabitLifecycleActions = extractFunction(html, 'renderHabitLifecycleActions');
   assert.match(renderHabitLifecycleActions, />Add a habit<\/button>/,
     `${label}: lifecycle actions use the approved primary entry-point copy`);
-  assert.match(renderHabitLifecycleActions, />Add an archived habit<\/button>/,
-    `${label}: lifecycle actions use the approved archived entry-point copy`);
+  assert.match(renderHabitLifecycleActions, /archiveCount\s*\?\s*`[^`]*>Archived habits \(\$\{archiveCount\}\)<\/button>/,
+    `${label}: the archive action shows the count only when archived history is available`);
   assert.doesNotMatch(renderHabitLifecycleActions, /Restore an archived habit|\.\.\.|…/,
     `${label}: lifecycle entry points stay sentence case and omit ellipses`);
   assert.match(renderHabitLifecycleActions, /class="habit-lifecycle-icon habit-lifecycle-plus"[^>]*aria-hidden="true"/,
@@ -72,7 +72,7 @@ for (const [label, htmlPath] of builds) {
     `${label}: a category with an assigned off-schedule habit can explain that nothing is scheduled today`);
   assert.equal(shouldShowHabitEmptyState('all', [], []), true,
     `${label}: All retains its quiet-day empty state`);
-  assert.match(renderHabits, /renderHabitLifecycleActions\(currentCat,\s*'home'\)/,
+  assert.match(renderHabits, /renderHabitLifecycleActions\(currentCat,\s*'home',\s*\{\s*hasDestination,\s*now\s*\}\)/,
     `${label}: Home renders the shared action group with its current category scope`);
   assertOrdered(renderHabits, [
     'renderHabitCards(grouped.active)',
@@ -87,7 +87,7 @@ for (const [label, htmlPath] of builds) {
   assert.match(html, /id="manageCategoryList"[^>]*><\/div>\s*<div class="habit-lifecycle-actions" id="manageHabitLifecycleActions"/,
     `${label}: Manage owns an action host outside its reorderable habit list`);
   const renderManageCategoryPage = extractFunction(html, 'renderManageCategoryPage');
-  assert.match(renderManageCategoryPage, /manageHabitLifecycleActions[\s\S]*renderHabitLifecycleActions\(managedCategoryId,\s*'manage'\)/,
+  assert.match(renderManageCategoryPage, /manageHabitLifecycleActions[\s\S]*renderHabitLifecycleActions\(managedCategoryId,\s*'manage',\s*\{[\s\S]*?hasDestination/,
     `${label}: scoped Manage renders the shared lifecycle actions after its list`);
 
   // Routes retain enough origin and mode state for browser/native Back restoration.
@@ -127,7 +127,7 @@ for (const [label, htmlPath] of builds) {
     `${label}: a newly authored custom name is required and limited to 30 characters`);
   assert.match(html, /id="habitNoteInput"[^>]*maxlength="32"/,
     `${label}: a newly authored custom description is optional and limited to 32 characters`);
-  assert.match(html, /id="habitCategoryInput"[\s\S]*<option value="">Choose a category<\/option>/,
+  assert.match(html, /id="habitCategoryInput"[\s\S]*<option value="">Choose a routine<\/option>/,
     `${label}: create mode exposes the required category placeholder`);
   assert.match(html, /id="habitRhythmInput"[\s\S]*?\(systemAnchor\?\.type \|\| 'none'\) === rt/,
     `${label}: create mode defaults the user-facing cue control to No cue`);
@@ -220,39 +220,44 @@ for (const [label, htmlPath] of builds) {
   const renderArchivedHabitsPage = extractFunction(html, 'renderArchivedHabitsPage');
   assert.match(renderArchivedHabitsPage, /No archived habits yet[\s\S]*Habits you archive will appear here\./,
     `${label}: the rendered All archived empty state uses the approved copy`);
-  assert.match(renderArchivedHabitsPage, /No archived habits in \$\{escapeHtml\(scopeName\)\}<\/div>/,
-    `${label}: scoped archived empty state uses the exact dynamic copy without extra punctuation`);
+  assert.match(renderArchivedHabitsPage, /No archived habits in \$\{escapeHtml\(scopeName\)\}\.<\/div>/,
+    `${label}: scoped archived empty state names the current category`);
   assert.match(renderArchivedHabitsPage, /userOrder\.indexOf[\s\S]*archivedHabitScope/,
     `${label}: archived rows retain canonical order and category scope`);
-  assert.match(renderArchivedHabitsPage, /getCategoryDisplayName[\s\S]*getScheduleSummary[\s\S]*>Add<\/button>/,
-    `${label}: archived rows show retained category, schedule, and an explicit Add control`);
+  assert.match(renderArchivedHabitsPage, /getCategoryDisplayName[\s\S]*getScheduleSummary[\s\S]*>Restore habit<\/button>/,
+    `${label}: archived rows show retained category, schedule, and an explicit Restore habit control`);
   assert.match(renderArchivedHabitsPage, /archivedElsewhere[\s\S]*viewAllArchivedHabits\.hidden = !archivedElsewhere[\s\S]*archivedHabitScope = 'all'/,
     `${label}: View all appears only for archived habits outside the current scope and changes only that scope`);
-  assert.match(renderArchivedHabitsPage, /isHabitActiveOnDate\(habitCatalogState,\s*habit\.id,\s*archiveDate\) === false[\s\S]*data-archived-habit-id/,
-    `${label}: the list derives today's inactive retained identities without deleting catalog data`);
+  const getArchivedHabits = extractFunction(html, 'getArchivedHabits');
+  assert.match(getArchivedHabits, /ALL_HABITS\.filter[\s\S]*isHabitActiveOnDate\(habitCatalogState,\s*habit\.id,\s*archiveDate\) === false && !isNeverAddedLibraryHabit\(habit\)/,
+    `${label}: the shared archive inventory retains inactive known habits and excludes never-added library items`);
+  assert.match(renderArchivedHabitsPage, /getArchivedHabits\(dateKey\(new Date\(\)\)\)[\s\S]*data-archived-habit-id/,
+    `${label}: the list uses today's shared archive inventory`);
+  assert.match(renderHabitLifecycleActions, /getArchivedHabits\(dateKey\(now\)\)\.length/,
+    `${label}: the counted archive launch uses that same inventory`);
   const openArchivedHabitsPage = extractFunction(html, 'openArchivedHabitsPage');
   assert.match(openArchivedHabitsPage, /safeOrigin[\s\S]*archivedHabitScope = safeCategoryId[\s\S]*beginManagementFlow[\s\S]*renderArchivedHabitsPage[\s\S]*showManagementView\('archivedHabitsView'/,
     `${label}: archived navigation preserves a safe Home or Manage origin and category scope`);
 
   const restoreArchivedHabit = extractFunction(html, 'restoreArchivedHabit');
-  assert.match(restoreArchivedHabit, /assertHabitCatalogStorageIntegrity[\s\S]*getActiveCategoryDefinitions\(categoryState\)[\s\S]*activeCategories\.length === 0[\s\S]*showToast\('Create or restore a category before adding this habit\.'\)/,
+  assert.match(restoreArchivedHabit, /assertHabitCatalogStorageIntegrity[\s\S]*getActiveCategoryDefinitions\(categoryState\)[\s\S]*activeCategories\.length === 0[\s\S]*showToast\('Create or restore a routine before adding this habit\.'\)/,
     `${label}: restore fails closed on malformed catalog data and explains the zero-active-category recovery path`);
   assert.match(restoreArchivedHabit, /category\.archived[\s\S]*restoreHabitCategoryDialog/,
     `${label}: restoring from an archived category requires an active-category choice`);
   assert.match(restoreArchivedHabit, /setHabitActiveOnDate[\s\S]*saveHabitCatalogState[\s\S]*renderArchivedHabitsPage/,
     `${label}: direct restoration persists lifecycle state and keeps the archived screen open`);
-  assert.match(restoreArchivedHabit, /showToast\(`Habit added to \$\{[^}]+\}\.`\)/,
+  assert.match(restoreArchivedHabit, /showToast\(`Habit restored to \$\{[^}]+\}\.`\)/,
     `${label}: direct restoration announces the retained category`);
   assert.match(restoreArchivedHabit, /saveHabitCatalogState[\s\S]*habitCatalogState = nextHabitCatalog[\s\S]*reloadHabits\(restoreNow\)[\s\S]*queueNativeNotificationSync\(\)[\s\S]*renderArchivedHabitsPage/,
     `${label}: direct restoration persists before rebuilding and keeps the archived screen open`);
-  assert.match(html, /id="restoreHabitCategoryDialog"[\s\S]*Choose an active category to add it\.[\s\S]*id="restoreHabitCategoryInput"[\s\S]*id="restoreHabitCategoryConfirm"[^>]*>Add habit<\/button>[\s\S]*id="restoreHabitCategoryCancel"/,
+  assert.match(html, /id="restoreHabitCategoryDialog"[\s\S]*Choose an active routine to restore it\.[\s\S]*id="restoreHabitCategoryInput"[\s\S]*id="restoreHabitCategoryConfirm"[^>]*>Restore habit<\/button>[\s\S]*id="restoreHabitCategoryCancel"/,
     `${label}: archived-category restoration uses a focused active-category chooser`);
   const confirmRestoreHabitCategory = extractFunction(html, 'confirmRestoreHabitCategory');
   assert.match(confirmRestoreHabitCategory, /assertHabitCatalogStorageIntegrity[\s\S]*setHabitCategoryAssignment/,
     `${label}: archived-category confirmation cannot overwrite malformed retained catalog data`);
   assert.match(confirmRestoreHabitCategory, /setHabitCategoryAssignment[\s\S]*setHabitActiveOnDate[\s\S]*commitStorageSnapshot\(localStorage,\s*\{[\s\S]*\[HABIT_CATALOG_KEY\][\s\S]*\[CATEGORY_STATE_KEY\][\s\S]*\}\)[\s\S]*habitCatalogState = nextHabitCatalog[\s\S]*categoryState = nextCategoryState/,
     `${label}: archived-category restoration atomically reassigns and reactivates before mutating globals`);
-  assert.match(confirmRestoreHabitCategory, /reloadHabits\(restoreNow\)[\s\S]*queueNativeNotificationSync\(\)[\s\S]*renderArchivedHabitsPage[\s\S]*showToast\(`Habit added to \$\{[^}]+\}\.`\)/,
+  assert.match(confirmRestoreHabitCategory, /reloadHabits\(restoreNow\)[\s\S]*queueNativeNotificationSync\(\)[\s\S]*renderArchivedHabitsPage[\s\S]*showToast\(`Habit restored to \$\{[^}]+\}\.`\)/,
     `${label}: reassigned restoration stays on the list and announces the chosen category`);
   assert.match(html, /id="toast"[^>]*(?:role="status"[^>]*aria-live="polite"|aria-live="polite"[^>]*role="status")/,
     `${label}: lifecycle confirmations use a polite status live region`);

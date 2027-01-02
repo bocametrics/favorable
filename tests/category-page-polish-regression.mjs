@@ -61,11 +61,11 @@ for (const [label, htmlPath] of builds) {
 
   assert.match(html, /id="categoryEditorBack"[^>]*aria-label="Back"[^>]*>[\s\S]*?<svg/,
     `${label}: the category editor uses the shared icon-only Back control`);
-  assert.match(html, /id="categoryEditorHeading">New Category<\/h1>\s*<span aria-hidden="true"><\/span>/,
+  assert.match(html, /id="categoryEditorHeading">New routine<\/h1>\s*<span aria-hidden="true"><\/span>/,
     `${label}: the editor header reserves a balanced empty action slot`);
   assert.doesNotMatch(html, /<div class="management-header">[\s\S]{0,500}id="categoryEditorSave"/,
     `${label}: the category editor no longer uses a competing header Save action`);
-  assert.match(html, /id="categoryIconHeading"[^>]*>Category icon<\/[^>]+>[\s\S]*id="categoryIconChoices"[\s\S]*id="categoryEmojiInput"[\s\S]*id="categoryEditorSave"[^>]*>Add Category<\/button>/,
+  assert.match(html, /id="categoryIconHeading"[^>]*>Routine icon<\/[^>]+>[\s\S]*id="categoryIconChoices"[\s\S]*id="categoryEmojiInput"[\s\S]*id="categoryEditorSave"[^>]*>Add routine<\/button>/,
     `${label}: icon selection, native-keyboard emoji input, and the primary form action follow the content flow`);
   assert.match(html, /<span>Choose another emoji<\/span>[\s\S]*id="categoryEmojiInput"/,
     `${label}: the full-keyboard emoji path is named explicitly`);

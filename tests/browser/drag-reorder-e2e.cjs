@@ -129,6 +129,7 @@ function maxSpread(values) {
   await page.reload({ waitUntil:'networkidle0' });
   await page.waitForSelector('.habit[data-id]');
 
+  await page.click('#homeManageBtn');
   await page.click('#manageCategoriesBtn');
   await page.waitForFunction(() => !document.getElementById('categoriesView').hidden);
   assert.equal(await page.$('#categoriesList [data-category-id="all"]'), null, 'Categories has no All management card');

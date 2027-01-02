@@ -36,6 +36,7 @@ let browser;
   await page.waitForFunction(() => document.querySelector('.cat-tab[data-cat="hygiene"]').classList.contains('active'));
   const expectedHygiene = await page.evaluate(() => HABITS.filter(habit => habit.cat === 'hygiene').map(habit => habit.id));
   assert.ok(expectedHygiene.length > 0, 'test fixture has Hygiene habits');
+  await page.click('#homeManageBtn');
   await page.click('#manageBtn');
   await page.waitForFunction(() => !document.getElementById('manageCategoryView').hidden);
   let managed = await page.evaluate(() => ({
@@ -70,6 +71,7 @@ let browser;
     reloadHabits();
     renderHabits();
   });
+  await page.click('#homeManageBtn');
   await page.click('#manageBtn');
   await page.waitForFunction(() => !document.getElementById('manageCategoryView').hidden);
   await page.click('#manageCategoryList [data-habit-id="floss"] .manage-habit-row-button');

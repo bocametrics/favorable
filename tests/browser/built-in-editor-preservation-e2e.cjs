@@ -42,7 +42,10 @@ const server = createServer((req,res) => {
       await page.click(selector);
     }
     async function edit(id) {
-      if (await page.evaluate(() => document.querySelector('#manageCategoryView').hidden)) await click('#manageBtn');
+      if (await page.evaluate(() => document.querySelector('#manageCategoryView').hidden)) {
+        await click('#homeManageBtn');
+        await click('#manageBtn');
+      }
       await click(`#manageCategoryList [data-habit-id="${id}"] .manage-habit-row-button`);
       await page.waitForSelector(`#habitEditorView [data-id="${id}"]`, {visible:true});
     }

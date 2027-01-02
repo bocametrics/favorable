@@ -14,7 +14,7 @@ if(process.argv[2]==='zone'){
  console.log(process.env.TZ+' calendar/DST/date-boundary PASS');process.exit(0);
 }
 for(const TZ of ['America/New_York','America/Los_Angeles','Europe/London','Pacific/Auckland','Australia/Lord_Howe','Pacific/Kiritimati','Pacific/Honolulu']){const r=spawnSync(process.execPath,[process.argv[1],'zone'],{env:{...process.env,TZ},encoding:'utf8'});assert.equal(r.status,0,r.stderr);process.stdout.write(r.stdout);}
-const section=source.slice(source.indexOf('function normalizeNativeNotificationSettings('),source.indexOf('\nfunction saveState()'));
+const section=source.slice(source.indexOf('function normalizeNativeNotificationSettings('),source.indexOf('\nfunction saveState('));
 let pending=new Map([[44,{id:44}],[120261001,{id:120261001,schedule:{at:'legacy'}}]]),permission='granted',active=0,maxActive=0,requestPermission=0,schedules=0,fail=false,gate=null;
 const storage=new Map([['wavelength_native_notification_ids','corrupt']]);
 const bridge={getPending:async()=>({notifications:[...pending.values()]}),checkPermissions:async()=>({display:permission}),requestPermissions:async()=>{requestPermission++;return{display:permission}},cancel:async({notifications})=>{for(const r of notifications)pending.delete(r.id)},schedule:async({notifications})=>{active++;maxActive=Math.max(active,maxActive);schedules++;try{if(gate)await gate;for(const [i,r]of notifications.entries()){pending.set(r.id,JSON.parse(JSON.stringify(r)));if(fail&&i===0){fail=false;throw Error('partial add')}}}finally{active--}}};

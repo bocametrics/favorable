@@ -35,7 +35,7 @@ function extractFunction(source, name) {
 
 for (const [label, htmlPath] of builds) {
   const html = fs.readFileSync(htmlPath, 'utf8');
-  assert.match(html, /publishWidgetSnapshot\(now,\s*suggestion\);\s*scheduleNextWaveContextRefresh\(now\);/,
+  assert.match(extractFunction(html, 'renderNextWave'), /getCurrentTrackingWriteBase\(\)\) publishWidgetSnapshot\(now,\s*suggestion\);\s*scheduleNextWaveContextRefresh\(now\);/,
     `${label}: rendering the authoritative Next Wave state publishes before scheduling its refresh`);
 
   const calls = [];

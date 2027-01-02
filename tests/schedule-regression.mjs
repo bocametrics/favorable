@@ -215,7 +215,7 @@ for (const [label, htmlPath] of builds) {
   assert.match(html, /habit-name">\$\{escapeHtml\(h\.text\)\}/, `${label}: habit names inserted into HTML must be escaped`);
   assert.match(html, /habit-note">\$\{escapeHtml\(h\.note\)\}/, `${label}: habit notes inserted into HTML must be escaped`);
   assert.match(html, /ghost\.textContent\s*=/, `${label}: drag ghost content must not use innerHTML`);
-  assert.match(html, /state\.longestStreak\s*=\s*resolveLongestStreak\(historicalBest, streak\)/, `${label}: longest streak must recalculate under the current schedule`);
+  assert.match(html, /const longestStreak = resolveLongestStreak\(historicalBest, streak\);\s*document\.getElementById\('longestStreak'\)\.textContent/, `${label}: longest streak display must recalculate under the current schedule`);
   assert.doesNotMatch(html, /const TODAY_KEY\s*=/, `${label}: daily actions must not freeze the date at page load`);
   assert.match(html, /function toggleHabit\(id\) \{\s*const now = new Date\(\);\s*if \(!ensureCurrentRenderedDate\(now\)\) return;\s*const todayKey = dateKey\(now\);[\s\S]*getDailyHabitStats\(state\.done \|\| \{\}, HABITS, now, 5, state\.progress \|\| \{\}\)/, `${label}: habit toggles capture one interaction timestamp for the key and statistics`);
 }

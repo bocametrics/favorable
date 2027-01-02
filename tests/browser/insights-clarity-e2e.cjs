@@ -77,7 +77,7 @@ const mode = process.argv[2] || 'all';
           const tab = '#categoryTabRail .cat-tab[data-cat="morning"]';
           await page.locator(tab).click();
           const total = await page.evaluate(()=>({visible:document.querySelector('#homeDailyScope')?.textContent,
-            label:document.querySelector('#homeDailyScope')?.hidden,numeric:document.querySelector('#doneCount').textContent,
+            label:document.querySelector('#homeDailyTotal')?.hidden,numeric:document.querySelector('#doneCount').textContent,
             accessible:document.querySelector('#homeDailyTotal').getAttribute('aria-label'), IDs:[...document.querySelectorAll('#habitList .habit')].map(n=>n.dataset.cat)}));
           assert.equal(total.numeric,count,'category does not recalculate the app-wide total');
           assert.ok(total.IDs.length && total.IDs.every(cat=>cat==='morning'));
@@ -89,7 +89,8 @@ const mode = process.argv[2] || 'all';
           if (process.env.WAVELENGTH_SHOT_DIR) await page.screenshot({path:path.join(process.env.WAVELENGTH_SHOT_DIR,`${theme}-all-today.png`)});
           await page.setViewport({width:390,height:844});
           await page.locator('#categoryTabRail .cat-tab[data-cat="all"]').click();
-          assert.equal(await page.evaluate(()=>document.querySelector('#homeDailyScope').hidden),true);
+          assert.equal(await page.$eval('#homeDailyTotal', node => node.hidden),false, 'All today remains visible in All');
+          assert.equal(await page.$eval('#doneCount', node => node.textContent),count);
           console.log(`${theme}: category scope and app-wide total passed`);
         }
         if (mode==='all'||mode==='insights') {

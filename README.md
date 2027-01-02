@@ -2,11 +2,17 @@
 
 Favorable is an iPhone-first, installable habit tracker. **[Open Favorable](https://bocametrics.github.io/favorable/)**. This repository contains the app source and publishes the site directly. The tracked file `tests/fixtures/friday_app_2026-07-12.html` is a byte-identical compatibility mirror, not a separately maintained interface.
 
-### Favorable web release candidate (v60)
+### Favorable web release candidate (v61)
 
 The habit editor distinguishes editable settings from built-in settings and links Wake time and Bedtime to **Daily schedule**. Brush teeth stays optional. Its default suggestions fit within the first 90 minutes after scheduled wake. A recently completed related habit can prompt it later that day, but not before scheduled wake. You can log it anytime.
 
-The Pages test installs the exact previously deployed v59 shell, then checks that v60 works offline without changing the fixture’s saved data or other projects’ caches. This is a local browser check, not a live deployment. Native editor evidence is limited to one case on the exact prior editor candidate; the current Brush timing change has browser coverage only. The iOS app and widget are set to **1.0 (20)** in source; this does not establish a native build, installation, or public iOS release.
+In Settings, changes to Wake time and Bedtime stay unsaved until **Save daily schedule**. If you leave with changes, choose **Save changes**, **Discard changes**, or **Keep editing**. These times guide suggestions; they do not create notifications.
+
+First-time setup is two steps: choose areas, then review the suggested habits. The optional Next Up example does not log anything. The review identifies missing times, lets you keep only the habits you want, and offers **Start with no habits**. Local conditions is optional and does not request location unless you enable it.
+
+On Home, **Why now?** sits beside **Next Up** and expands the explanation without hiding the suggestion’s status. **All today** shows app-wide completion regardless of the selected routine; **Manage** offers **Manage habits** and **Manage routines**. Routines group habits you like to see together. Each habit keeps its own schedule. The wording change does not alter existing names, assignments, or backup data.
+
+The Pages test installs the exact published v60 HTML and worker, upgrades two returning browser tabs to v61, and checks the candidate shell online and offline. It verifies that the saved completion and all fixture storage values survive, the old app cache is retired, and unrelated caches stay intact. This is a local browser check, not a live deployment. Native editor evidence is limited to one case on the exact prior editor candidate; the current Brush timing change has browser coverage only. The iOS app and widget are set to **1.0 (20)** in source; this does not establish a native build, installation, or public iOS release.
 
 ### Earlier Favorable web release notes (v56)
 
@@ -119,12 +125,12 @@ Android Chrome uses the active palette for browser/PWA chrome through the dynami
 
 ### Add a new habit
 
-On Home or in Manage, choose **Add a new habit**. On Home it appears after incomplete habits and before **Completed · N**; Manage keeps it outside the reorderable habit rows. The quieter **Add an archived habit** action sits beneath it with a restore-arrow icon.
+On Home or in Manage, choose **Add a habit** to create one or browse the library. On Home it appears after incomplete habits and before **Completed · N**; Manage keeps it outside the reorderable habit rows. **Archived habits (N)** appears beneath it only when there are retained habits to restore.
 
-1. Open the category where the habit belongs, or open All.
-2. Choose **Add a new habit** to open **New Habit**.
+1. Open the routine where the habit belongs, or open All.
+2. Choose **Add a habit**, then **Create a habit** to open **New Habit**.
 3. Enter a unique Habit name and, optionally, a Card description. New names are limited to 30 characters; new descriptions to 32, with live counters on their label rows. Active and archived names participate in duplicate checking.
-4. Confirm Category, Repeat, and Track as, then choose **Add habit**.
+4. Confirm Routine, Repeat, and Track as, then choose **Add habit**.
 
 Category launches preselect that category. All launches require you to choose an active real category explicitly. New habits default to an editable ⭐, all seven weekdays, **Check once**, and **No cue**. Emoji quick picks and the custom emoji field accept one emoji grapheme, including joined and skin-tone emoji. They return to the Home or Manage scope where creation began. Back, Escape, and browser/native Back ask **Discard unsaved changes?** before leaving a changed draft.
 
@@ -136,11 +142,11 @@ Open the habit through Manage, then choose **Archive habit**. The confirmation e
 
 Archiving removes the habit from current Home/Manage lists, today's eligible totals, Next Up, and the active native snapshot. Its stable ID, saved configuration, category assignment, canonical ordering slot, completion/numeric progress, and Insights evidence remain retained. A completed habit can be archived too. Today's displayed percentage may change, but earlier dates use their own lifecycle state instead of losing that habit retroactively.
 
-### Add an archived habit
+### Restore an archived habit
 
-Choose **Add an archived habit** on Home or in Manage. **Archived habits** lists retained archived identities in canonical order, scoped to the current category. **View all archived habits** appears only when archives exist in another category.
+Choose **Archived habits (N)** on Home or in Manage. **Archived habits** lists retained archived habits in order, scoped to the current routine. **View all archived habits** appears only when archived habits exist in another routine. Never-added items appear in the library, not the archive.
 
-Choose **Add** on a row to reactivate it. If its previous category is active, the habit is added directly. If that category is archived, **Choose a category** asks for an active real category before **Add habit**. Cancelling leaves everything unchanged. If no active category exists, create or restore a category first, then retry.
+Choose **Restore habit** on a row to reactivate it. If its previous routine is active, the habit is restored directly. If that routine is archived, **Choose a routine** asks for an active routine. Cancelling leaves everything unchanged. If no active routine exists, create or restore a routine first, then retry.
 
 Adding an archived habit preserves its identity, configuration, history, and retained ordering slot. If the habit was already complete today, it can return under **Completed · N** rather than the incomplete group. **Take medication as prescribed** is the initially archived shipped example; adding it into the saved catalog is not undone by later launches.
 

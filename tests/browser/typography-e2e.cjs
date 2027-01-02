@@ -74,7 +74,7 @@ function contrastRatio(foreground, background) {
     const cards = [...document.querySelectorAll('.habit')];
     return {
       typography:Object.fromEntries([
-        '.date-display .day', '.date-display .label', '.greeting h1', '.insights h3',
+        '.date-display .day', '.insights-week-label', '.greeting h1', '.insights h3',
         '.next-wave-eyebrow', '.next-wave-title', '.next-wave-detail', '.next-wave-action', '.cat-tab',
         '.section-title h2', '.section-title .count', '.habit-text', '.habit-target', '.habit-note', '.rhythm-anchor-label',
         '.reset-btn', '.dock-button',
@@ -97,11 +97,8 @@ function contrastRatio(foreground, background) {
         const nextWaveRect = nextWaveCard.getBoundingClientRect();
         const sectionTitle = document.querySelector('.section-title');
         const titleRect = sectionTitle.getBoundingClientRect();
-        const titleCopy = sectionTitle.querySelector('.section-title-copy');
         const tools = sectionTitle.querySelector('.home-habit-tools');
-        const toolButtons = [...tools.querySelectorAll('.home-icon-control')];
-        const firstTool = toolButtons[0].getBoundingClientRect();
-        const secondTool = toolButtons[1].getBoundingClientRect();
+        const toolButtons = [...tools.querySelectorAll('button')];
         const nextWaveStyle = getComputedStyle(nextWaveCard);
         const reportCardStyle = getComputedStyle(document.querySelector('.report-card'));
         const nextWaveIconStyle = getComputedStyle(document.querySelector('.next-wave-icon'));
@@ -110,9 +107,8 @@ function contrastRatio(foreground, background) {
           categoryOpticalInset:allTab.left - nextWaveRect.left,
           titleAligned:titleRect.left - nextWaveRect.left,
           countText:document.getElementById('doneCount').textContent,
-          countInTitleCopy:titleCopy?.contains(document.getElementById('doneCount')) || false,
+          countInGreeting:document.querySelector('.greeting').contains(document.getElementById('doneCount')),
           toolIds:toolButtons.map(button => button.id),
-          toolGap:secondTool.left - firstTool.right,
           toolWidths:toolButtons.map(button => button.getBoundingClientRect().width),
           nextWaveGradient:nextWaveStyle.backgroundImage,
           reportCardGradient:reportCardStyle.backgroundImage,
@@ -148,7 +144,7 @@ function contrastRatio(foreground, background) {
 
   assert.equal(await page.$('.greeting p'), null, 'Home has no recurring motivational subtitle or empty spacer paragraph');
   const expectedHomeSizes = {
-    '.date-display .day':16, '.date-display .label':12, '.greeting h1':22,
+    '.date-display .day':16, '.insights-week-label':12, '.greeting h1':22,
     '.insights h3':14, '.next-wave-eyebrow':12, '.next-wave-title':17, '.next-wave-detail':14,
     '.next-wave-action':13, '.cat-tab':14, '.section-title h2':14, '.section-title .count':13,
     '.habit-text':16, '.habit-target':14, '.habit-note':14, '.rhythm-anchor-label':13,
@@ -162,10 +158,9 @@ function contrastRatio(foreground, background) {
   assert.equal(home.homeFinalVisual.categoryOpticalInset, 4, 'the first category pill receives a four-pixel optical inset beyond the card edge');
   assert.equal(home.homeFinalVisual.titleAligned, 0, 'the Today’s Habits group remains aligned with the feature card');
   assert.equal(home.homeFinalVisual.countText, '0/21', 'the Home count stays compact and excludes the initially archived medication habit');
-  assert.equal(home.homeFinalVisual.countInTitleCopy, true, 'the Home count is grouped with Today’s Habits');
-  assert.deepEqual(home.homeFinalVisual.toolIds, ['manageBtn', 'manageCategoriesBtn'], 'only the two management actions remain in the right tool group');
-  assert.equal(home.homeFinalVisual.toolGap, 4, 'the two management controls keep an even four-pixel gap');
-  assert.deepEqual(home.homeFinalVisual.toolWidths, [44, 44], 'both management controls retain 44px tap areas');
+  assert.equal(home.homeFinalVisual.countInGreeting, true, 'the global Home count is grouped with the greeting');
+  assert.deepEqual(home.homeFinalVisual.toolIds, ['homeManageBtn'], 'one labeled entry sits by the list heading');
+  assert.ok(home.homeFinalVisual.toolWidths[0] >= 44, 'the management control retains a 44px tap area');
   assert.equal(home.homeFinalVisual.nextWaveGradient, home.homeFinalVisual.reportCardGradient,
     'Next Wave adopts the Insights card gradient direction');
   assert.notEqual(home.homeFinalVisual.nextWaveBorderColor, home.homeFinalVisual.reportCardBorderColor,
@@ -224,6 +219,7 @@ function contrastRatio(foreground, background) {
   assert.equal(px(completedDividerSize), 12, 'the completed section label stays legible');
   await page.screenshot({ path:path.join(SHOT_DIR, `wavelength-typography-home-${THEME}.png`), fullPage:false });
 
+  await page.$eval('#homeManageBtn', element => element.click());
   await page.$eval('#manageBtn', element => element.click());
   assert.equal(await page.$eval('#manageCategoryView', element => element.hidden), false);
   const firstManagedId = await page.$eval('#manageCategoryList .manage-habit-row', row => row.dataset.habitId);
@@ -325,6 +321,7 @@ function contrastRatio(foreground, background) {
     reloadHabits();
     renderHabits();
   });
+  await page.$eval('#homeManageBtn', element => element.click());
   await page.$eval('#manageBtn', element => element.click());
   assert.equal(await page.$eval('#manageCategoryView', element => element.hidden), false);
   await page.$eval('#manageCategoryList [data-habit-id="wake"] .manage-habit-row-button', element => element.click());

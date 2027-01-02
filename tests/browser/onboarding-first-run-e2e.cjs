@@ -131,8 +131,8 @@ const server = http.createServer((req, res) => {
         const s = await snapshot();
         assert.equal(s.theme, theme);
         assert.match(s.text, /What would you like help with\?/);
-        assert.match(s.text, /Select one or more areas\. You’ll review the suggested habits before anything is added\./);
-        assert.match(s.text, /Skip setup/);
+        assert.match(s.text, /Pick one or more areas\. Next Up suggests one habit at a time based on your schedule and progress\./);
+        assert.match(s.text, /Start with no habits/);
         assert.match(s.heading, /What would you like help with\?/);
         assert.equal(s.width, width);
         assert.deepEqual(s.keys, {});
@@ -195,12 +195,13 @@ const server = http.createServer((req, res) => {
       await page.click('#homeAddHabit');
       assert.equal(await page.$eval('#browseHabitsHeading',n=>n.textContent),'Browse habits to add');
       assert.equal(await page.$eval('#libraryFilter',n=>n.textContent),'Evening habits');
-      assert.doesNotMatch(await page.$eval('#addHabitView',n=>n.innerText),/Add to Evening/);
+      assert.equal(await page.$eval('#librarySelection',n=>n.hidden),true);
       await page.click('#seeAllLibraryHabits');
       assert.equal(await page.$eval('#libraryFilter',n=>n.textContent),'All habits');
-      assert.doesNotMatch(await page.$eval('#addHabitView',n=>n.innerText),/Add to Evening/);
+      assert.equal(await page.$eval('#librarySelection',n=>n.hidden),true);
       await page.click('[data-library-habit="brush-teeth"]');
-      assert.equal(await page.$eval('#confirmLibraryHabit',n=>n.textContent),'Add to Evening');
+      assert.equal(await page.$eval('#confirmLibraryHabit',n=>n.textContent),'Add habit');
+      assert.equal(await page.evaluate(()=>addHabitRoute.destination),'evening');
       assert.equal(await page.$eval('#libraryDestinationField',n=>n.hidden),true);
       await page.click('#confirmLibraryHabit');
       await page.waitForFunction(() => document.getElementById('addHabitView').hidden && HABITS.some(h=>h.id==='brush-teeth' && h.cat==='evening'));
@@ -307,7 +308,7 @@ const server = http.createServer((req, res) => {
       await page.click('#navSettings');
       await page.click('#reviewStarterHabits');
       await page.click('[data-replay-area="hygiene"]');
-      assert.equal(await page.$eval('#starterReplayHabits',n=>n.innerText), 'The remaining starter habits for Hygiene are in archived categories. You can browse other habits from Home.');
+      assert.equal(await page.$eval('#starterReplayHabits',n=>n.innerText), 'The remaining starter habits for Hygiene are in archived routines. You can browse other habits from Home.');
       assert.equal(await page.$eval('#starterReplayConfirm',n=>n.disabled),true);
     });
     async function inSecondTab(page,callback) {
@@ -470,7 +471,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.$eval('#onboardingContinue',el=>el.disabled),false);
       assert.deepEqual(JSON.parse((await snapshot()).keys.favorable_onboarding_draft_v1).areas,['hygiene']);
       await page.tap('#onboardingContinue');
-      assert.equal(await page.$eval('#firstRunTitle',el=>el.textContent),'Review your starter habits');
+      assert.equal(await page.$eval('#firstRunTitle',el=>el.textContent),'Review your habits');
       assert.deepEqual(await policy(),['manipulation','manipulation']);
       assert.equal(await page.evaluate(()=>visualViewport.scale),1);
     });
@@ -479,11 +480,11 @@ const server = http.createServer((req, res) => {
       await page.click('#onboardingContinue');
       await page.click('#onboardingWaterToggle');
       const [goal,step] = await Promise.all(['target','step'].map(key=>page.$eval(`[data-onboarding-value="${key}"]`,el=>el.labels[0].textContent.trim())));
-      assert.equal(goal,'Total daily goal');
-      assert.equal(step,'Amount per tap');
+      assert.equal(goal,'Daily goal');
+      assert.equal(step,'Add per tap');
       const description=await page.$eval('[data-onboarding-value="step"]',el=>document.getElementById(el.getAttribute('aria-describedby').split(' ')[0])?.textContent.trim());
       assert.equal(description,'Each tap on the habit adds this amount toward your daily goal.');
-      assert.match(await page.$eval('#onboardingScreen',n=>n.innerText),/Leave both amounts blank to use simple check-off\. You can start tracking amounts later\./);
+      assert.match(await page.$eval('#onboardingScreen',n=>n.innerText),/Leave both amounts blank to use Check once\./);
     });
     await check('review feedback: keyboard-sized viewport keeps water inputs usable and restores actions', {width:320}, async ({page,snapshot}) => {
       await page.click('[data-onboarding-area="day"]');
@@ -584,6 +585,7 @@ const server = http.createServer((req, res) => {
       assert.deepEqual(resumed.keys, draft);
       assert.deepEqual(resumed.audit.startup, ['check']);
       await page.locator('#onboardingSkip').click();
+      await page.locator('#onboardingDiscardConfirm').click();
       await page.waitForFunction(() => document.documentElement.dataset.favorableBoot === 'tracker');
       assert.deepEqual((await snapshot()).audit.startup, ['check','record']);
       await navigate(true);
@@ -728,7 +730,7 @@ const server = http.createServer((req, res) => {
     }}, async ({snapshot}) => {
       const s = await snapshot();
       assert.equal(s.tracker,false);
-      assert.match(s.text,/Review your starter habits/);
+      assert.match(s.text,/Review your habits/);
       assert.deepEqual(s.keys,{favorable_onboarding_draft_v1:interruptedDraft});
       assert.deepEqual(s.audit.widget,[]);
     });
@@ -814,10 +816,8 @@ const server = http.createServer((req, res) => {
         assert.ok(discardedCoordinates);
         assert.deepEqual(s.keys, expected);
         assert.deepEqual(await page.evaluate(() => HABITS.map(h => h.id)), fixture.active);
-        // The legacy streak renderer rewrites the same existing tracker bytes on boot.
-        assert.ok(s.audit.writes.every(([action,key,value]) =>
-          (action === 'set' && key === 'wavelength_wpb' && value === fixture.config[key]) ||
-          (attempt === 0 && action === 'remove' && key === 'wavelength_loc')));
+        // Established canonical tracking bytes need no startup write.
+        assert.ok(s.audit.writes.every(([action,key]) => attempt === 0 && action === 'remove' && key === 'wavelength_loc'));
         assert.deepEqual(s.audit.widget, []);
         assert.deepEqual(s.audit.reminders, []);
         assert.equal(s.audit.browserLocation, 0);

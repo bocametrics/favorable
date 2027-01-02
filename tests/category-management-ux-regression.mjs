@@ -42,12 +42,12 @@ for (const [label, htmlPath] of builds) {
   const renderCategoryOptions = extractFunction(html, 'renderCategoryOptions');
   const attachGripReorder = extractFunction(html, 'attachGripReorder');
 
-  assert.match(html, /id="manageBtn"[^>]*aria-label="Manage habits"[\s\S]*id="manageCategoriesBtn"[^>]*aria-label="Manage categories"/,
-    `${label}: Home groups icon-only habit and category management controls above the cards`);
+  assert.match(html, /<dialog[^>]*id="homeManageDialog"[^>]*>[\s\S]*?id="manageBtn"[^>]*>Manage habits<\/button>\s*<button[^>]*id="manageCategoriesBtn"[^>]*>Manage routines<\/button>/,
+    `${label}: Home Manage offers both labeled management routes`);
   assert.doesNotMatch(html, /class="manage-categories-btn"/,
     `${label}: the category filter rail no longer contains a trailing management plus`);
-  assert.match(html, /id="newCategoryBtn"[^>]*>\+ Add a Category<\/button>/,
-    `${label}: Categories uses the approved Add a Category copy`);
+  assert.match(html, /id="newCategoryBtn"[^>]*>Add a routine<\/button>/,
+    `${label}: Routines uses the approved Add a routine copy`);
 
   assert.match(html, /id="categoriesBack"[^>]*aria-label="Back"[^>]*>[\s\S]*<svg/,
     `${label}: Categories uses an icon-only accessible Back control`);
@@ -57,7 +57,7 @@ for (const [label, htmlPath] of builds) {
     `${label}: Categories does not render the virtual All aggregate as a management card`);
   assert.doesNotMatch(makeCategoryRow, /category-row-meta|habit count|HABITS\.filter/,
     `${label}: category cards do not render habit-count subtitles`);
-  assert.match(html, /id="archivedCategoriesGroup"[^>]*hidden[\s\S]*id="archivedCategoriesHeading"[\s\S]*Archived · <span id="archivedCategoriesCount">0<\/span>[\s\S]*id="archivedCategoriesList"/,
+  assert.match(html, /id="archivedCategoriesGroup"[^>]*hidden[\s\S]*id="archivedCategoriesHeading"[\s\S]*Archived routines · <span id="archivedCategoriesCount">0<\/span>[\s\S]*id="archivedCategoriesList"/,
     `${label}: archived categories render inline beneath an explicit count heading`);
   assert.doesNotMatch(html, /id="archivedCategoriesView"|id="archivedCategoriesBtn"/,
     `${label}: there is no separate Archived Categories page or link`);
@@ -66,13 +66,13 @@ for (const [label, htmlPath] of builds) {
   assert.match(html, /class="archived-category-row[^"]*"[\s\S]*class="restore-category-btn"/,
     `${label}: archived category cards use an explicit Restore control`);
 
-  assert.match(html, /id="categoryOptionsBtn"[^>]*aria-label="Category options"[\s\S]*<svg/,
+  assert.match(html, /id="categoryOptionsBtn"[^>]*aria-label="Routine options"[\s\S]*<svg/,
     `${label}: Manage Category exposes an icon-only options menu`);
   assert.doesNotMatch(html, /id="categoryActions"|class="archive-category-btn"/,
     `${label}: the old bottom archive area is removed`);
   assert.match(html, /id="categoryOptionsSheet"[\s\S]*id="editCategoryOption"[\s\S]*id="categoryRemovalOption"/,
     `${label}: category actions live in a focused options sheet`);
-  assert.match(renderCategoryOptions, /isShippedCategory[\s\S]*Archive category[\s\S]*Delete category[\s\S]*Move .* first/,
+  assert.match(renderCategoryOptions, /isShippedCategory[\s\S]*Archive routine[\s\S]*Delete routine[\s\S]*Move .* first/,
     `${label}: options distinguish shipped archive from custom deletion and explain the empty-category gate`);
   assert.match(html, /id="categoryRemovalDialog"[\s\S]*id="categoryRemovalConfirm"[\s\S]*id="categoryRemovalCancel"/,
     `${label}: archive and delete require an in-app confirmation dialog`);

@@ -806,7 +806,7 @@ for (const [label, htmlPath] of builds) {
     `${label}: completion and progress state validate against archived as well as active habits`);
   assert.match(html, /loadInsightHistory\(ALL_HABITS, state\)/,
     `${label}: prospective evidence loads against the complete habit catalog`);
-  assert.match(extractFunction(html, 'saveInsightHistory'), /normalizeInsightHistory\(insightHistory, ALL_HABITS\.length \? ALL_HABITS : DEFAULT_HABITS, false\)/,
+  assert.match(extractFunction(html, 'saveInsightHistory'), /normalizeInsightHistory\(candidate, ALL_HABITS\.length \? ALL_HABITS : DEFAULT_HABITS, false\)/,
     `${label}: saving prospective evidence cannot drop records for archived habits`);
 }
 

@@ -14,8 +14,8 @@ for (const [label, htmlPath] of builds) {
 
   assert.match(
     html,
-    /<div class="section-title-copy">\s*<h2>Today's habits<\/h2>\s*<span class="section-title-separator" aria-hidden="true">·<\/span>\s*<span class="count home-daily-total" id="homeDailyTotal"[^>]*>[\s\S]*?id="homeDailyScope"[^>]*>All today<\/span>\s*<span id="doneCount"[^>]*>0\/0<\/span>\s*<\/span>\s*<\/div>\s*<div class="home-habit-tools">/,
-    `${label}: Today's Habits and its compact count form the left information group`,
+    /<div class="greeting">\s*<h1[^>]*id="greeting"[^>]*>[^<]*<\/h1>\s*<div[^>]*id="homeDailyTotal"[^>]*hidden>[\s\S]*?id="homeDailyScope"[^>]*>All today<\/span> · <span id="doneCount"/,
+    `${label}: the global count is grouped with the greeting and initially hidden`,
   );
   assert.match(
     html,
@@ -29,8 +29,8 @@ for (const [label, htmlPath] of builds) {
   );
   assert.match(
     html,
-    /\.home-habit-tools\s*\{[^}]*display:\s*flex;[^}]*align-items:\s*center;[^}]*gap:\s*4px;/,
-    `${label}: the two Home management actions remain an evenly spaced pair`,
+    /<div class="home-habit-tools">\s*<button[^>]*aria-controls="homeManageDialog">Manage<\/button>\s*<\/div>/,
+    `${label}: one labeled Home management trigger sits by the list heading`,
   );
 
   assert.match(

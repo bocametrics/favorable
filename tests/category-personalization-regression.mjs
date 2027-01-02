@@ -446,8 +446,8 @@ for (const [label, htmlPath] of builds) {
   assert.match(html, /commitStorageSnapshot\(localStorage, importedSnapshot\)/,
     `${label}: backup import uses the journaled storage transaction`);
   assert.match(html, /id="categoryTabRail"/, `${label}: Home has a dynamically rendered category rail`);
-  assert.match(html, /id="manageBtn"[^>]*aria-label="Manage habits"[\s\S]*id="manageCategoriesBtn"[^>]*aria-label="Manage categories"/,
-    `${label}: Home has adjacent accessible habit and category management controls`);
+  assert.match(html, /id="homeManageBtn"[^>]*aria-controls="homeManageDialog">Manage<\/button>[\s\S]*?<dialog[^>]*id="homeManageDialog"[^>]*>[\s\S]*?id="manageBtn"[^>]*>Manage habits<\/button>\s*<button[^>]*id="manageCategoriesBtn"[^>]*>Manage routines<\/button>/,
+    `${label}: Home retains accessible habit and category management under one labeled trigger`);
   assert.match(html, /id="categoriesView"[^>]*hidden[^>]*inert/, `${label}: category management is a full-screen app view`);
   assert.match(html, /id="manageCategoryView"[^>]*hidden[^>]*inert/, `${label}: scoped habit management is a full-screen app view`);
   assert.match(html, /id="habitEditorView"[^>]*hidden[^>]*inert/, `${label}: each habit has a focused full-screen editor`);
