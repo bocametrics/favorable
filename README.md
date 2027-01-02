@@ -2,7 +2,11 @@
 
 Favorable is an iPhone-first, installable habit tracker. **[Open Favorable](https://bocametrics.github.io/favorable/)**. This repository contains the app source and publishes the site directly. The tracked file `tests/fixtures/friday_app_2026-07-12.html` is a byte-identical compatibility mirror, not a separately maintained interface.
 
-### Favorable web release candidate (v61)
+### Favorable v62
+
+Settings now groups controls under **Your routine**, **Habits**, **Personalization**, and **Your data**. Expandable rows show current values, habit-management shortcuts return to Settings, and the iOS app reads its version and build number from the installed bundle. The header shows the ISO week number again, and the Routines introduction has more space above the list.
+
+### Favorable v61 changes retained
 
 The habit editor distinguishes editable settings from built-in settings and links Wake time and Bedtime to **Daily schedule**. Brush teeth stays optional. Its default suggestions fit within the first 90 minutes after scheduled wake. A recently completed related habit can prompt it later that day, but not before scheduled wake. You can log it anytime.
 
@@ -12,7 +16,7 @@ First-time setup is two steps: choose areas, then review the suggested habits. T
 
 On Home, **Why now?** sits beside **Next Up** and expands the explanation without hiding the suggestion’s status. **All today** shows app-wide completion regardless of the selected routine; **Manage** offers **Manage habits** and **Manage routines**. Routines group habits you like to see together. Each habit keeps its own schedule. The wording change does not alter existing names, assignments, or backup data.
 
-The Pages test installs the exact published v60 HTML and worker, upgrades two returning browser tabs to v61, and checks the candidate shell online and offline. It verifies that the saved completion and all fixture storage values survive, the old app cache is retired, and unrelated caches stay intact. This is a local browser check, not a live deployment. Native editor evidence is limited to one case on the exact prior editor candidate; the current Brush timing change has browser coverage only. The iOS app and widget are set to **1.0 (20)** in source; this does not establish a native build, installation, or public iOS release.
+The Pages test installs the exact published v61 HTML and worker, upgrades two returning browser tabs to v62, and checks the candidate shell online and offline. It verifies that the saved completion and fixture storage values survive, the old app cache is retired, and unrelated caches stay intact. This test does not establish a live deployment or an iOS installation.
 
 ### Earlier Favorable web release notes (v56)
 

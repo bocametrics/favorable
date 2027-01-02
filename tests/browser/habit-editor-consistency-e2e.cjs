@@ -56,6 +56,7 @@ async function edit(id) {await page.evaluate(id=>{habitEditorDirty=false;openHab
  await page.evaluate(()=>setActiveView('settings'));
  check('Actual requested theme',await page.evaluate(()=>document.documentElement.dataset.theme),theme);
  check('Settings exposes independent schedule clocks',await page.evaluate(()=>['dailyWakeTime','dailyBedtime'].every(id=>!!document.getElementById(id))));
+    if (!await page.$eval('#settingsSchedule', n=>n.open)) await page.click('#settingsSchedule > summary');
  for(const id of ['dailyWakeTime','dailyBedtime']) {check(id+': Settings clock editable without opening a habit',await page.evaluate(id=>{const n=document.getElementById(id);return !!n&&n.type==='time'&&!n.disabled&&n.getClientRects().length>0&&!document.documentElement.dataset.managementOpen;},id));}
  check('No runtime errors',evidence.errors,[]);
  } catch(e) {evidence.fatal={message:e.message,stack:e.stack};console.error(e.stack);}

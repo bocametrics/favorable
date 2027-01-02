@@ -19,6 +19,7 @@ const state = page => page.evaluate(() => ({
 }));
 const edit = (page, field, value, type = 'input') => page.evaluate(({field,value,type}) => {
   const input = document.getElementById(field);
+  input.closest('details').open = true;
   input.scrollIntoView({block:'center'});
   input.focus({preventScroll:true});
   input.value = value;
@@ -30,6 +31,8 @@ const closedDialog = page => page.waitForSelector(`${dialog}[open]`, {hidden:tru
 const clickAction = (page, action) => page.click(`${dialog} button[data-schedule-action="${action}"]`);
 const button = (page, id) => page.evaluate(id => {
   const node = document.getElementById(id);
+  const disclosure = node.closest('details');
+  if (disclosure) disclosure.open = true;
   node.scrollIntoView({block:'center'});
 }, id).then(() => page.click(`#${id}`));
 const assertNoWrites = async (page, before) => {

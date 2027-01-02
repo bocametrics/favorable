@@ -68,6 +68,7 @@ const mode = process.argv[2] || 'all';
           await refresh();
           assert.deepEqual(await providers(), [], 'an OS grant alone is not app consent');
           await click('#navSettings');
+    if (!await page.$eval('#starterWeatherSettings', n=>n.open)) await page.click('#starterWeatherSettings > summary');
           await click('#starterWeatherToggle');
           await page.waitForFunction(() => calls.filter(x => x.startsWith('https://')).length === 2);
           await page.evaluate(async () => { await rhythmWeatherRefreshPromise; });
@@ -114,6 +115,8 @@ const mode = process.argv[2] || 'all';
         }
         if (mode !== 'location') {
           await click('#navSettings');
+          if (!await page.$eval('#settingsBackup', n=>n.open)) await click('#settingsBackup > summary');
+          await page.waitForSelector('#importBtn',{visible:true});
           const payload = await page.evaluate(() => {
             const payload = createBackupPayload();
             payload.state = {...payload.state, done:{[dateKey(new Date())]:{wake:true}}};

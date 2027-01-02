@@ -192,6 +192,7 @@ const server = createServer((req,res) => {
         assert.equal(await page.evaluate(() => document.querySelector('#habitEditorView').hidden), true);
         assert.equal(await page.evaluate(() => history.state.wavelengthMainView), 'settings');
         await set(input, changed);
+    if (!await page.$eval('#settingsSchedule', n=>n.open)) await page.click('#settingsSchedule > summary');
         await click('#dailyScheduleSave');
         assert.equal((await stored(id)).params.targetTime, changed);
         await page.goBack();

@@ -113,7 +113,9 @@ const cases = {
     assert.deepEqual(await page.evaluate(() => window.qaPermissions), []);
     assert.deepEqual(external, []);
     await page.click('#navSettings');
-    assert.match(await page.$eval('#starterWeatherHeading + p', n => n.textContent), /coordinates to Open-Meteo for weather and air quality/);
+    if (!await page.$eval('#starterWeatherSettings', n=>n.open)) await page.click('#starterWeatherSettings > summary');
+    await page.waitForSelector('#starterWeatherSettings .settings-row-body > p', {visible:true});
+    assert.match(await page.$eval('#starterWeatherSettings .settings-row-body > p', n => n.textContent), /coordinates to Open-Meteo for weather and air quality/);
     await page.click('#starterWeatherToggle');
     await page.waitForFunction(() => /Location is unavailable/.test(document.querySelector('#starterWeatherStatus').textContent));
     assert.ok((await page.evaluate(() => window.qaPermissions)).includes('position'));

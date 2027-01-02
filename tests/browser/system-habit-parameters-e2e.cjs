@@ -119,6 +119,7 @@ let browser;
   assert.ok(editorContracts.every(result => result.labeledParameters), 'clock parameters retain exact values; retired parameters expose shared controls and explicit legacy review: '+JSON.stringify(editorContracts.filter(r=>!r.labeledParameters)));
 
   await page.evaluate(()=>{closeManagementFlow(true);setActiveView('settings');const n=document.getElementById('dailyWakeTime');n.value='07:45';n.dispatchEvent(new Event('input',{bubbles:true}));});
+  if (!await page.$eval('#settingsSchedule', n=>n.open)) await page.click('#settingsSchedule > summary');
   await activate('#dailyScheduleSave');
   await openEditor('wake');
   await assertTimeEditor('Wake', '07:45');
@@ -135,6 +136,7 @@ let browser;
   await page.waitForFunction(() => !document.getElementById('manageCategoryView').hidden);
 
   await page.evaluate(()=>{closeManagementFlow(true);setActiveView('settings');const n=document.getElementById('dailyBedtime');n.value='23:30';n.dispatchEvent(new Event('input',{bubbles:true}));});
+  if (!await page.$eval('#settingsSchedule', n=>n.open)) await page.click('#settingsSchedule > summary');
   await activate('#dailyScheduleSave');
   await openEditor('sleep');
   await activate('#habitEditorSave');
@@ -233,6 +235,7 @@ let browser;
     wake.value = '07:45';
     wake.dispatchEvent(new Event('change', { bubbles:true }));
   });
+  if (!await page.$eval('#settingsSchedule', n=>n.open)) await page.click('#settingsSchedule > summary');
   await activate('#dailyScheduleSave');
   await openEditor('wake');
   await assertTimeEditor('Wake', '07:45');

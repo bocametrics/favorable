@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 const root=process.env.WAVELENGTH_REPO || process.cwd();
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const checks=[
- ['Appearance precedes Daily schedule in actual Settings markup',()=>{
-  const settings=html.slice(html.indexOf('<section class="app-view" id="settingsView"'),html.indexOf('<section class="settings-card" id="nativeNotificationCard"'));
+ ['Daily schedule precedes Appearance in the redesigned Settings groups',()=>{
+  const settings=html.slice(html.indexOf('<section class="app-view" id="settingsView"'),html.indexOf('<section class="management-view" id="categoriesView"'));
   assert.ok(settings.includes('id="firstNameHeading"')&&settings.includes('id="appearanceHeading"')&&settings.includes('id="habitAnchorsHeading"'));
   assert.ok(settings.indexOf('id="firstNameHeading"')<settings.indexOf('id="appearanceHeading"'));
-  assert.ok(settings.indexOf('id="appearanceHeading"')<settings.indexOf('id="habitAnchorsHeading"'),'Appearance is still below Daily schedule');
+  assert.ok(settings.indexOf('id="habitAnchorsHeading"')<settings.indexOf('id="appearanceHeading"'),'Daily schedule belongs before Appearance');
  }],
  ['Home greeting has no recurring motivational subtitle or empty paragraph',()=>{
   const greeting=html.match(/<div class="greeting">([\s\S]*?)<\/div>/)?.[1];assert.ok(greeting);

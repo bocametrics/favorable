@@ -11,7 +11,7 @@ let browser;
 
 (async () => {
   browser = await puppeteer.launch({
-    executablePath: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    executablePath: process.env.WAVELENGTH_BROWSER || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
     headless: true,
     args: ['--no-sandbox', '--disable-gpu'],
   });
@@ -82,7 +82,7 @@ let browser;
     try {
       assert.equal(dialog.type(), 'confirm');
       assert.match(dialog.message(), /Restore this habit’s defaults\?/);
-      assert.match(dialog.message(), /Category assignment (?:is kept|stays)/);
+      assert.match(dialog.message(), /Routine assignment (?:is kept|stays)/);
       assert.match(dialog.message(), /Unsaved edits will be discarded/);
       await dialog.dismiss();
       resolve();
@@ -125,7 +125,7 @@ let browser;
     settingsHidden:document.getElementById('settingsView').hidden,
     selected:document.getElementById('navSettings').getAttribute('aria-selected'),
     nameInput:!!document.getElementById('firstNameInput'),
-    appearance:!!document.querySelector('#settingsView .appearance-tools'),
+    appearance:!!document.querySelector('#settingsView #settingsAppearance .theme-options'),
     dataTools:!!document.querySelector('#settingsView .data-tools'),
     dockButtons:[...document.querySelectorAll('.app-dock .dock-button')].map(button => ({
       id:button.id,
@@ -144,6 +144,7 @@ let browser;
   await page.screenshot({ path:SETTINGS_SHOT, fullPage:false });
 
   const firstName = 'Daria <b>safe</b>';
+  await page.click('#settingsFirstName > summary');
   await page.click('#firstNameInput', { clickCount:3 });
   await page.type('#firstNameInput', firstName);
   await page.$eval('#firstNameInput', input => input.dispatchEvent(new Event('change', { bubbles:true })));
